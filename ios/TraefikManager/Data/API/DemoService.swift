@@ -474,6 +474,9 @@ struct DemoService: TMService {
     api:
       dashboard: true
 
+    global:
+      aliasHeadersStrategy: delete
+
     entryPoints:
       web:
         address: ":80"
@@ -519,6 +522,7 @@ struct DemoService: TMService {
 
     static let demoStaticParsed: JSONObject = [
         "api": .object(["dashboard": .bool(true)]),
+        "global": .object(["aliasHeadersStrategy": .string("delete")]),
         "entryPoints": .object([
             "web": .object([
                 "address": .string(":80"),

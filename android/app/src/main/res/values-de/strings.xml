@@ -838,6 +838,9 @@
         <item quantity="other">%1$d von %2$d Servern ausgefallen</item>
     </plurals>
     <string name="static_option_keep_default">Behalten (Standard)</string>
+    <string name="static_option_use_global_default">Globalen Standardwert verwenden (%1$s)</string>
+    <string name="static_option_alias_keep">Behalten - Alias-Header zulassen</string>
+    <string name="static_global_alias_help">Der Standardwert für jeden Entrypoint, auch die internen. Ein Entrypoint mit eigenem Wert überschreibt ihn.</string>
     <string name="static_option_alias_delete">Löschen - Alias-Header herausfiltern</string>
     <string name="static_option_alias_reject">Ablehnen - 400 bei Alias-Headern</string>
     <string name="static_option_underscore_delete">Löschen - Header mit Unterstrich herausfiltern</string>

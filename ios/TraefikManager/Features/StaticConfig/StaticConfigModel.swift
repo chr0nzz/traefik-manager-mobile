@@ -24,6 +24,7 @@ final class StaticConfigModel {
     private var original = ""
 
     var headerStrategy: HeaderStrategy { HeaderStrategy.forVersion(traefikVersion) }
+    var supportsGlobalAlias: Bool { HeaderStrategy.supportsGlobal(traefikVersion) }
     var dirty: Bool { content != original }
     var hasChanges: Bool { pending || dirty }
 

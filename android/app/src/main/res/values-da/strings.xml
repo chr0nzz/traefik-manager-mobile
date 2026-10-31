@@ -837,6 +837,9 @@
         <item quantity="other">%1$d af %2$d servere nede</item>
     </plurals>
     <string name="static_option_keep_default">Behold (standard)</string>
+    <string name="static_option_use_global_default">Brug den globale standard (%1$s)</string>
+    <string name="static_option_alias_keep">Behold - tillad alias-headers</string>
+    <string name="static_global_alias_help">Standarden for alle entrypoints, også de interne. Et entrypoint med sin egen værdi tilsidesætter den.</string>
     <string name="static_option_alias_delete">Slet - fjern alias-headers</string>
     <string name="static_option_alias_reject">Afvis - 400 ved aliasede headers</string>
     <string name="static_option_underscore_delete">Slet - fjern headers med understregning</string>
