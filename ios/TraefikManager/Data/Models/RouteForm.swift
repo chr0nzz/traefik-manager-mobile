@@ -434,7 +434,7 @@ enum RouteFormParsing {
             httpOnly: route.sticky?.httpOnly ?? false
         )
         form.healthCheck = HealthCheckConfig(
-            enabled: route.healthCheck != nil,
+            enabled: route.healthCheck?.isSet == true,
             path: route.healthCheck?.path ?? "",
             interval: route.healthCheck?.interval ?? "",
             timeout: route.healthCheck?.timeout ?? ""

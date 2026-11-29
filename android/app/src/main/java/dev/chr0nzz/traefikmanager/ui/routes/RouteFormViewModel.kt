@@ -204,7 +204,7 @@ class RouteFormViewModel @Inject constructor(
                     httpOnly = route.sticky?.httpOnly ?: false,
                 ),
                 healthCheck = HealthCheckConfig(
-                    enabled = route.healthCheck != null,
+                    enabled = route.healthCheck?.isSet == true,
                     path = route.healthCheck?.path.orEmpty(),
                     interval = route.healthCheck?.interval.orEmpty(),
                     timeout = route.healthCheck?.timeout.orEmpty(),
