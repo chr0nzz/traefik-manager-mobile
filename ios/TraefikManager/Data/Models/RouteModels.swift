@@ -41,6 +41,8 @@ struct HealthCheck: Codable, Hashable, Sendable {
         interval = c.lenientString(.interval)
         timeout = c.lenientString(.timeout)
     }
+
+    var isSet: Bool { !path.isBlank || !interval.isBlank || !timeout.isBlank }
 }
 
 struct TLSDomain: Codable, Hashable, Sendable {

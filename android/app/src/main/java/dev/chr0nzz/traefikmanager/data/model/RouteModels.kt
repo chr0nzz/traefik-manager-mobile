@@ -95,7 +95,9 @@ data class HealthCheck(
     @Serializable(with = LenientStringSerializer::class) val path: String = "",
     @Serializable(with = LenientStringSerializer::class) val interval: String = "",
     @Serializable(with = LenientStringSerializer::class) val timeout: String = "",
-)
+) {
+    val isSet: Boolean get() = path.isNotBlank() || interval.isNotBlank() || timeout.isNotBlank()
+}
 
 @Serializable
 data class TlsDomain(
