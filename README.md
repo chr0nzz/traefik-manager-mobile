@@ -12,6 +12,8 @@ Native Android and iOS companion app for [Traefik Manager](https://github.com/ch
 
 > **Requires Traefik Manager v1.14.0 or higher.**
 
+**[Screenshots](https://traefik-manager.xyzlab.dev/ui-examples.html#android)**
+
 ---
 
 ## Download
@@ -37,47 +39,6 @@ The iOS beta runs on iPhone, iPad and Apple silicon Macs: install [TestFlight](h
 Both apps share one version number: the iOS app starts at 2.5.0, alongside Android.
 
 ---
-
-## Screenshots
-
-<div align="center">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mobile-dark.gif">
-  <img src=".github/assets/mobile-light.gif" alt="Traefik Manager Mobile on a phone" width="300" />
-</picture>
-
-<sub>Android: Dashboard · Routes · Middlewares · Services · Route map · Logs · CrowdSec · Certificates · Plugins · Backups · Settings</sub>
-
-<br /><br />
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/tablet-dark.gif">
-  <img src=".github/assets/tablet-light.gif" alt="Traefik Manager Mobile on a tablet" width="560" />
-</picture>
-
-<sub>The tablet layout swaps the bottom tab bar for a side rail and lays the cards out in two columns.</sub>
-
-<br /><br />
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/ios-dark.gif">
-  <img src=".github/assets/ios-light.gif" alt="Traefik Manager on an iPhone" width="300" />
-</picture>
-&nbsp;
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/ipad-dark.gif">
-  <img src=".github/assets/ipad-light.gif" alt="Traefik Manager on an iPad" width="420" />
-</picture>
-
-<sub>On iPhone the tab bar holds the main screens and More the rest; on iPad a sidebar lists everything.</sub>
-
-<br /><br />
-
-[Browse every screen in the docs](https://traefik-manager.xyzlab.dev/ui-examples.html)
-
-</div>
-
 
 ## Features
 
