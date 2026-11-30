@@ -37,6 +37,25 @@ final class Traefik38Tests: XCTestCase {
         XCTAssertTrue(Route38Form.from(nil, supported: true).routerShown)
     }
 
+    func testDemoShowsTheOptions() async throws {
+        let demo = DemoService()
+        let supported = await demo.supports38()
+        XCTAssertTrue(supported)
+        let routes = try await demo.routes()
+        let api = try XCTUnwrap(routes.apps.first { $0.name == "api" })
+        let form = RouteFormParsing.form(from: api, knownDomains: [])
+        XCTAssertFalse(form.usesSharedService)
+        XCTAssertTrue(Route38Form.from(api, supported: false).routerShown)
+        XCTAssertEqual(api.peerCertSans.count, 2)
+        XCTAssertTrue(routes.middlewares.contains { MiddlewareTemplates.kind(of: $0.yaml) == "tap" })
+        let services = try await demo.serviceEnvelope().http
+        XCTAssertTrue(services.contains { $0.mirroring?.streamBody == true })
+        XCTAssertTrue(services.contains { $0.name == "api-service@file" })
+        let parsed = try await demo.staticConfig().parsed
+        XCTAssertEqual(SystemForm.read(parsed).pluginRuntime, "v2")
+        XCTAssertFalse(ResolverForm.read("letsencrypt", StaticEntries.resolvers(parsed).first?.entry).reuseKey)
+    }
+
     func testStreamBody() throws {
         let decode = { (json: String) in try JSONDecoder().decode(TraefikService.self, from: Data(json.utf8)) }
         var draft = ServiceDraft.from(name: "m@file", service: try decode(#"{"name":"m@file","mirroring":{"service":"a"}}"#))
