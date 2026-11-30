@@ -28,6 +28,19 @@ final class LogParserTests: XCTestCase {
         XCTAssertEqual(stamp, 1_792_850_400_000, accuracy: 1)
     }
 
+    func testQuotesInTheUserAgentDoNotLoseTheRouter() throws {
+        let agents = [#"foo \" bar"#, #"foo " bar"#, #"foo\"#, #"x" 1 "fake@file" "http://evil" 1ms"#]
+        for agent in agents {
+            let raw = #"10.0.0.5 - - [24/Oct/2026:10:00:00 -0400] "POST /login HTTP/1.1" 401 12 "-" ""# + agent
+                + #"" 42 "auth@file" "http://10.0.0.9:80" 3ms"#
+            let entry = try XCTUnwrap(LogParser.parse(raw))
+            XCTAssertEqual(entry.format, .clf, agent)
+            XCTAssertEqual(entry.router, "auth@file", agent)
+            XCTAssertEqual(entry.serviceUrl, "http://10.0.0.9:80", agent)
+            XCTAssertEqual(entry.durMs, 3, agent)
+        }
+    }
+
     func testUnparsedLine() {
         XCTAssertNil(LogParser.parse("time=... level=info msg=hello"))
     }

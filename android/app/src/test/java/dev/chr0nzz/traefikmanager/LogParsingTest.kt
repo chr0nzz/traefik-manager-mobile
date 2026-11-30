@@ -85,6 +85,18 @@ class LogParsingTest {
     }
 
     @Test
+    fun `quotes in the user agent do not lose the router`() {
+        val agents = listOf("foo \\\" bar", "foo \" bar", "foo\\", "x\" 1 \"fake@file\" \"http://evil\" 1ms")
+        for (agent in agents) {
+            val entry = LogParser.parse(clfFull.replace("curl/8.5.0", agent))!!
+            assertEquals(agent, LogFormat.Clf, entry.format)
+            assertEquals(agent, "web-router@file", entry.router)
+            assertEquals(agent, "http://10.0.0.5:8080", entry.serviceUrl)
+            assertEquals(agent, "3ms", entry.duration)
+        }
+    }
+
+    @Test
     fun `the basic CLF branch fills only the first six fields`() {
         val line = """1.2.3.4 - - [11/Aug/2026:17:45:02 +0000] "GET /x HTTP/1.1" 404 120"""
         val entry = LogParser.parse(line)!!
