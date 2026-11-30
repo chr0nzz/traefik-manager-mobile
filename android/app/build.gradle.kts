@@ -25,8 +25,8 @@ android {
         applicationId = "dev.chr0nzz.traefikmanager"
         minSdk = 33
         targetSdk = 37
-        versionCode = 36
-        versionName = "2.5.5"
+        versionCode = 37
+        versionName = "2.6.0"
     }
 
     signingConfigs {
