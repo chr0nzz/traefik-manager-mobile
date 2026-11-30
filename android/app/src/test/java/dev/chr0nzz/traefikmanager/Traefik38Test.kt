@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager
 
+import dev.chr0nzz.traefikmanager.data.api.DemoApi
 import dev.chr0nzz.traefikmanager.data.model.BackendServer
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareTemplates
 import dev.chr0nzz.traefikmanager.data.model.ResolverForm
@@ -7,11 +8,13 @@ import dev.chr0nzz.traefikmanager.data.model.Route
 import dev.chr0nzz.traefikmanager.data.model.Route38Form
 import dev.chr0nzz.traefikmanager.data.model.RouteForm
 import dev.chr0nzz.traefikmanager.data.model.RouteFormEncoder
+import dev.chr0nzz.traefikmanager.data.model.StaticEntries
 import dev.chr0nzz.traefikmanager.data.model.SystemForm
 import dev.chr0nzz.traefikmanager.data.model.Traefik38
 import dev.chr0nzz.traefikmanager.data.model.TraefikService
 import dev.chr0nzz.traefikmanager.data.model.WizardValues
 import dev.chr0nzz.traefikmanager.ui.services.ServiceDraft
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonObject
@@ -67,6 +70,25 @@ class Traefik38Test {
         assertEquals("a.b\nc.d", old.certNames)
         assertFalse(Route38Form.of(Route(), supported = false).backendShown)
         assertTrue(Route38Form.of(null, supported = true).routerShown)
+    }
+
+    @Test
+    fun `the demo shows the options`() = runBlocking {
+        val demo = DemoApi()
+        assertTrue(Traefik38.supported(demo.traefikVersion().version, demo.managerVersion().version))
+        val routes = demo.routes()
+        val api = routes.apps.first { it.name == "api" }
+        assertEquals("api-service", api.serviceName)
+        assertTrue(Route38Form.of(api, supported = false).routerShown)
+        assertEquals(2, api.peerCertSans.size)
+        assertTrue(routes.middlewares.any { MiddlewareTemplates.kindOf(it.yaml) == "tap" })
+        val services = demo.services(null).http
+        assertTrue(services.any { it.mirroring?.streamBody == true })
+        assertTrue(services.any { it.name == "api-service@file" })
+        val parsed = demo.staticConfig(null).parsed
+        assertEquals("v2", SystemForm.read(parsed).pluginRuntime)
+        val resolver = StaticEntries.resolvers(parsed).first()
+        assertFalse(ResolverForm.read(resolver.first, resolver.second).reuseKey)
     }
 
     private fun draft(body: String) = ServiceDraft.of("m@file", json.decodeFromString<TraefikService>(body))

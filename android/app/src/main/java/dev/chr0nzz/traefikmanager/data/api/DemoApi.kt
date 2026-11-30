@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.data.api
 
+import dev.chr0nzz.traefikmanager.data.model.MirrorChild
+import dev.chr0nzz.traefikmanager.data.model.MirroringService
 import dev.chr0nzz.traefikmanager.data.model.Agent
 import dev.chr0nzz.traefikmanager.data.model.AgentHealth
 import dev.chr0nzz.traefikmanager.data.model.AgentConfig
@@ -179,17 +181,17 @@ class DemoApi : TmApi {
         classes = mapOf("203.0.113.7" to "public", "172.18.0.1" to "private"),
     )
 
-    override suspend fun managerVersion() = ManagerVersion(version = "1.10.1", repo = "chr0nzz/traefik-manager")
+    override suspend fun managerVersion() = ManagerVersion(version = "1.16.0", repo = "chr0nzz/traefik-manager")
 
-    override suspend fun traefikVersion() = TraefikVersion(version = DEMO_TRAEFIK_VERSION, codename = "langres")
+    override suspend fun traefikVersion() = TraefikVersion(version = DEMO_TRAEFIK_VERSION, codename = "salers")
 
     override suspend fun overview(): Overview {
         settle()
         return Overview(
             http = OverviewSection(
                 routers = OverviewCounts(8, 1, 1),
-                services = OverviewCounts(8, 0, 1),
-                middlewares = OverviewCounts(5, 0, 0),
+                services = OverviewCounts(11, 0, 1),
+                middlewares = OverviewCounts(7, 0, 0),
             ),
             tcp = OverviewSection(
                 routers = OverviewCounts(2, 0, 0),
@@ -282,6 +284,26 @@ class DemoApi : TmApi {
                         WeightedChild("media-backup@file", 1),
                     ),
                 ),
+            ) + TraefikService(
+                name = "api-mirror@file",
+                provider = "file",
+                status = "enabled",
+                type = "mirroring",
+                mirroring = MirroringService(
+                    service = "api-service@file",
+                    mirrors = listOf(MirrorChild("git@file", 10)),
+                    streamBody = true,
+                ),
+            ) + TraefikService(
+                name = "audit@file",
+                provider = "file",
+                status = "enabled",
+                type = "loadbalancer",
+                serverStatus = mapOf("http://10.0.0.22:8080" to "UP"),
+                loadBalancer = ServiceLoadBalancer(
+                    servers = listOf(ServiceServer(url = "http://10.0.0.22:8080")),
+                    passHostHeader = true,
+                ),
             ),
             tcp = listOf(
                 TraefikService(
@@ -308,6 +330,8 @@ class DemoApi : TmApi {
                 TraefikObject("basic-auth@file", "file", "enabled", type = "basicauth"),
                 TraefikObject("rate-limit@file", "file", "enabled", type = "ratelimit", usedBy = listOf("api@file")),
                 TraefikObject("redirect-https@file", "file", "enabled", type = "redirectscheme", usedBy = listOf("blog@file")),
+                TraefikObject("audit-tap@file", "file", "enabled", type = "tap", usedBy = listOf("api@file")),
+                TraefikObject("upload-stream@file", "file", "enabled", type = "buffering", usedBy = listOf("photos@file")),
             ),
         )
     }
@@ -560,6 +584,8 @@ class DemoApi : TmApi {
                 MiddlewareDef("crowdsec", "http", "plugin:\n  crowdsec-bouncer:\n    enabled: true\n", "routes.yml"),
                 MiddlewareDef("secure-headers", "http", "headers:\n  frameDeny: true\n  stsSeconds: 31536000\n", "routes.yml"),
                 MiddlewareDef("basic-auth", "http", "basicAuth:\n  users:\n    - admin:\$apr1\$demo\n", "routes.yml"),
+                MiddlewareDef("audit-tap", "http", "tap:\n  request:\n    service: \"audit\"\n    path: \"/requests\"\n    recordBody: true\n    maxRecordBodySize: 4096\n  response:\n    service: \"audit\"\n    requestHeaders:\n      - \"X-Request-Id\"\n", "routes.yml"),
+                MiddlewareDef("upload-stream", "http", "buffering:\n  maxRequestBodyBytes: 10485760\n  maxResponseBodyBytes: 10485760\n  disableRequestBuffer: true\n  disableResponseBuffer: true\n", "routes.yml"),
             ),
             configErrors = emptyList<ConfigError>(),
         )
@@ -1000,7 +1026,7 @@ class DemoApi : TmApi {
         ),
     )
 
-    override suspend fun agentHealth(agentId: String) = AgentHealth(ok = true, version = "1.10.1", latencyMs = 12)
+    override suspend fun agentHealth(agentId: String) = AgentHealth(ok = true, version = "1.16.0", latencyMs = 12)
 
     private suspend fun settle() = delay(220)
 
@@ -1032,10 +1058,18 @@ class DemoApi : TmApi {
         val DEMO_ROUTES = listOf(
             route("dashboard", "dash.example.com", "http://10.0.0.4:3000", middlewares = listOf("crowdsec")),
             route("media", "media.example.com", "http://10.0.0.9:8096", middlewares = listOf("secure-headers"), servers = listOf("http://10.0.0.9:8096", "http://10.0.0.10:8096")),
-            route("api", "api.example.com", "http://10.0.0.12:8000", middlewares = listOf("rate-limit")),
+            route("api", "api.example.com", "https://10.0.0.12:8443", middlewares = listOf("rate-limit", "audit-tap")).copy(
+                serviceName = "api-service",
+                serverName = "api.internal.example.com",
+                routerReadTimeout = "30s",
+                routerWriteTimeout = "1m",
+                backendReadTimeout = "15s",
+                backendWriteTimeout = "30s",
+                peerCertSans = listOf("api.internal.example.com", "spiffe://example.com/api"),
+            ),
             route("blog", "blog.example.com", "http://10.0.0.14:2368", middlewares = listOf("redirect-https")),
             route("git", "git.example.com", "http://10.0.0.16:3000"),
-            route("photos", "photos.example.com", "http://10.0.0.18:2283"),
+            route("photos", "photos.example.com", "http://10.0.0.18:2283", middlewares = listOf("upload-stream")),
             route("broken-app", "broken.example.com", "N/A"),
             route("old-blog", "old.example.com", "http://10.0.0.20:8080"),
             route("postgres", "", "10.0.0.30:5432", protocol = "tcp", entryPoint = "postgres", tls = false),
@@ -1050,7 +1084,7 @@ class DemoApi : TmApi {
         .toString()
 }
 
-private const val DEMO_TRAEFIK_VERSION = "3.7.17"
+private const val DEMO_TRAEFIK_VERSION = "3.8.0"
 
 private val DEMO_STATIC = """
     api:
@@ -1064,12 +1098,22 @@ private val DEMO_STATIC = """
         http:
           aliasHeadersStrategy: delete
 
+    certificatesResolvers:
+      letsencrypt:
+        acme:
+          email: admin@example.com
+          storage: /acme.json
+          dnsChallenge:
+            provider: cloudflare
+          reusePrivateKey: false
+
     providers:
       file:
         directory: /app/config/dynamic
         watch: true
 
     experimental:
+      defaultRuntimeVersion: v2
       plugins:
         crowdsec-bouncer:
           moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
@@ -1092,6 +1136,25 @@ private val DEMO_STATIC_PARSED = buildJsonObject {
         },
     )
     put(
+        "certificatesResolvers",
+        buildJsonObject {
+            put(
+                "letsencrypt",
+                buildJsonObject {
+                    put(
+                        "acme",
+                        buildJsonObject {
+                            put("email", "admin@example.com")
+                            put("storage", "/acme.json")
+                            put("dnsChallenge", buildJsonObject { put("provider", "cloudflare") })
+                            put("reusePrivateKey", false)
+                        },
+                    )
+                },
+            )
+        },
+    )
+    put(
         "providers",
         buildJsonObject {
             put(
@@ -1106,6 +1169,7 @@ private val DEMO_STATIC_PARSED = buildJsonObject {
     put(
         "experimental",
         buildJsonObject {
+            put("defaultRuntimeVersion", "v2")
             put(
                 "plugins",
                 buildJsonObject {
