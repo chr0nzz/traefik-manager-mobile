@@ -60,7 +60,7 @@ struct MiddlewareFormView: View {
             }
         }
         .sheet(isPresented: $showTemplatePicker) {
-            TemplatePicker(customTemplates: model.customTemplates, selected: model.templateId) { model.selectTemplate($0) }
+            TemplatePicker(customTemplates: model.customTemplates, traefik38: model.traefik38, selected: model.templateId) { model.selectTemplate($0) }
         }
         .task {
             guard let service = app.service else { return }
@@ -119,6 +119,11 @@ struct MiddlewareFormView: View {
 
     private func wizardSection(_ wizard: MiddlewareWizard) -> some View {
         Section(wizard.label) {
+            if wizard.id == "tap" {
+                Text("Records carry every header, including Authorization and Cookie. Treat the tap services and their storage as holding secrets.")
+                    .font(.footnote)
+                    .foregroundStyle(Palette.yellow)
+            }
             ForEach(visibleFields(wizard)) { field in
                 fieldView(field)
             }
@@ -127,7 +132,9 @@ struct MiddlewareFormView: View {
 
     /// The IP allow list wizard only shows the input for the chosen client IP strategy.
     private func visibleFields(_ wizard: MiddlewareWizard) -> [WizardField] {
-        guard wizard.id.hasPrefix("ipAllowList") else { return wizard.fields }
+        guard wizard.id.hasPrefix("ipAllowList") else {
+            return MiddlewareTemplates.visibleFields(wizard, toggles: model.wizardToggles, traefik38: model.traefik38)
+        }
         let strategy = model.wizardTextValue("strategy").ifEmpty("direct")
         return wizard.fields.filter { field in
             switch field.key {
@@ -256,6 +263,7 @@ struct MiddlewareFormView: View {
 private struct TemplatePicker: View {
     @Environment(\.dismiss) private var dismiss
     let customTemplates: [MiddlewareTemplate]
+    let traefik38: Bool
     let selected: String
     let onSelect: (String) -> Void
 
@@ -275,7 +283,7 @@ private struct TemplatePicker: View {
                     }
                 }
                 ForEach(MiddlewareTemplates.categories, id: \.self) { category in
-                    let wizards = MiddlewareTemplates.all.filter { $0.category == category && matches($0.label) }
+                    let wizards = MiddlewareTemplates.all.filter { $0.category == category && MiddlewareTemplates.offered($0, traefik38: traefik38) && matches($0.label) }
                     if !wizards.isEmpty {
                         Section(MiddlewareTemplates.categoryLabel(category)) {
                             ForEach(wizards) { wizard in

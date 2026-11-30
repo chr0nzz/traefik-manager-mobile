@@ -108,6 +108,11 @@ struct Route: Codable, Hashable, Identifiable, Sendable {
     var tlsOptionsProfile = ""
     var insecureSkipVerify = false
     var serverName: String?
+    var routerReadTimeout = ""
+    var routerWriteTimeout = ""
+    var backendReadTimeout = ""
+    var backendWriteTimeout = ""
+    var peerCertSans: [String] = []
     var passHostHeader: Bool?
     var priority: Int?
     var serviceType = "loadBalancer"
@@ -127,6 +132,7 @@ struct Route: Codable, Hashable, Identifiable, Sendable {
         case `protocol`, tls, enabled, certResolver, tlsOptionsProfile, insecureSkipVerify, serverName, passHostHeader
         case priority, serviceType, serviceOwned, compositeChildren, configFile, provider, sticky
         case stickyEnabled, healthCheck, tlsDomains, streaming, headersPreset
+        case routerReadTimeout, routerWriteTimeout, backendReadTimeout, backendWriteTimeout, peerCertSans
         case serviceName = "service_name"
     }
 
@@ -153,6 +159,11 @@ struct Route: Codable, Hashable, Identifiable, Sendable {
         tlsOptionsProfile = c.value(.tlsOptionsProfile, default: "")
         insecureSkipVerify = c.value(.insecureSkipVerify, default: false)
         serverName = c.contains(.serverName) ? c.lenientString(.serverName) : nil
+        routerReadTimeout = c.lenientString(.routerReadTimeout)
+        routerWriteTimeout = c.lenientString(.routerWriteTimeout)
+        backendReadTimeout = c.lenientString(.backendReadTimeout)
+        backendWriteTimeout = c.lenientString(.backendWriteTimeout)
+        peerCertSans = c.value(.peerCertSans, default: [])
         passHostHeader = c.optional(.passHostHeader)
         priority = c.contains(.priority) && (try? c.decodeNil(forKey: .priority)) == false ? c.lenientInt(.priority) : nil
         serviceType = c.value(.serviceType, default: "loadBalancer")

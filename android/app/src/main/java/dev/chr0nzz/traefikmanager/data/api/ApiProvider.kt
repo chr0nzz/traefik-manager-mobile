@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.data.api
 
+import dev.chr0nzz.traefikmanager.data.model.Traefik38
 import dev.chr0nzz.traefikmanager.data.store.ConnectionStore
 import dev.chr0nzz.traefikmanager.data.store.LegacyCredentialsMigration
 import dev.chr0nzz.traefikmanager.data.store.PreferencesStore
@@ -64,6 +65,11 @@ class ApiProvider @Inject constructor(
         state.first { it is ApiState.Ready } as ApiState.Ready
 
     suspend fun api(): TmApi = ready().api
+
+    suspend fun traefik38(): Boolean = runCatching { Traefik38.traefik(api().traefikVersion().version) }.getOrDefault(false)
+
+    suspend fun supports38(): Boolean = traefik38() &&
+        runCatching { Traefik38.supported("3.8.0", apiFor(null).managerVersion().version) }.getOrDefault(false)
 
     suspend fun apiFor(agentId: String?): TmApi {
         val ready = ready()

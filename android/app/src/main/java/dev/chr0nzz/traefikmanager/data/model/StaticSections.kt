@@ -170,8 +170,12 @@ data class ResolverForm(
     val dnsResolvers: String = "",
     val dnsDelay: String = "",
     val dnsDisableChecks: Boolean = false,
+    val reuseKey: Boolean = true,
 ) {
-    fun data(): JsonObject = buildJsonObject {
+    fun shows38(supported: Boolean): Boolean = supported || !reuseKey
+
+    fun data(send38: Boolean = false): JsonObject = buildJsonObject {
+        if (send38) put("reuse_private_key", JsonPrimitive(reuseKey))
         put("email", JsonPrimitive(email.trim()))
         put("storage", JsonPrimitive(storage.trim()))
         put("challenge_type", JsonPrimitive(challengeType))
@@ -209,6 +213,7 @@ data class ResolverForm(
                 dnsResolvers = dns.lines("resolvers"),
                 dnsDelay = dns.obj("propagation").str("delayBeforeChecks"),
                 dnsDisableChecks = dns.obj("propagation").bool("disableChecks"),
+                reuseKey = acme.bool("reusePrivateKey", true),
             )
         }
 
@@ -435,8 +440,12 @@ data class SystemForm(
     val stDial: String = "",
     val stRespHeader: String = "",
     val stIdleConn: String = "",
+    val pluginRuntime: String = "",
 ) {
-    fun data(): JsonObject = buildJsonObject {
+    fun shows38(supported: Boolean): Boolean = supported || pluginRuntime.isNotEmpty()
+
+    fun data(send38: Boolean = false): JsonObject = buildJsonObject {
+        if (send38) put("plugin_runtime", JsonPrimitive(pluginRuntime))
         put("check_new_version", JsonPrimitive(checkNewVersion))
         put("send_usage", JsonPrimitive(sendUsage))
         put("rule_syntax", JsonPrimitive(ruleSyntax))
@@ -463,8 +472,14 @@ data class SystemForm(
                 stDial = timeouts.str("dialTimeout"),
                 stRespHeader = timeouts.str("responseHeaderTimeout"),
                 stIdleConn = timeouts.str("idleConnTimeout"),
+                pluginRuntime = root.obj("experimental").str("defaultRuntimeVersion").takeIf { it == "v2" }.orEmpty(),
             )
         }
+
+        val pluginRuntimeOptions = listOf(
+            "" to UiText.Raw("Yaegi v1"),
+            "v2" to UiText.Raw("Yaegi v2"),
+        )
 
         val ruleSyntaxOptions = listOf(
             "" to UiText.of(R.string.static_option_syntax_v3),

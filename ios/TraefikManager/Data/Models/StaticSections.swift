@@ -151,6 +151,15 @@ struct ResolverForm: Hashable {
     var dnsResolvers = ""
     var dnsDelay = ""
     var dnsDisableChecks = false
+    var reuseKey = true
+
+    func shows38(_ supported: Bool) -> Bool { supported || !reuseKey }
+
+    func data(send38: Bool) -> JSONObject {
+        var body = data
+        if send38 { body["reuse_private_key"] = .bool(reuseKey) }
+        return body
+    }
 
     var data: JSONObject {
         [
@@ -186,7 +195,8 @@ struct ResolverForm: Hashable {
             eabHmac: acme.obj("eab").str("hmacEncoded"),
             dnsResolvers: dns.lines("resolvers"),
             dnsDelay: dns.obj("propagation").str("delayBeforeChecks"),
-            dnsDisableChecks: dns.obj("propagation").bool("disableChecks")
+            dnsDisableChecks: dns.obj("propagation").bool("disableChecks"),
+            reuseKey: acme.bool("reusePrivateKey", true)
         )
     }
 
@@ -402,6 +412,19 @@ struct SystemForm: Hashable {
     var stDial = ""
     var stRespHeader = ""
     var stIdleConn = ""
+    var pluginRuntime = ""
+
+    func shows38(_ supported: Bool) -> Bool { supported || !pluginRuntime.isEmpty }
+
+    func data(send38: Bool) -> JSONObject {
+        var body = data
+        if send38 { body["plugin_runtime"] = .string(pluginRuntime) }
+        return body
+    }
+
+    static var pluginRuntimeOptions: [StaticOption] {
+        [StaticOption(value: "", label: "Yaegi v1"), StaticOption(value: "v2", label: "Yaegi v2")]
+    }
 
     var data: JSONObject {
         [
@@ -430,7 +453,8 @@ struct SystemForm: Hashable {
             stMaxIdle: transport.str("maxIdleConnsPerHost"),
             stDial: timeouts.str("dialTimeout"),
             stRespHeader: timeouts.str("responseHeaderTimeout"),
-            stIdleConn: timeouts.str("idleConnTimeout")
+            stIdleConn: timeouts.str("idleConnTimeout"),
+            pluginRuntime: root.obj("experimental").str("defaultRuntimeVersion") == "v2" ? "v2" : ""
         )
     }
 

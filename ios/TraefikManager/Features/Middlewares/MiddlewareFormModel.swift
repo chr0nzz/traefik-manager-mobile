@@ -16,6 +16,7 @@ final class MiddlewareFormModel {
     private(set) var wizardText: [String: String] = [:]
     private(set) var wizardToggles: [String: Bool] = [:]
     private(set) var customTemplates: [MiddlewareTemplate] = []
+    private(set) var traefik38 = false
     private(set) var configFiles: [ConfigFile] = []
     private(set) var canCreateConfigFile = false
     private(set) var generating = false
@@ -30,11 +31,13 @@ final class MiddlewareFormModel {
     func load(service: TMService, editing name: String?, middlewares: [MiddlewareDef]) async {
         loading = name != nil
         async let configs = (try? service.configs()) ?? ConfigsResponse()
+        async let supports38 = service.traefik38()
         async let templates = (try? service.middlewareTemplates().templates) ?? []
         let normalized = await configs.normalized(onAgent: service.agentId != nil)
         configFiles = normalized.files
         canCreateConfigFile = normalized.configDirSet
         customTemplates = await templates
+        traefik38 = await supports38
 
         if let name {
             if let existing = middlewares.first(where: { $0.name == name }) {
@@ -175,6 +178,7 @@ final class MiddlewareFormModel {
             if templateId == "forwardAuthGatekeeper", missing("url") {
                 return String(localized: "Gatekeeper URL is required")
             }
+            if let problem = MiddlewareTemplates.problem(templateId, text: wizardText, toggles: wizardToggles) { return problem }
         }
         return form.validationError
     }

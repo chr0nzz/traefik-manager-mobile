@@ -326,7 +326,14 @@ private fun MiddlewareFormBody(
                         verticalArrangement = Arrangement.spacedBy(TmSpacing.sm),
                         modifier = Modifier.padding(top = TmSpacing.sm),
                     ) {
-                        wizard.fields.forEach { field ->
+                        if (wizard.id == "tap") {
+                            Text(
+                                text = stringResource(R.string.mw_help_tap),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        MiddlewareTemplates.visibleFields(wizard, state.wizardToggles, state.traefik38).forEach { field ->
                             WizardFieldEditor(
                                 field = field,
                                 state = state,
@@ -594,7 +601,9 @@ private fun TemplatePickerSheet(
                 HorizontalDivider()
             }
             MiddlewareTemplates.categories.forEach { category ->
-                val wizards = MiddlewareTemplates.all.filter { it.category == category }
+                val wizards = MiddlewareTemplates.all.filter {
+                    it.category == category && MiddlewareTemplates.offered(it, state.traefik38)
+                }
                 if (wizards.isEmpty()) return@forEach
                 item(key = "cat-$category") {
                     SectionLabel(

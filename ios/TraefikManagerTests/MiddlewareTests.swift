@@ -11,8 +11,8 @@ final class MiddlewareWizardTests: XCTestCase {
     }
 
     func testThirtyWizards() {
-        XCTAssertEqual(MiddlewareTemplates.all.count, 30)
-        XCTAssertEqual(Set(MiddlewareTemplates.all.map(\.id)).count, 30)
+        XCTAssertEqual(MiddlewareTemplates.all.count, 31)
+        XCTAssertEqual(Set(MiddlewareTemplates.all.map(\.id)).count, 31)
     }
 
     func testBasicAuthQuotesUsersAndRealm() {

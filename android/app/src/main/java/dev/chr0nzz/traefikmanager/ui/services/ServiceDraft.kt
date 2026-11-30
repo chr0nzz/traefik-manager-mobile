@@ -28,6 +28,8 @@ data class ServiceDraft(
     val configFile: String = "",
     val children: List<ServiceChildDraft> = listOf(ServiceChildDraft()),
     val healthCheck: ServiceHealthDraft = ServiceHealthDraft(),
+    val streamBody: Boolean = false,
+    val streamBodyShown: Boolean = false,
 ) {
     val adding: Boolean get() = originalName.isEmpty()
 
@@ -37,6 +39,7 @@ data class ServiceDraft(
         originalName = originalName,
         configFile = configFile.trim(),
         healthCheck = healthCheck.payload().takeIf { type == "loadBalancer" },
+        streamBody = streamBody.takeIf { type == "mirroring" && streamBodyShown },
         children = children.mapNotNull { child ->
             val share = child.share.trim().toIntOrNull() ?: if (type == "mirroring") 0 else 1
             when {
@@ -101,6 +104,8 @@ data class ServiceDraft(
                 type = type,
                 children = children.ifEmpty { listOf(ServiceChildDraft()) },
                 healthCheck = ServiceHealthDraft.of(service?.loadBalancer?.healthCheck),
+                streamBody = mirroring?.streamBody ?: false,
+                streamBodyShown = mirroring?.streamBody ?: false,
             )
         }
 

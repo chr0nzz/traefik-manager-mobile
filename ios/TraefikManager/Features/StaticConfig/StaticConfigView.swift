@@ -255,7 +255,7 @@ struct StaticConfigView: View {
         case let .entrypoint(form, adding):
             EntrypointSheet(initial: form, headerStrategy: model.headerStrategy, adding: adding) { await save(StaticSection.entrypoints, adding ? "add" : "edit", $0.name.trimmed, form.name, $0.data(strategy: model.headerStrategy)) }
         case let .resolver(form, adding):
-            ResolverSheet(initial: form, adding: adding) { await save(StaticSection.resolvers, adding ? "add" : "edit", $0.name.trimmed, form.name, $0.data) }
+            ResolverSheet(initial: form, show38: form.shows38(model.traefik38), adding: adding) { await save(StaticSection.resolvers, adding ? "add" : "edit", $0.name.trimmed, form.name, $0.data(send38: form.shows38(model.traefik38))) }
         case let .plugin(form, adding):
             StaticPluginSheet(initial: form, adding: adding) { await save(StaticSection.plugins, adding ? "add" : "edit", $0.name.trimmed, form.name, $0.data) }
         case .providers:
@@ -267,7 +267,7 @@ struct StaticConfigView: View {
         case .observability:
             ObservabilitySheet(initial: model.observability) { await save(StaticSection.observability, "set", "", "", $0.data) }
         case .system:
-            SystemSheet(initial: model.system) { await save(StaticSection.system, "set", "", "", $0.data) }
+            SystemSheet(initial: model.system, show38: model.system.shows38(model.traefik38)) { await save(StaticSection.system, "set", "", "", $0.data(send38: model.system.shows38(model.traefik38))) }
         }
     }
 

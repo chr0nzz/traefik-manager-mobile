@@ -114,6 +114,7 @@ struct RouteForm: Hashable, Sendable {
     var insecureSkipVerify = false
     var backendServerName = ""
     var serverNameSupported = false
+    var options38 = Route38Form()
     var certResolver = ""
     var tlsEnabled = true
     var tcpTLSMode: TCPTLSMode = .none
@@ -247,6 +248,16 @@ enum RouteFormEncoder {
             fields.append(("insecureSkipVerify", String(form.insecureSkipVerify)))
             if form.serverNameSupported && manualBackends {
                 fields.append(("backendServerName", form.backendServerName.trimmed))
+            }
+            let extra = form.options38
+            if extra.routerShown {
+                fields.append(("routerReadTimeout", extra.routerRead.trimmed))
+                fields.append(("routerWriteTimeout", extra.routerWrite.trimmed))
+            }
+            if extra.backendShown && manualBackends {
+                fields.append(("backendReadTimeout", extra.backendRead.trimmed))
+                fields.append(("backendWriteTimeout", extra.backendWrite.trimmed))
+                fields.append(("peerCertSans", extra.certNames))
             }
             fields.append(("tlsOptionsProfile", form.tlsOptionsProfile))
 

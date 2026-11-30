@@ -128,6 +128,7 @@ data class RouteForm(
     val insecureSkipVerify: Boolean = false,
     val backendServerName: String = "",
     val serverNameSupported: Boolean = false,
+    val options38: Route38Form = Route38Form(),
     val certResolver: String = "",
     val tlsEnabled: Boolean = true,
     val tcpTlsMode: TcpTlsMode = TcpTlsMode.None,
@@ -247,6 +248,16 @@ object RouteFormEncoder {
                 add("insecureSkipVerify" to form.insecureSkipVerify.toString())
                 if (form.serverNameSupported && manualBackends) {
                     add("backendServerName" to form.backendServerName.trim())
+                }
+                val extra = form.options38
+                if (extra.routerShown) {
+                    add("routerReadTimeout" to extra.routerRead.trim())
+                    add("routerWriteTimeout" to extra.routerWrite.trim())
+                }
+                if (extra.backendShown && manualBackends) {
+                    add("backendReadTimeout" to extra.backendRead.trim())
+                    add("backendWriteTimeout" to extra.backendWrite.trim())
+                    add("peerCertSans" to extra.certNames)
                 }
                 add("tlsOptionsProfile" to form.tlsOptionsProfile)
 

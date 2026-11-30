@@ -124,12 +124,23 @@ class ServicesViewModel @Inject constructor(
 
     fun refresh() = load(initial = false)
 
-    fun startCreate() = _state.update {
-        it.copy(editing = ServiceDraft(), editError = null)
+    fun startCreate() {
+        _state.update { it.copy(editing = ServiceDraft(), editError = null) }
+        showStreamBody()
     }
 
-    fun startEdit(row: ServiceRow) = _state.update {
-        it.copy(editing = ServiceDraft.of(row.name, it.raw[row.shortName]), editError = null)
+    fun startEdit(row: ServiceRow) {
+        _state.update {
+            it.copy(editing = ServiceDraft.of(row.name, it.raw[row.shortName]), editError = null)
+        }
+        showStreamBody()
+    }
+
+    private fun showStreamBody() {
+        viewModelScope.launch {
+            if (!repository.supports38()) return@launch
+            _state.update { it.copy(editing = it.editing?.copy(streamBodyShown = true)) }
+        }
     }
 
     fun onDraftChange(draft: ServiceDraft) = _state.update { it.copy(editing = draft) }

@@ -19,6 +19,7 @@ final class StaticConfigModel {
     /// A section change was staged through the server and is not saved yet.
     var pending = false
     var traefikVersion: String?
+    var traefik38 = false
 
     private var original = ""
 
@@ -40,9 +41,11 @@ final class StaticConfigModel {
         loading = parsed == nil && original.isEmpty
         loadError = nil
         async let version = try? service.traefikVersion().version
+        async let supports38 = service.supports38()
         do {
             let doc = try await service.staticConfig()
             traefikVersion = await version
+            traefik38 = await supports38
             original = doc.raw
             content = doc.raw
             path = doc.path

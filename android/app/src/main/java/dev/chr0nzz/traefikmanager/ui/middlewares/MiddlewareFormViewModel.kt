@@ -36,6 +36,7 @@ data class MiddlewareFormUiState(
     val wizardText: Map<String, String> = emptyMap(),
     val wizardToggles: Map<String, Boolean> = emptyMap(),
     val customTemplates: List<MiddlewareTemplate> = emptyList(),
+    val traefik38: Boolean = false,
     val configFiles: List<ConfigFile> = emptyList(),
     val canCreateConfigFile: Boolean = false,
     val generating: Boolean = false,
@@ -68,13 +69,16 @@ class MiddlewareFormViewModel @Inject constructor(
         viewModelScope.launch {
             val configs = async { runCatching { routesRepository.configs() }.getOrNull() }
             val templates = async { middlewaresRepository.templates() }
+            val traefik38 = async { routesRepository.traefik38() }
             val loaded = configs.await()
             val custom = templates.await()
+            val supported = traefik38.await()
             _state.update { current ->
                 current.copy(
                     configFiles = loaded?.files.orEmpty(),
                     canCreateConfigFile = loaded?.configDirSet ?: false,
                     customTemplates = custom,
+                    traefik38 = supported,
                 )
             }
         }
@@ -267,7 +271,7 @@ class MiddlewareFormViewModel @Inject constructor(
                     UiText.of(R.string.middlewares_error_no_address).takeIf { current.wizardText["address"].isNullOrBlank() }
                 "forwardAuthGatekeeper" ->
                     UiText.of(R.string.middlewares_error_no_gatekeeper).takeIf { current.wizardText["url"].isNullOrBlank() }
-                else -> null
+                else -> MiddlewareTemplates.problem(current.templateId, current.wizardText, current.wizardToggles)
             }
             if (wizardProblem != null) return wizardProblem
         }

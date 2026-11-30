@@ -133,6 +133,7 @@ fun StaticConfigScreen(
         )
         is StaticEditing.Resolver -> ResolverSheet(
             initial = open.form,
+            show38 = open.form.shows38(state.traefik38),
             adding = open.adding,
             busy = state.busy,
             error = formError?.asString(),
@@ -142,7 +143,7 @@ fun StaticConfigScreen(
                     if (open.adding) "add" else "edit",
                     form.name.trim(),
                     open.form.name,
-                    form.data(),
+                    form.data(open.form.shows38(state.traefik38)),
                 )
             },
             onDismiss = { editing = null; formError = null },
@@ -193,9 +194,10 @@ fun StaticConfigScreen(
         )
         StaticEditing.System -> SystemSheet(
             initial = state.system,
+            show38 = state.system.shows38(state.traefik38),
             busy = state.busy,
             error = formError?.asString(),
-            onSave = { form -> stage(StaticSections.SYSTEM, "set", "", "", form.data()) },
+            onSave = { form -> stage(StaticSections.SYSTEM, "set", "", "", form.data(state.system.shows38(state.traefik38))) },
             onDismiss = { editing = null; formError = null },
         )
         null -> Unit

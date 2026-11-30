@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.routes
 
+import dev.chr0nzz.traefikmanager.data.model.Route38Form
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -875,6 +876,7 @@ private fun TlsSection(
                     modifier = Modifier.fillMaxWidth().padding(top = TmSpacing.sm),
                 )
             }
+            Route38Fields(form, viewModel)
             CheckboxRow(
                 label = stringResource(R.string.routes_form_streaming),
                 checked = form.streamingEnabled,
@@ -1068,5 +1070,78 @@ private fun DropdownField(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun Route38Fields(form: RouteForm, viewModel: RouteFormViewModel) {
+    val extra = form.options38
+    fun edit(transform: (Route38Form) -> Route38Form) =
+        viewModel.update { it.copy(options38 = transform(it.options38)) }
+
+    if (extra.routerShown) {
+        TimeoutPair(
+            title = stringResource(R.string.routes_form_router_timeouts),
+            help = stringResource(R.string.routes_form_router_timeouts_help),
+            read = extra.routerRead,
+            write = extra.routerWrite,
+            onRead = { value -> edit { it.copy(routerRead = value) } },
+            onWrite = { value -> edit { it.copy(routerWrite = value) } },
+        )
+    }
+    if (extra.backendShown && !form.usesSharedService && form.isManagedService) {
+        TimeoutPair(
+            title = stringResource(R.string.routes_form_backend_timeouts),
+            help = stringResource(R.string.routes_form_backend_timeouts_help),
+            read = extra.backendRead,
+            write = extra.backendWrite,
+            onRead = { value -> edit { it.copy(backendRead = value) } },
+            onWrite = { value -> edit { it.copy(backendWrite = value) } },
+        )
+        OutlinedTextField(
+            value = extra.certNames,
+            onValueChange = { value -> edit { it.copy(certNames = value) } },
+            label = { Text(stringResource(R.string.routes_form_cert_names)) },
+            placeholder = { Text("backend.example.com") },
+            supportingText = { Text(stringResource(R.string.routes_form_cert_names_help)) },
+            modifier = Modifier.fillMaxWidth().padding(top = TmSpacing.sm),
+        )
+    }
+}
+
+@Composable
+private fun TimeoutPair(
+    title: String,
+    help: String,
+    read: String,
+    write: String,
+    onRead: (String) -> Unit,
+    onWrite: (String) -> Unit,
+) {
+    Column(modifier = Modifier.padding(top = TmSpacing.sm)) {
+        Text(text = title, style = MaterialTheme.typography.bodyMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(TmSpacing.sm)) {
+            OutlinedTextField(
+                value = read,
+                onValueChange = onRead,
+                label = { Text(stringResource(R.string.static_read)) },
+                placeholder = { Text("30s") },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedTextField(
+                value = write,
+                onValueChange = onWrite,
+                label = { Text(stringResource(R.string.static_write)) },
+                placeholder = { Text("60s") },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Text(
+            text = help,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

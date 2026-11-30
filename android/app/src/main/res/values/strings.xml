@@ -2904,4 +2904,26 @@
     <!-- Shown by the push app when Traefik Manager registers with it -->
     <string name="push_distributor_message">Traefik Manager events</string>
     <string name="push_error_old_server">This server is older than 1.12.0, so it has no channels to push through.</string>
+    <string name="routes_form_router_timeouts">Router timeouts (optional)</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+. Replaces the entry point timeouts for this route. 0 means no timeout. Leave the write timeout empty on routes that stream responses.</string>
+    <string name="routes_form_backend_timeouts">Backend timeouts (optional)</string>
+    <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Closes the backend connection when nothing is read or written for this long.</string>
+    <string name="routes_form_cert_names">Backend certificate names</string>
+    <string name="routes_form_cert_names_help">Traefik 3.8+. One per line. The backend certificate must carry one of them. A value with a colon is matched as a URI.</string>
+    <string name="services_form_stream_body">Stream the request body to the mirrors (Traefik 3.8+)</string>
+    <string name="static_reuse_key">Reuse the private key on renewal</string>
+    <string name="static_reuse_key_help">Traefik 3.8+. Turn it off to get a new key with every renewal.</string>
+    <string name="static_plugin_engine">Plugin engine</string>
+    <string name="static_plugin_engine_help">Traefik 3.8+. Yaegi v2 is experimental. A plugin it cannot run fails when Traefik starts, so test first.</string>
+    <string name="mw_field_stream_requests">Stream requests without buffering (Traefik 3.8+)</string>
+    <string name="mw_field_stream_responses">Stream responses without buffering (Traefik 3.8+)</string>
+    <string name="middlewares_error_buffer_retry">A retry expression cannot be used when buffering is off for requests or responses</string>
+    <string name="mw_help_tap">Records carry every header, including Authorization and Cookie. Treat the tap services and their storage as holding secrets.</string>
+    <string name="mw_field_tap_requests">Record requests</string>
+    <string name="mw_field_tap_responses">Record responses</string>
+    <string name="mw_field_tap_body">Max recorded body in bytes (empty: not recorded)</string>
+    <string name="mw_field_tap_reject">Reject the request when the record cannot be sent</string>
+    <string name="mw_field_tap_headers">Request headers to include</string>
+    <string name="middlewares_error_tap_none">Record requests, responses or both</string>
+    <string name="middlewares_error_tap_service">Enter the service the records are sent to</string>
 </resources>

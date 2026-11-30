@@ -76,9 +76,15 @@ struct ServiceEditorView: View {
                 Text(backendHelp)
             }
 
+            if draft.type == "mirroring" && draft.streamBodyShown {
+                Section { Toggle("Stream the request body to the mirrors (Traefik 3.8+)", isOn: $draft.streamBody) }
+            }
             if draft.type == "loadBalancer" {
                 healthSection
             }
+        }
+        .task {
+            if let service = app.service, await service.supports38() { draft.streamBodyShown = true }
         }
         .disabled(saving)
         .navigationTitle(draft.adding ? String(localized: "New service") : String(localized: "Edit service"))
