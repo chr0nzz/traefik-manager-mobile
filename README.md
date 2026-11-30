@@ -1,5 +1,10 @@
 
-<img src=".github/assets/banner.png" alt="Traefik Manager">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
+    <img src=".github/assets/hero-light.svg" alt="TM Mobile: your proxy, in your pocket. The native companion app for Traefik Manager on iOS and Android." width="830" />
+  </picture>
+</p>
 
 # Traefik Manager Mobile
 
