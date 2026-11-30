@@ -25,7 +25,7 @@ class MiddlewareWizardTest {
 
     @Test
     fun `all built-in templates exist and are grouped`() {
-        assertEquals(30, MiddlewareTemplates.all.size)
+        assertEquals(31, MiddlewareTemplates.all.size)
         assertEquals(
             listOf("Auth", "Security", "Routing", "Advanced"),
             MiddlewareTemplates.categories,

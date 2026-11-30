@@ -2367,4 +2367,26 @@
     <string name="advisory_sticky_h2_race">Nesynchronizovaný zápis do trvalého round tripperu sdíleného souběžnými HTTP/2 streamy</string>
     <string name="advisory_forwardauth_connection_leak">ForwardAuth sdílí spojení s ověřovacím serverem mezi klienty a vyzrazuje identitu NTLM a Negotiate</string>
     <string name="advisory_fastproxy_upgrade_race">Souběh (data race) ve FastProxy po HTTP/1 upgradu umožní neověřenému klientovi shodit Traefik</string>
+    <string name="routes_form_router_timeouts">Časové limity routeru (volitelné)</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+. Pro tuto routu nahrazuje časové limity vstupního bodu. 0 znamená bez limitu. U rout, které streamují odpovědi, nechte limit zápisu prázdný.</string>
+    <string name="routes_form_backend_timeouts">Časové limity backendu (volitelné)</string>
+    <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Zavře spojení s backendem, když se po tuto dobu nic nepřečte ani nezapíše.</string>
+    <string name="routes_form_cert_names">Názvy v certifikátu backendu</string>
+    <string name="routes_form_cert_names_help">Traefik 3.8+. Jeden na řádek. Certifikát backendu musí obsahovat jeden z nich. Hodnota s dvojtečkou se porovnává jako URI.</string>
+    <string name="services_form_stream_body">Streamovat tělo požadavku do zrcadel (Traefik 3.8+)</string>
+    <string name="static_reuse_key">Při obnově znovu použít soukromý klíč</string>
+    <string name="static_reuse_key_help">Traefik 3.8+. Vypněte, chcete-li při každé obnově nový klíč.</string>
+    <string name="static_plugin_engine">Engine pluginů</string>
+    <string name="static_plugin_engine_help">Traefik 3.8+. Yaegi v2 je experimentální. Plugin, který neumí spustit, selže při startu Traefiku, proto nejdřív testujte.</string>
+    <string name="mw_field_stream_requests">Streamovat požadavky bez vyrovnávací paměti (Traefik 3.8+)</string>
+    <string name="mw_field_stream_responses">Streamovat odpovědi bez vyrovnávací paměti (Traefik 3.8+)</string>
+    <string name="middlewares_error_buffer_retry">Výraz pro opakování nelze použít, když je vypnuto ukládání požadavků nebo odpovědí do vyrovnávací paměti</string>
+    <string name="mw_help_tap">Záznamy obsahují všechny hlavičky včetně Authorization a Cookie. Služby tap a jejich úložiště berte jako místo s tajnými údaji.</string>
+    <string name="mw_field_tap_requests">Zaznamenávat požadavky</string>
+    <string name="mw_field_tap_responses">Zaznamenávat odpovědi</string>
+    <string name="mw_field_tap_body">Max. zaznamenané tělo v bajtech (prázdné: nezaznamenávat)</string>
+    <string name="mw_field_tap_reject">Odmítnout požadavek, když záznam nelze odeslat</string>
+    <string name="mw_field_tap_headers">Hlavičky požadavku k zahrnutí</string>
+    <string name="middlewares_error_tap_none">Zaznamenávejte požadavky, odpovědi nebo obojí</string>
+    <string name="middlewares_error_tap_service">Zadejte službu, kam se záznamy odesílají</string>
 </resources>

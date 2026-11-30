@@ -2088,4 +2088,26 @@
     <string name="advisory_sticky_h2_race">동시 HTTP/2 스트림이 공유하는 고정 round tripper에 동기화되지 않은 쓰기가 발생함</string>
     <string name="advisory_forwardauth_connection_leak">ForwardAuth가 인증 서버 연결을 클라이언트 간에 공유해 NTLM 및 Negotiate ID가 노출됨</string>
     <string name="advisory_fastproxy_upgrade_race">HTTP/1 업그레이드 후 FastProxy의 데이터 경합으로 인증되지 않은 클라이언트가 Traefik을 중단시킬 수 있음</string>
+    <string name="routes_form_router_timeouts">라우터 시간 제한(선택 사항)</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+. 이 라우트에서 진입점의 시간 제한을 대체합니다. 0은 제한 없음입니다. 응답을 스트리밍하는 라우트에서는 쓰기 시간 제한을 비워 두세요.</string>
+    <string name="routes_form_backend_timeouts">백엔드 시간 제한(선택 사항)</string>
+    <string name="routes_form_backend_timeouts_help">Traefik 3.8+. 이 시간 동안 읽거나 쓰는 데이터가 없으면 백엔드 연결을 닫습니다.</string>
+    <string name="routes_form_cert_names">백엔드 인증서 이름</string>
+    <string name="routes_form_cert_names_help">Traefik 3.8+. 한 줄에 하나씩 입력합니다. 백엔드 인증서에 그중 하나가 있어야 합니다. 콜론이 있는 값은 URI로 비교합니다.</string>
+    <string name="services_form_stream_body">요청 본문을 미러로 스트리밍(Traefik 3.8+)</string>
+    <string name="static_reuse_key">갱신할 때 개인 키 재사용</string>
+    <string name="static_reuse_key_help">Traefik 3.8+. 끄면 갱신할 때마다 새 키를 받습니다.</string>
+    <string name="static_plugin_engine">플러그인 엔진</string>
+    <string name="static_plugin_engine_help">Traefik 3.8+. Yaegi v2는 실험적입니다. 실행할 수 없는 플러그인은 Traefik 시작 시 실패하므로 먼저 테스트하세요.</string>
+    <string name="mw_field_stream_requests">버퍼링 없이 요청 스트리밍(Traefik 3.8+)</string>
+    <string name="mw_field_stream_responses">버퍼링 없이 응답 스트리밍(Traefik 3.8+)</string>
+    <string name="middlewares_error_buffer_retry">요청이나 응답의 버퍼링이 꺼져 있으면 재시도 표현식을 사용할 수 없습니다</string>
+    <string name="mw_help_tap">기록에는 Authorization과 Cookie를 포함한 모든 헤더가 담깁니다. tap 서비스와 저장소를 기밀로 취급하세요.</string>
+    <string name="mw_field_tap_requests">요청 기록</string>
+    <string name="mw_field_tap_responses">응답 기록</string>
+    <string name="mw_field_tap_body">기록할 최대 본문 바이트(비움: 기록 안 함)</string>
+    <string name="mw_field_tap_reject">기록을 보낼 수 없으면 요청 거부</string>
+    <string name="mw_field_tap_headers">포함할 요청 헤더</string>
+    <string name="middlewares_error_tap_none">요청, 응답 또는 둘 다 기록하세요</string>
+    <string name="middlewares_error_tap_service">기록을 보낼 서비스를 입력하세요</string>
 </resources>

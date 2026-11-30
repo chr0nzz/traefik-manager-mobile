@@ -263,10 +263,13 @@ fun RouteDetailPane(
                 DetailRow(
                     stringResource(R.string.routes_skip_verify),
                     stringResource(if (route.insecureSkipVerify) R.string.common_yes else R.string.common_no),
-                    last = route.serverName.isNullOrEmpty(),
+                    last = route.serverName.isNullOrEmpty() && route.peerCertSans.isEmpty(),
                 )
                 route.serverName?.takeIf { it.isNotEmpty() }?.let {
-                    DetailRow(stringResource(R.string.routes_server_name), it, mono = true, last = true)
+                    DetailRow(stringResource(R.string.routes_server_name), it, mono = true, last = route.peerCertSans.isEmpty())
+                }
+                if (route.peerCertSans.isNotEmpty()) {
+                    DetailRow(stringResource(R.string.routes_form_cert_names), route.peerCertSans.joinToString(", "), mono = true, last = true)
                 }
             }
         }

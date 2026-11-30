@@ -2310,4 +2310,26 @@
     <string name="advisory_sticky_h2_race">Escrita não sincronizada no round tripper persistente compartilhado por fluxos HTTP/2 simultâneos</string>
     <string name="advisory_forwardauth_connection_leak">O ForwardAuth compartilha as conexões com o servidor de autenticação entre clientes, vazando a identidade NTLM e Negotiate</string>
     <string name="advisory_fastproxy_upgrade_race">Uma condição de corrida no FastProxy após um upgrade HTTP/1 permite que um cliente não autenticado derrube o Traefik</string>
+    <string name="routes_form_router_timeouts">Tempos limite do roteador (opcional)</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+. Substitui os tempos limite do ponto de entrada nesta rota. 0 significa sem limite. Deixe o de gravação vazio em rotas que transmitem respostas.</string>
+    <string name="routes_form_backend_timeouts">Tempos limite do backend (opcional)</string>
+    <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Fecha a conexão com o backend quando nada é lido ou gravado durante esse tempo.</string>
+    <string name="routes_form_cert_names">Nomes do certificado do backend</string>
+    <string name="routes_form_cert_names_help">Traefik 3.8+. Um por linha. O certificado do backend precisa conter um deles. Um valor com dois-pontos é comparado como URI.</string>
+    <string name="services_form_stream_body">Transmitir o corpo da requisição para os espelhos (Traefik 3.8+)</string>
+    <string name="static_reuse_key">Reutilizar a chave privada na renovação</string>
+    <string name="static_reuse_key_help">Traefik 3.8+. Desative para obter uma chave nova a cada renovação.</string>
+    <string name="static_plugin_engine">Motor de plugins</string>
+    <string name="static_plugin_engine_help">Traefik 3.8+. O Yaegi v2 é experimental. Um plugin que ele não consiga executar falha ao iniciar o Traefik, então teste antes.</string>
+    <string name="mw_field_stream_requests">Transmitir requisições sem buffer (Traefik 3.8+)</string>
+    <string name="mw_field_stream_responses">Transmitir respostas sem buffer (Traefik 3.8+)</string>
+    <string name="middlewares_error_buffer_retry">Não é possível usar uma expressão de repetição com o buffer desativado para requisições ou respostas</string>
+    <string name="mw_help_tap">Os registros contêm todos os cabeçalhos, incluindo Authorization e Cookie. Trate os serviços tap e seu armazenamento como secretos.</string>
+    <string name="mw_field_tap_requests">Registrar requisições</string>
+    <string name="mw_field_tap_responses">Registrar respostas</string>
+    <string name="mw_field_tap_body">Corpo máximo registrado em bytes (vazio: não registrar)</string>
+    <string name="mw_field_tap_reject">Rejeitar a requisição quando o registro não puder ser enviado</string>
+    <string name="mw_field_tap_headers">Cabeçalhos da requisição a incluir</string>
+    <string name="middlewares_error_tap_none">Registre requisições, respostas ou ambas</string>
+    <string name="middlewares_error_tap_service">Informe o serviço para onde os registros são enviados</string>
 </resources>

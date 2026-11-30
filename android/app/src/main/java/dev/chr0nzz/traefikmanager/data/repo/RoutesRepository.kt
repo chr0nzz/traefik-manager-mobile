@@ -182,6 +182,10 @@ class RoutesRepository @Inject constructor(
         return IconContext(enabled = true, config = config, baseUrl = ready.baseUrl)
     }
 
+    suspend fun supports38(): Boolean = apiProvider.supports38()
+
+    suspend fun traefik38(): Boolean = apiProvider.traefik38()
+
     suspend fun serverSettings(): ServerSettings =
         runCatching { apiProvider.api().settings() }.getOrDefault(ServerSettings())
 

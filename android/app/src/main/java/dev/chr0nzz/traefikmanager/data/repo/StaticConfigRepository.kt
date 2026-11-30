@@ -38,6 +38,8 @@ class StaticConfigRepository @Inject constructor(
     suspend fun traefikVersion(): String? =
         runCatching { apiProvider.api().traefikVersion().version }.getOrNull()
 
+    suspend fun supports38(): Boolean = apiProvider.supports38()
+
     suspend fun read(): StaticConfigResponse = try {
         apiProvider.apiFor(null).staticConfig(server = agent())
     } catch (exception: HttpException) {
