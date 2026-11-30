@@ -2012,7 +2012,8 @@
     <string name="mw_field_status_codes">Códigos de estado</string>
     <string name="mw_field_query">Consulta</string>
     <string name="mw_field_allowed_origins">Orígenes permitidos</string>
-    <string name="mw_field_policy_optional">Política (opcional)</string>
+    <string name="mw_field_rule_optional">Regla (opcional)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Requiere Gatekeeper v1.0.2 o posterior. Las versiones anteriores ignoran la regla y dejan pasar a cualquiera que haya iniciado sesión.</string>
     <string name="mw_field_client_secret">Secreto de cliente</string>
     <string name="mw_field_session_secret">Secreto de sesión</string>
     <string name="mw_field_scopes">Scopes</string>

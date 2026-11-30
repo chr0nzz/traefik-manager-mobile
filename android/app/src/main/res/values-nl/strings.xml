@@ -1916,7 +1916,8 @@
     <string name="mw_field_status_codes">Statuscodes</string>
     <string name="mw_field_query">Query</string>
     <string name="mw_field_allowed_origins">Toegestane origins</string>
-    <string name="mw_field_policy_optional">Beleid (optioneel)</string>
+    <string name="mw_field_rule_optional">Regel (optioneel)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Vereist Gatekeeper v1.0.2 of nieuwer. Oudere versies negeren de regel en laten iedereen door die is ingelogd.</string>
     <string name="mw_field_client_secret">Clientgeheim</string>
     <string name="mw_field_session_secret">Sessiegeheim</string>
     <string name="mw_field_scopes">Scopes</string>

@@ -2054,7 +2054,8 @@
     <string name="mw_field_status_codes">Коды статуса</string>
     <string name="mw_field_query">Query</string>
     <string name="mw_field_allowed_origins">Разрешённые источники</string>
-    <string name="mw_field_policy_optional">Политика (необязательно)</string>
+    <string name="mw_field_rule_optional">Правило (необязательно)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Требуется Gatekeeper v1.0.2 или новее. Более старые версии игнорируют правило и пропускают всех, кто вошёл в систему.</string>
     <string name="mw_field_client_secret">Client Secret</string>
     <string name="mw_field_session_secret">Секрет сессии</string>
     <string name="mw_field_scopes">Scopes</string>

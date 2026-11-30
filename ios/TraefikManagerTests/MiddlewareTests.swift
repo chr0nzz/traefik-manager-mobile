@@ -38,8 +38,8 @@ final class MiddlewareWizardTests: XCTestCase {
     }
 
     func testGatekeeperAddressAndAuthorization() {
-        let yaml = build("forwardAuthGatekeeper", text: ["url": "https://auth.example.com/", "policy": "admin"], toggles: ["authorization": true])
-        XCTAssertTrue(yaml.contains("address: \"https://auth.example.com/auth/verify?policy=admin\""))
+        let yaml = build("forwardAuthGatekeeper", text: ["url": "https://auth.example.com/", "rule": "admin"], toggles: ["authorization": true])
+        XCTAssertTrue(yaml.contains("address: \"https://auth.example.com/auth/verify?rule=admin\""))
         XCTAssertTrue(yaml.contains("- \"Authorization\""))
     }
 

@@ -80,10 +80,10 @@ class MiddlewareWizardTest {
     fun `gatekeeper composes the verify url and pins Authorization first`() {
         val yaml = build(
             "forwardAuthGatekeeper",
-            text = mapOf("url" to "https://auth.example.com/", "policy" to "admin", "headers" to "X-User"),
+            text = mapOf("url" to "https://auth.example.com/", "rule" to "admin", "headers" to "X-User"),
             toggles = mapOf("authorization" to true),
         )
-        assertTrue(yaml, yaml.contains("\"https://auth.example.com/auth/verify?policy=admin\""))
+        assertTrue(yaml, yaml.contains("\"https://auth.example.com/auth/verify?rule=admin\""))
         val authIndex = yaml.indexOf("Authorization")
         val userIndex = yaml.indexOf("X-User")
         assertTrue("Authorization must come first", authIndex in 1..<userIndex)

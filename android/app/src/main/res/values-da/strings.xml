@@ -1916,7 +1916,8 @@
     <string name="mw_field_status_codes">Statuskoder</string>
     <string name="mw_field_query">Query</string>
     <string name="mw_field_allowed_origins">Tilladte origins</string>
-    <string name="mw_field_policy_optional">Politik (valgfri)</string>
+    <string name="mw_field_rule_optional">Regel (valgfri)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Kræver Gatekeeper v1.0.2 eller nyere. Ældre versioner ignorerer reglen og lukker alle ind, der er logget ind.</string>
     <string name="mw_field_client_secret">Client secret</string>
     <string name="mw_field_session_secret">Sessionshemmelighed</string>
     <string name="mw_field_scopes">Scopes</string>

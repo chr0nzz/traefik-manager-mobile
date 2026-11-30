@@ -267,7 +267,12 @@ object MiddlewareTemplates {
             CATEGORY_AUTH,
             listOf(
                 WizardField.Text(key = "url", label = UiText.of(R.string.mw_field_gatekeeper_url), placeholder = "https://auth.example.com"),
-                WizardField.Text(key = "policy", label = UiText.of(R.string.mw_field_policy_optional), placeholder = "admin"),
+                WizardField.Text(
+                    key = "rule",
+                    label = UiText.of(R.string.mw_field_rule_optional),
+                    placeholder = "admin",
+                    help = UiText.of(R.string.mw_help_needs_gatekeeper_1_0_2),
+                ),
                 WizardField.Toggle(key = "trust", label = UiText.of(R.string.mw_field_trust_forward_header), default = false),
                 WizardField.Toggle(key = "authorization", label = UiText.of(R.string.mw_field_forward_authorization_header), default = false),
                 WizardField.Lines(key = "headers", label = UiText.of(R.string.mw_field_auth_response_headers), help = UiText.of(R.string.middlewares_form_one_per_line)),
@@ -282,11 +287,11 @@ object MiddlewareTemplates {
             ),
         ) { values ->
             val url = values.value("url").trimEnd('/')
-            val policy = values.value("policy")
+            val rule = values.value("rule")
             val address = if (url.isEmpty()) {
                 ""
             } else {
-                url + "/auth/verify" + if (policy.isNotEmpty()) "?policy=$policy" else ""
+                url + "/auth/verify" + if (rule.isNotEmpty()) "?rule=$rule" else ""
             }
             val headers = values.lines("headers")
             val all = if (values.flag("authorization")) {
