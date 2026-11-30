@@ -67,7 +67,7 @@ object LogParser {
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     private val CLF_FULL = Regex(
-        """^(\S+) \S+ \S+ \[([^\]]+)] "(\S+) (\S+)[^"]*" (\d+|-) (\S+) "[^"]*" "[^"]*" \S+ "([^"]*)" "([^"]*)" (\S+)""",
+        """^(\S+) \S+ \S+ \[([^\]]+)] "(\S+) (\S+)(?: [^"]*)?" (\d+|-) (\S+) ".*" \S+ "([^"]*)" "([^"]*)" (\S+)\s*$""",
     )
 
     private val CLF_BASIC = Regex("""^(\S+) \S+ \S+ \[([^\]]+)] "(\S+) (\S+)[^"]*" (\d+|-) (\S+)""")
