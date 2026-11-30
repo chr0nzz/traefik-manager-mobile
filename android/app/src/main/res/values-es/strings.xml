@@ -2311,9 +2311,9 @@
         <item quantity="other">backend degradado, %1$d de %2$d servidores activos</item>
     </plurals>
     <string name="routes_form_router_timeouts">Tiempos de espera del router (opcional)</string>
-    <string name="routes_form_router_timeouts_help">Traefik 3.8+. Sustituye los tiempos de espera del punto de entrada en esta ruta. 0 significa sin límite. Deja vacío el de escritura en rutas que transmiten respuestas.</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+. Sustituye los tiempos de espera del entrypoint en esta ruta. 0 significa sin límite de tiempo. Deja el tiempo de espera de escritura vacío en las rutas que transmiten respuestas.</string>
     <string name="routes_form_backend_timeouts">Tiempos de espera del backend (opcional)</string>
-    <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Cierra la conexión con el backend cuando no se lee ni se escribe nada durante este tiempo.</string>
+    <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Cierra la conexión con el backend cuando no se lee o no se escribe nada durante este tiempo.</string>
     <string name="routes_form_cert_names">Nombres del certificado del backend</string>
     <string name="routes_form_cert_names_help">Traefik 3.8+. Uno por línea. El certificado del backend debe incluir uno de ellos. Un valor con dos puntos se compara como URI.</string>
     <string name="services_form_stream_body">Transmitir el cuerpo de la solicitud a los espejos (Traefik 3.8+)</string>
@@ -2324,10 +2324,10 @@
     <string name="mw_field_stream_requests">Transmitir solicitudes sin búfer (Traefik 3.8+)</string>
     <string name="mw_field_stream_responses">Transmitir respuestas sin búfer (Traefik 3.8+)</string>
     <string name="middlewares_error_buffer_retry">No se puede usar una expresión de reintento si el búfer está desactivado para solicitudes o respuestas</string>
-    <string name="mw_help_tap">Los registros incluyen todas las cabeceras, también Authorization y Cookie. Trata los servicios tap y su almacenamiento como si guardaran secretos.</string>
+    <string name="mw_help_tap">Los registros contienen todas las cabeceras, incluidas Authorization y Cookie. Considera que los servicios de tap y su almacenamiento contienen secretos.</string>
     <string name="mw_field_tap_requests">Registrar solicitudes</string>
     <string name="mw_field_tap_responses">Registrar respuestas</string>
-    <string name="mw_field_tap_body">Cuerpo máximo registrado en bytes (vacío: no se registra)</string>
+    <string name="mw_field_tap_body">Cuerpo registrado máx. en bytes (vacío: no se registra)</string>
     <string name="mw_field_tap_reject">Rechazar la solicitud si no se puede enviar el registro</string>
     <string name="mw_field_tap_headers">Cabeceras de solicitud que incluir</string>
     <string name="middlewares_error_tap_none">Registra solicitudes, respuestas o ambas</string>

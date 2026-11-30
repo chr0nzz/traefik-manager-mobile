@@ -2089,7 +2089,7 @@
     <string name="advisory_forwardauth_connection_leak">ForwardAuth 在客户端之间共享与认证服务器的连接，泄露 NTLM 和 Negotiate 身份</string>
     <string name="advisory_fastproxy_upgrade_race">HTTP/1 升级后 FastProxy 中的数据竞争可让未认证的客户端使 Traefik 崩溃</string>
     <string name="routes_form_router_timeouts">路由器超时（可选）</string>
-    <string name="routes_form_router_timeouts_help">Traefik 3.8+。为此路由替换入口点的超时。0 表示无超时。对于流式响应的路由，请将写入超时留空。</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+。为此路由替换入口点的超时。0 表示不超时。在流式传输响应的路由上，将写入超时留空。</string>
     <string name="routes_form_backend_timeouts">后端超时（可选）</string>
     <string name="routes_form_backend_timeouts_help">Traefik 3.8+。如果在此时间内没有读取或写入任何数据，则关闭后端连接。</string>
     <string name="routes_form_cert_names">后端证书名称</string>
@@ -2099,10 +2099,10 @@
     <string name="static_reuse_key_help">Traefik 3.8+。关闭后每次续期都会生成新密钥。</string>
     <string name="static_plugin_engine">插件引擎</string>
     <string name="static_plugin_engine_help">Traefik 3.8+。Yaegi v2 为实验性功能。它无法运行的插件会在 Traefik 启动时失败，请先测试。</string>
-    <string name="mw_field_stream_requests">不缓冲直接流式传输请求（Traefik 3.8+）</string>
-    <string name="mw_field_stream_responses">不缓冲直接流式传输响应（Traefik 3.8+）</string>
+    <string name="mw_field_stream_requests">流式传输请求，不缓冲（Traefik 3.8+）</string>
+    <string name="mw_field_stream_responses">流式传输响应，不缓冲（Traefik 3.8+）</string>
     <string name="middlewares_error_buffer_retry">请求或响应关闭缓冲时不能使用重试表达式</string>
-    <string name="mw_help_tap">记录包含所有标头，包括 Authorization 和 Cookie。请将 tap 服务及其存储视为保存机密。</string>
+    <string name="mw_help_tap">记录包含所有标头，包括 Authorization 和 Cookie。请将 Tap 服务及其存储视为包含机密信息。</string>
     <string name="mw_field_tap_requests">记录请求</string>
     <string name="mw_field_tap_responses">记录响应</string>
     <string name="mw_field_tap_body">记录正文的最大字节数（留空：不记录）</string>
