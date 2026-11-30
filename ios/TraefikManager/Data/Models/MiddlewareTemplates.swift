@@ -192,7 +192,10 @@ enum MiddlewareTemplates {
         ),
         MiddlewareWizard(id: "forwardAuthGatekeeper", label: String(localized: "Forward Auth (Gatekeeper)"), category: categoryAuth, fields: [
             .text(key: "url", label: String(localized: "Gatekeeper URL"), placeholder: "https://auth.example.com"),
-            .text(key: "policy", label: String(localized: "Policy (optional)"), placeholder: "admin"),
+            .text(
+                key: "rule", label: String(localized: "Rule (optional)"), placeholder: "admin",
+                help: String(localized: "Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in everyone who is signed in.")
+            ),
             .toggle(key: "trust", label: String(localized: "Trust forward header"), defaultValue: false),
             .toggle(key: "authorization", label: String(localized: "Forward Authorization header"), defaultValue: false),
             .lines(key: "headers", label: String(localized: "Auth response headers"), help: onePerLine),
@@ -200,8 +203,8 @@ enum MiddlewareTemplates {
         ]) { values in
             var url = values.value("url")
             while url.hasSuffix("/") { url.removeLast() }
-            let policy = values.value("policy")
-            let address = url.isEmpty ? "" : url + "/auth/verify" + (policy.isEmpty ? "" : "?policy=\(policy)")
+            let rule = values.value("rule")
+            let address = url.isEmpty ? "" : url + "/auth/verify" + (rule.isEmpty ? "" : "?rule=\(rule)")
             let headers = values.lines("headers")
             let all = values.flag("authorization") ? ["Authorization"] + headers.filter { $0 != "Authorization" } : headers
             var yaml = "forwardAuth:\n  address: \(yamlString(address))\n  trustForwardHeader: \(values.flag("trust"))"

@@ -1820,7 +1820,8 @@
     <string name="mw_field_status_codes">状态码</string>
     <string name="mw_field_query">查询</string>
     <string name="mw_field_allowed_origins">允许的来源</string>
-    <string name="mw_field_policy_optional">策略（可选）</string>
+    <string name="mw_field_rule_optional">规则（可选）</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">需要 Gatekeeper v1.0.2 或更高版本。旧版本会忽略该规则，允许所有已登录的用户访问。</string>
     <string name="mw_field_client_secret">客户端密钥</string>
     <string name="mw_field_session_secret">会话密钥</string>
     <string name="mw_field_scopes">作用域</string>

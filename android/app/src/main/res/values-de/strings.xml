@@ -1915,7 +1915,8 @@
     <string name="mw_field_status_codes">Statuscodes</string>
     <string name="mw_field_query">Query</string>
     <string name="mw_field_allowed_origins">Erlaubte Origins</string>
-    <string name="mw_field_policy_optional">Richtlinie (optional)</string>
+    <string name="mw_field_rule_optional">Regel (optional)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Erfordert Gatekeeper v1.0.2 oder neuer. Ältere Versionen ignorieren die Regel und lassen alle angemeldeten Benutzer durch.</string>
     <string name="mw_field_client_secret">Client-Secret</string>
     <string name="mw_field_session_secret">Sitzungsgeheimnis</string>
     <string name="mw_field_scopes">Scopes</string>

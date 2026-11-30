@@ -1957,7 +1957,8 @@
     <string name="mw_field_status_codes">کدهای وضعیت</string>
     <string name="mw_field_query">Query</string>
     <string name="mw_field_allowed_origins">مبداهای مجاز</string>
-    <string name="mw_field_policy_optional">سیاست (اختیاری)</string>
+    <string name="mw_field_rule_optional">قانون (اختیاری)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">به Gatekeeper نسخه v1.0.2 یا جدیدتر نیاز دارد. نسخه‌های قدیمی‌تر قانون را نادیده می‌گیرند و به هر کسی که وارد شده باشد اجازه ورود می‌دهند.</string>
     <string name="mw_field_client_secret">Client Secret</string>
     <string name="mw_field_session_secret">کلید مخفی نشست</string>
     <string name="mw_field_scopes">اسکوپ‌ها</string>

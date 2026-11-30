@@ -2284,7 +2284,7 @@
     <string name="mw_field_serial_number">Serial Number</string>
     <string name="mw_field_expiry_date">Expiry Date</string>
     <string name="mw_field_gatekeeper_url">Gatekeeper URL</string>
-    <string name="mw_field_policy_optional">Policy (optional)</string>
+    <string name="mw_field_rule_optional">Rule (optional)</string>
     <string name="mw_field_forward_authorization_header">Forward Authorization header</string>
     <string name="mw_field_provider_url">Provider URL</string>
     <string name="mw_field_client_id">Client ID</string>
@@ -2330,6 +2330,7 @@
     <string name="mw_field_max_in_flight_requests">Max in-flight requests</string>
     <string name="mw_help_one_per_line_format_user_htpasswd">One per line, format user:htpasswd-hash</string>
     <string name="mw_help_bytes_traefik_3_7_warns_on">Bytes. Traefik 3.7 warns on every forward auth without one. Clear it to omit.</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in everyone who is signed in.</string>
     <string name="mw_help_one_per_line_the_matched_prefix">One per line. The matched prefix is removed before the request is forwarded. Anchor with ^ or it can match mid-path.</string>
     <string name="mw_help_capture_groups_are_1_2_and">Capture groups are $1, $2 and so on. In a compose file $ must be written $$.</string>
     <string name="mw_help_one_per_line_single_codes_or">One per line. Single codes or ranges. Only these responses are replaced.</string>

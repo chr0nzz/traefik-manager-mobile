@@ -2054,7 +2054,8 @@
     <string name="mw_field_status_codes">Stavové kódy</string>
     <string name="mw_field_query">Dotaz</string>
     <string name="mw_field_allowed_origins">Povolené originy</string>
-    <string name="mw_field_policy_optional">Zásady (volitelné)</string>
+    <string name="mw_field_rule_optional">Pravidlo (volitelné)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Vyžaduje Gatekeeper v1.0.2 nebo novější. Starší verze pravidlo ignorují a pustí dál každého, kdo je přihlášen.</string>
     <string name="mw_field_client_secret">Client secret</string>
     <string name="mw_field_session_secret">Tajný klíč relace</string>
     <string name="mw_field_scopes">Scopes</string>

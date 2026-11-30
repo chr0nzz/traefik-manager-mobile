@@ -1648,7 +1648,8 @@
     <string name="mw_field_serial_number">일련번호</string>
     <string name="mw_field_expiry_date">만료일</string>
     <string name="mw_field_gatekeeper_url">Gatekeeper URL</string>
-    <string name="mw_field_policy_optional">정책(선택 사항)</string>
+    <string name="mw_field_rule_optional">규칙(선택 사항)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Gatekeeper v1.0.2 이상이 필요합니다. 이전 버전은 규칙을 무시하고 로그인한 모든 사용자를 허용합니다.</string>
     <string name="mw_field_forward_authorization_header">Authorization 헤더 전달</string>
     <string name="mw_field_provider_url">프로바이더 URL</string>
     <string name="mw_field_client_id">클라이언트 ID</string>

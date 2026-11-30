@@ -84359,6 +84359,88 @@
         }
       }
     },
+    "Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in everyone who is signed in.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要 Gatekeeper v1.0.2 或更高版本。旧版本会忽略该规则，允许所有已登录的用户访问。"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyžaduje Gatekeeper v1.0.2 nebo novější. Starší verze pravidlo ignorují a pustí dál každého, kdo je přihlášen."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kræver Gatekeeper v1.0.2 eller nyere. Ældre versioner ignorerer reglen og lukker alle ind, der er logget ind."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfordert Gatekeeper v1.0.2 oder neuer. Ältere Versionen ignorieren die Regel und lassen alle angemeldeten Benutzer durch."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requiere Gatekeeper v1.0.2 o posterior. Las versiones anteriores ignoran la regla y dejan pasar a cualquiera que haya iniciado sesión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite Gatekeeper v1.0.2 ou une version ultérieure. Les versions antérieures ignorent la règle et laissent passer toute personne connectée."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite Gatekeeper v1.0.2 ou une version ultérieure. Les versions antérieures ignorent la règle et laissent passer toute personne connectée."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vereist Gatekeeper v1.0.2 of nieuwer. Oudere versies negeren de regel en laten iedereen door die is ingelogd."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requer o Gatekeeper v1.0.2 ou mais recente. As versões anteriores ignoram a regra e deixam passar qualquer pessoa com sessão iniciada."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requer o Gatekeeper v1.0.2 ou mais recente. Versões anteriores ignoram a regra e deixam passar qualquer pessoa conectada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Требуется Gatekeeper v1.0.2 или новее. Более старые версии игнорируют правило и пропускают всех, кто вошёл в систему."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gatekeeper v1.0.2 이상이 필요합니다. 이전 버전은 규칙을 무시하고 로그인한 모든 사용자를 허용합니다."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "به Gatekeeper نسخه v1.0.2 یا جدیدتر نیاز دارد. نسخه‌های قدیمی‌تر قانون را نادیده می‌گیرند و به هر کسی که وارد شده باشد اجازه ورود می‌دهند."
+          }
+        }
+      }
+    },
     "Negated Host matcher causes a TLS option conflict that disables client certificate authentication on the excluded host": {
       "localizations": {
         "zh-Hans": {
@@ -102845,88 +102927,6 @@
         }
       }
     },
-    "Policy (optional)": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "策略（可选）"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zásady (volitelné)"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Politik (valgfri)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Richtlinie (optional)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Política (opcional)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Politique (optionnel)"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Politique (facultative)"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beleid (optioneel)"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Política (opcional)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Política (opcional)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Политика (необязательно)"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "정책(선택 사항)"
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سیاست (اختیاری)"
-          }
-        }
-      }
-    },
     "Poll the servers": {
       "localizations": {
         "zh-Hans": {
@@ -119328,6 +119328,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "قانون"
+          }
+        }
+      }
+    },
+    "Rule (optional)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "规则（可选）"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pravidlo (volitelné)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regel (valgfri)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regel (optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regla (opcional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Règle (optionnel)"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Règle (facultative)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regel (optioneel)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regra (opcional)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regra (opcional)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Правило (необязательно)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "규칙(선택 사항)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قانون (اختیاری)"
           }
         }
       }
