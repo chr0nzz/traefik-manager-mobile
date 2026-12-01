@@ -83,7 +83,7 @@ struct AgentConfigView: View {
                 field("Name", "name")
                 field("Agent URL", "url", help: "Where the manager reaches this agent, for example http://host:8090", keyboard: .URL)
                 if needsCurrentKey {
-                    secret("Current agent key", AgentEdit.currentKey, help: "The key this agent uses now. Needed to change its URL.")
+                    secret("Current agent key", AgentEdit.currentKey, help: "The key this agent uses now. Needed to change its URL.", contentType: .oneTimeCode)
                 }
                 field("Listen port", "tma_port", help: "TMA_PORT on the agent. Blank keeps its default.", keyboard: .numberPad)
                 field("Rate limit", "tma_rate_limit", help: "Requests a minute the agent accepts. Blank keeps its default.", keyboard: .numberPad)
@@ -164,10 +164,10 @@ struct AgentConfigView: View {
         }
     }
 
-    private func secret(_ label: LocalizedStringKey, _ key: String, help: LocalizedStringKey) -> some View {
+    private func secret(_ label: LocalizedStringKey, _ key: String, help: LocalizedStringKey, contentType: UITextContentType? = nil) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(label).font(.caption).foregroundStyle(Palette.muted)
-            SecureField("", text: binding(key))
+            SecureField("", text: binding(key)).textContentType(contentType)
             Text(help).font(.caption2).foregroundStyle(Palette.muted)
         }
     }

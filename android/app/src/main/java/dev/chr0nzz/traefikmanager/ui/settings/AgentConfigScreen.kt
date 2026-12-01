@@ -35,7 +35,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentDataType
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDataType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -168,6 +171,7 @@ fun AgentConfigScreen(
                             support = stringResource(R.string.agent_current_key_help),
                             keyboard = KeyboardType.Password,
                             secret = true,
+                            autofill = false,
                         )
                     }
                     Field(
@@ -395,6 +399,7 @@ private fun Field(
     support: String? = null,
     keyboard: KeyboardType = KeyboardType.Text,
     secret: Boolean = false,
+    autofill: Boolean = true,
     last: Boolean = false,
 ) {
     OutlinedTextField(
@@ -411,7 +416,8 @@ private fun Field(
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = TmSpacing.sm),
+            .padding(top = TmSpacing.sm)
+            .then(if (autofill) Modifier else Modifier.semantics { contentDataType = ContentDataType.None }),
     )
 }
 
