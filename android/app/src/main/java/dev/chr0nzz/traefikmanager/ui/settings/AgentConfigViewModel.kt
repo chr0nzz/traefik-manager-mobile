@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.chr0nzz.traefikmanager.data.model.AgentConfig
+import dev.chr0nzz.traefikmanager.data.model.AgentUrl
 import dev.chr0nzz.traefikmanager.data.repo.ServersRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +25,7 @@ import dev.chr0nzz.traefikmanager.data.model.UiText
 data class AgentForm(
     val name: String = "",
     val url: String = "",
+    val currentApiKey: String = "",
     val traefikApiUrl: String = "",
     val certResolver: String = "",
     val domains: String = "",
@@ -58,6 +60,7 @@ data class AgentConfigUiState(
     val form: AgentForm = AgentForm(),
     val crowdsecKeySet: Boolean = false,
     val crowdsecPasswordSet: Boolean = false,
+    val needsCurrentKey: Boolean = false,
     val dirty: Boolean = false,
     val saved: Boolean = false,
     val message: UiText? = null,
@@ -98,6 +101,7 @@ class AgentConfigViewModel @Inject constructor(
                             form = original,
                             crowdsecKeySet = config.crowdsecApiKeySet,
                             crowdsecPasswordSet = config.crowdsecMachinePasswordSet,
+                            needsCurrentKey = false,
                             dirty = false,
                         )
                     }
@@ -113,10 +117,14 @@ class AgentConfigViewModel @Inject constructor(
 
     fun edit(block: (AgentForm) -> AgentForm) {
         _state.update { current ->
-            val next = block(current.form)
-            current.copy(form = next, dirty = next != original, saved = false)
+            val edited = block(current.form)
+            val needsKey = edited.needsCurrentKey(original)
+            val next = if (needsKey) edited else edited.copy(currentApiKey = "")
+            current.copy(form = next, needsCurrentKey = needsKey, dirty = next != original, saved = false)
         }
     }
+
+    fun clearCurrentKey() = _state.update { it.copy(form = it.form.copy(currentApiKey = "")) }
 
     fun toggleTab(tab: String, visible: Boolean) = edit { form ->
         form.copy(visibleTabs = form.visibleTabs + (tab to visible))
@@ -130,55 +138,11 @@ class AgentConfigViewModel @Inject constructor(
             _state.update { it.copy(message = UiText.of(R.string.agent_error_required)) }
             return
         }
-        val changes = buildMap<String, JsonElement> {
-            fun text(key: String, value: String, was: String) {
-                if (value.trim() != was.trim()) put(key, JsonPrimitive(value.trim()))
-            }
-            text("name", form.name, original.name)
-            text("url", form.url, original.url)
-            text("traefik_api_url", form.traefikApiUrl, original.traefikApiUrl)
-            text("cert_resolver", form.certResolver, original.certResolver)
-            text("config_path", form.configPath, original.configPath)
-            text("static_config_path", form.staticConfigPath, original.staticConfigPath)
-            text("backup_dir", form.backupDir, original.backupDir)
-            text("backup_keep_count", form.backupKeepCount, original.backupKeepCount)
-            text("acme_json_path", form.acmeJsonPath, original.acmeJsonPath)
-            text("access_log_path", form.accessLogPath, original.accessLogPath)
-            text("plugins_dir", form.pluginsDir, original.pluginsDir)
-            text("restart_method", form.restartMethod, original.restartMethod)
-            text("traefik_container", form.traefikContainer, original.traefikContainer)
-            text("docker_host", form.dockerHost, original.dockerHost)
-            text("signal_file_path", form.signalFilePath, original.signalFilePath)
-            text("crowdsec_lapi_url", form.crowdsecLapiUrl, original.crowdsecLapiUrl)
-            text("crowdsec_machine_id", form.crowdsecMachineId, original.crowdsecMachineId)
-            text("crowdsec_client_cert", form.crowdsecClientCert, original.crowdsecClientCert)
-            text("crowdsec_client_key", form.crowdsecClientKey, original.crowdsecClientKey)
-            text("crowdsec_ca_cert", form.crowdsecCaCert, original.crowdsecCaCert)
-            text("tma_port", form.tmaPort, original.tmaPort)
-            text("tma_rate_limit", form.tmaRateLimit, original.tmaRateLimit)
-
-            if (form.insecureSkipVerify != original.insecureSkipVerify) {
-                put("traefik_insecure_skip_verify", JsonPrimitive(form.insecureSkipVerify))
-            }
-            if (form.domains.trim() != original.domains.trim()) {
-                put(
-                    "domains",
-                    buildJsonArray {
-                        form.domains.split(',').map { it.trim() }.filter { it.isNotEmpty() }.forEach { add(it) }
-                    },
-                )
-            }
-            if (form.visibleTabs != original.visibleTabs) {
-                put(
-                    "visible_tabs",
-                    buildJsonObject { form.visibleTabs.forEach { (tab, visible) -> put(tab, visible) } },
-                )
-            }
-            if (form.crowdsecApiKey.isNotBlank()) put("crowdsec_api_key", JsonPrimitive(form.crowdsecApiKey))
-            if (form.crowdsecMachinePassword.isNotBlank()) {
-                put("crowdsec_machine_password", JsonPrimitive(form.crowdsecMachinePassword))
-            }
+        if (form.needsCurrentKey(original) && form.currentApiKey.isBlank()) {
+            _state.update { it.copy(message = UiText.of(R.string.agent_error_current_key)) }
+            return
         }
+        val changes = form.changesFrom(original)
 
         if (changes.isEmpty()) {
             _state.update { it.copy(message = UiText.of(R.string.agent_nothing_to_save)) }
@@ -189,6 +153,7 @@ class AgentConfigViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { serversRepository.update(agentId, changes) }.fold(
                 onSuccess = {
+                    clearCurrentKey()
                     _state.update { it.copy(saving = false, saved = true, message = UiText.of(R.string.agent_saved)) }
                     load()
                 },
@@ -199,6 +164,61 @@ class AgentConfigViewModel @Inject constructor(
                 },
             )
         }
+    }
+}
+
+internal fun AgentForm.needsCurrentKey(original: AgentForm): Boolean = AgentUrl.changed(url, original.url)
+
+internal fun AgentForm.changesFrom(original: AgentForm): Map<String, JsonElement> = buildMap {
+    fun text(key: String, value: String, was: String) {
+        if (value.trim() != was.trim()) put(key, JsonPrimitive(value.trim()))
+    }
+    text("name", name, original.name)
+    text("url", url, original.url)
+    if (needsCurrentKey(original) && currentApiKey.isNotBlank()) {
+        put("current_api_key", JsonPrimitive(currentApiKey.trim()))
+    }
+    text("traefik_api_url", traefikApiUrl, original.traefikApiUrl)
+    text("cert_resolver", certResolver, original.certResolver)
+    text("config_path", configPath, original.configPath)
+    text("static_config_path", staticConfigPath, original.staticConfigPath)
+    text("backup_dir", backupDir, original.backupDir)
+    text("backup_keep_count", backupKeepCount, original.backupKeepCount)
+    text("acme_json_path", acmeJsonPath, original.acmeJsonPath)
+    text("access_log_path", accessLogPath, original.accessLogPath)
+    text("plugins_dir", pluginsDir, original.pluginsDir)
+    text("restart_method", restartMethod, original.restartMethod)
+    text("traefik_container", traefikContainer, original.traefikContainer)
+    text("docker_host", dockerHost, original.dockerHost)
+    text("signal_file_path", signalFilePath, original.signalFilePath)
+    text("crowdsec_lapi_url", crowdsecLapiUrl, original.crowdsecLapiUrl)
+    text("crowdsec_machine_id", crowdsecMachineId, original.crowdsecMachineId)
+    text("crowdsec_client_cert", crowdsecClientCert, original.crowdsecClientCert)
+    text("crowdsec_client_key", crowdsecClientKey, original.crowdsecClientKey)
+    text("crowdsec_ca_cert", crowdsecCaCert, original.crowdsecCaCert)
+    text("tma_port", tmaPort, original.tmaPort)
+    text("tma_rate_limit", tmaRateLimit, original.tmaRateLimit)
+
+    if (insecureSkipVerify != original.insecureSkipVerify) {
+        put("traefik_insecure_skip_verify", JsonPrimitive(insecureSkipVerify))
+    }
+    if (domains.trim() != original.domains.trim()) {
+        put(
+            "domains",
+            buildJsonArray {
+                domains.split(',').map { it.trim() }.filter { it.isNotEmpty() }.forEach { add(it) }
+            },
+        )
+    }
+    if (visibleTabs != original.visibleTabs) {
+        put(
+            "visible_tabs",
+            buildJsonObject { visibleTabs.forEach { (tab, visible) -> put(tab, visible) } },
+        )
+    }
+    if (crowdsecApiKey.isNotBlank()) put("crowdsec_api_key", JsonPrimitive(crowdsecApiKey))
+    if (crowdsecMachinePassword.isNotBlank()) {
+        put("crowdsec_machine_password", JsonPrimitive(crowdsecMachinePassword))
     }
 }
 

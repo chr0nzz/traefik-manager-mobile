@@ -154033,7 +154033,10 @@
           }
         }
       }
-    }
+    },
+    "Current agent key": {},
+    "The key this agent uses now. Needed to change its URL.": {},
+    "Enter the agent's current key to change its URL": {}
   },
   "version": "1.0"
 }

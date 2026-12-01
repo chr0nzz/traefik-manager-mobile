@@ -42,6 +42,8 @@ struct AgentConfigView: View {
             || !(form["crowdsec_api_key"] ?? "").isBlank || !(form["crowdsec_machine_password"] ?? "").isBlank
     }
 
+    private var needsCurrentKey: Bool { AgentEdit.needsCurrentKey(form: form, original: original) }
+
     private func binding(_ key: String) -> Binding<String> {
         Binding(get: { form[key] ?? "" }, set: { form[key] = $0 })
     }
@@ -68,6 +70,10 @@ struct AgentConfigView: View {
             }
         }
         .task { await load() }
+        .onChange(of: needsCurrentKey) { _, needed in
+            if !needed { form[AgentEdit.currentKey] = nil }
+        }
+        .onDisappear { form[AgentEdit.currentKey] = nil }
         .toast($message)
     }
 
@@ -76,6 +82,9 @@ struct AgentConfigView: View {
             Section("Agent") {
                 field("Name", "name")
                 field("Agent URL", "url", help: "Where the manager reaches this agent, for example http://host:8090", keyboard: .URL)
+                if needsCurrentKey {
+                    secret("Current agent key", AgentEdit.currentKey, help: "The key this agent uses now. Needed to change its URL.")
+                }
                 field("Listen port", "tma_port", help: "TMA_PORT on the agent. Blank keeps its default.", keyboard: .numberPad)
                 field("Rate limit", "tma_rate_limit", help: "Requests a minute the agent accepts. Blank keeps its default.", keyboard: .numberPad)
             }
@@ -195,11 +204,11 @@ struct AgentConfigView: View {
             message = String(localized: "Name and URL are required")
             return
         }
-        var changes: JSONObject = [:]
-        for key in Self.textKeys where key != "domains" {
-            let value = (form[key] ?? "").trimmed
-            if value != (original[key] ?? "").trimmed { changes[key] = .string(value) }
+        if needsCurrentKey && (form[AgentEdit.currentKey] ?? "").isBlank {
+            message = String(localized: "Enter the agent's current key to change its URL")
+            return
         }
+        var changes = AgentEdit.textChanges(form: form, original: original, keys: Self.textKeys.filter { $0 != "domains" })
         if insecure != originalInsecure { changes["traefik_insecure_skip_verify"] = .bool(insecure) }
         if (form["domains"] ?? "").trimmed != (original["domains"] ?? "").trimmed {
             changes["domains"] = .array((form["domains"] ?? "").split(separator: ",").map { String($0).trimmed }.filter { !$0.isEmpty }.map(JSONValue.string))
@@ -219,6 +228,8 @@ struct AgentConfigView: View {
                 let response = try await service.updateAgent(agentId, changes: changes)
                 guard response.worked else { throw APIError.server(response.error ?? String(localized: "Could not save the agent")) }
                 message = String(localized: "Agent saved")
+                if let url = changes["url"]?.stringValue { original["url"] = url }
+                form[AgentEdit.currentKey] = nil
                 form["crowdsec_api_key"] = ""
                 form["crowdsec_machine_password"] = ""
                 await load()

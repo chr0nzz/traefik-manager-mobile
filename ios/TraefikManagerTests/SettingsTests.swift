@@ -11,6 +11,54 @@ final class SettingsTests: XCTestCase {
         XCTAssertFalse(ApiOrigin.same("traefik:8080", "traefik:8080"))
     }
 
+    func testAgentURLNormalisation() {
+        XCTAssertEqual(AgentURL.normalized("  http://edge:8090//  "), "http://edge:8090")
+        XCTAssertFalse(AgentURL.changed(" http://edge:8090/ ", from: "http://edge:8090"))
+        XCTAssertFalse(AgentURL.changed("http://edge:8090", from: "http://edge:8090/"))
+        XCTAssertTrue(AgentURL.changed("http://edge:9000", from: "http://edge:8090"))
+        XCTAssertTrue(AgentURL.changed("https://edge:8090", from: "http://edge:8090"))
+        XCTAssertTrue(AgentURL.changed("http://edge:8090/tm", from: "http://edge:8090"))
+    }
+
+    func testAgentChangesSendTheCurrentKeyOnlyWithANewURL() {
+        let original = ["name": "Edge", "url": "http://edge:8090"]
+        let keys = ["name", "url"]
+        XCTAssertEqual(
+            AgentEdit.textChanges(form: ["name": "Edge", "url": "http://edge:9000", "current_api_key": " k "], original: original, keys: keys),
+            ["url": .string("http://edge:9000"), "current_api_key": .string("k")]
+        )
+        XCTAssertEqual(
+            AgentEdit.textChanges(form: ["name": "Edge", "url": "http://edge:8090/", "current_api_key": "k"], original: original, keys: keys),
+            ["url": .string("http://edge:8090/")]
+        )
+        XCTAssertEqual(
+            AgentEdit.textChanges(form: ["name": "Core", "url": "http://edge:8090", "current_api_key": "k"], original: original, keys: keys),
+            ["name": .string("Core")]
+        )
+    }
+
+    func testForbiddenAgentUpdateShowsTheServerMessage() {
+        let body = Data(#"{"ok":false,"code":"agent_key_invalid","error":"That key is not right"}"#.utf8)
+        let error = APIError.http(status: 403, message: APIClient.errorMessage(in: body))
+        XCTAssertEqual(error.localizedDescription, "That key is not right")
+    }
+
+    func testDemoAgentUpdateNeedsTheCurrentKeyForANewURL() async throws {
+        let demo = DemoService()
+        do {
+            _ = try await demo.updateAgent("demo-agent-1", changes: ["url": .string("http://other:8090")])
+            XCTFail("expected a refusal")
+        } catch let APIError.http(status, _) {
+            XCTAssertEqual(status, 403)
+        }
+        let accepted = try await demo.updateAgent("demo-agent-1", changes: ["url": .string("http://other:8090"), "current_api_key": .string("k")])
+        XCTAssertTrue(accepted.worked)
+        let renamed = try await demo.updateAgent("demo-agent-1", changes: ["name": .string("edge")])
+        XCTAssertTrue(renamed.worked)
+        let slash = try await demo.updateAgent("demo-agent-1", changes: ["url": .string("https://agent-fra.example.com:8090/")])
+        XCTAssertTrue(slash.worked)
+    }
+
     func testComposeIncludesOnlyConfiguredOptions() {
         let agent = AgentConfig(raw: [
             "config_path": .string("/srv/dynamic"),

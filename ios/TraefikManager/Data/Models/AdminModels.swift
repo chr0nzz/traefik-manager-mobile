@@ -74,6 +74,35 @@ struct AgentConfig: Decodable, Identifiable, Sendable {
     var visibleTabs: [String: Bool] { (raw["visible_tabs"]?.objectValue ?? [:]).compactMapValues(\.boolValue) }
 }
 
+enum AgentURL {
+    static func normalized(_ url: String) -> String {
+        var value = url.trimmed
+        while value.hasSuffix("/") { value.removeLast() }
+        return value
+    }
+
+    static func changed(_ url: String, from original: String) -> Bool { normalized(url) != normalized(original) }
+}
+
+enum AgentEdit {
+    static let currentKey = "current_api_key"
+
+    static func needsCurrentKey(form: [String: String], original: [String: String]) -> Bool {
+        AgentURL.changed(form["url"] ?? "", from: original["url"] ?? "")
+    }
+
+    static func textChanges(form: [String: String], original: [String: String], keys: [String]) -> JSONObject {
+        var changes: JSONObject = [:]
+        for key in keys {
+            let value = (form[key] ?? "").trimmed
+            if value != (original[key] ?? "").trimmed { changes[key] = .string(value) }
+        }
+        let key = (form[currentKey] ?? "").trimmed
+        if needsCurrentKey(form: form, original: original), !key.isEmpty { changes[currentKey] = .string(key) }
+        return changes
+    }
+}
+
 struct AgentConfigsResponse: Decodable, Sendable {
     var agents: [AgentConfig] = []
 

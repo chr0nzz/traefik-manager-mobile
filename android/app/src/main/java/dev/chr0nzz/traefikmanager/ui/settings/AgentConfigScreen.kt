@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.settings
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +30,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -79,6 +81,13 @@ fun AgentConfigScreen(
     val palette = LocalTmPalette.current
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
+    val activity = LocalActivity.current
+
+    DisposableEffect(viewModel, activity) {
+        onDispose {
+            if (activity?.isChangingConfigurations != true) viewModel.clearCurrentKey()
+        }
+    }
 
     LaunchedEffect(state.message) {
         val message = state.message ?: return@LaunchedEffect
@@ -151,6 +160,16 @@ fun AgentConfigScreen(
                         support = stringResource(R.string.agent_where_the_manager_reaches_this_agent),
                         keyboard = KeyboardType.Uri,
                     )
+                    if (state.needsCurrentKey) {
+                        Field(
+                            label = stringResource(R.string.agent_current_key),
+                            value = form.currentApiKey,
+                            onChange = { v -> viewModel.edit { it.copy(currentApiKey = v) } },
+                            support = stringResource(R.string.agent_current_key_help),
+                            keyboard = KeyboardType.Password,
+                            secret = true,
+                        )
+                    }
                     Field(
                         label = stringResource(R.string.agent_listen_port),
                         value = form.tmaPort,
