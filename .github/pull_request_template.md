@@ -22,6 +22,16 @@ Closes #
 - [ ] Tested on a phone and a tablet if the change touches layout
 - [ ] `./gradlew :app:testDebugUnitTest` passes
 
+## Security
+
+For a vulnerability that is not fixed yet, stop here and report it privately: see [SECURITY.md](https://github.com/chr0nzz/traefik-manager-mobile/security/policy).
+
+- [ ] No secrets, tokens or keys in code, logs, responses or test data
+- [ ] Secrets are masked, kept in secure storage and never in logs or saved screen state
+- [ ] TLS and certificate checks are unchanged, or the change is explained
+- [ ] Tested what happens when the server refuses the request
+- [ ] Not applicable: the change cannot affect any of these
+
 ## Checklist
 
 - [ ] PR targets the `dev` branch (never `main`)
