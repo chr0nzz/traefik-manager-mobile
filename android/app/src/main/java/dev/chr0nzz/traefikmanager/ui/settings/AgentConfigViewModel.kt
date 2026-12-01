@@ -153,7 +153,8 @@ class AgentConfigViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { serversRepository.update(agentId, changes) }.fold(
                 onSuccess = {
-                    clearCurrentKey()
+                    original = original.copy(url = form.url)
+                    edit { it.copy(currentApiKey = "") }
                     _state.update { it.copy(saving = false, saved = true, message = UiText.of(R.string.agent_saved)) }
                     load()
                 },
