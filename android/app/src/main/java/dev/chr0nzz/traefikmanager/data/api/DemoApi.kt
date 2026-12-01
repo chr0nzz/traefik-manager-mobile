@@ -777,12 +777,20 @@ class DemoApi : TmApi {
     override suspend fun agentConfigs() = AgentConfigsResponse(
         agents = listOf(
             AgentConfig(
-                id = "edge",
-                name = "Edge",
-                url = "http://edge.example.com:8090",
+                id = "demo-agent-1",
+                name = "vps-frankfurt",
+                url = "https://agent-fra.example.com:8090",
                 traefikApiUrl = "http://traefik:8080",
                 configPath = "/app/config",
                 restartMethod = "proxy",
+                traefikContainer = "traefik",
+            ),
+            AgentConfig(
+                id = "demo-agent-2",
+                name = "vps-nyc",
+                url = "https://agent-nyc.example.com:8090",
+                configPath = "/app/config",
+                restartMethod = "socket",
                 traefikContainer = "traefik",
             ),
         ),
