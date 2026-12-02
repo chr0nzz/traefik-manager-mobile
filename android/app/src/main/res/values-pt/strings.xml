@@ -2315,6 +2315,9 @@
     <string name="routes_form_backend_timeouts">Tempos limite do backend (opcional)</string>
     <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Fecha a ligação ao backend quando nada é lido ou escrito durante este tempo.</string>
     <string name="routes_form_cert_names">Nomes do certificado do backend</string>
+    <string name="routes_router_timeouts">Tempos limite do router</string>
+    <string name="routes_backend_timeouts">Tempos limite do backend</string>
+    <string name="routes_timeouts_value">leitura %1$s, escrita %2$s</string>
     <string name="routes_form_cert_names_help">Traefik 3.8+. Um por linha. O certificado do backend tem de conter um deles. Um valor com dois pontos é comparado como URI.</string>
     <string name="services_form_stream_body">Transmitir o corpo do pedido para os espelhos (Traefik 3.8+)</string>
     <string name="static_reuse_key">Reutilizar a chave privada na renovação</string>

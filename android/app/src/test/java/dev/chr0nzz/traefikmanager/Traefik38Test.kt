@@ -41,6 +41,15 @@ class Traefik38Test {
         assertFalse(Traefik38.supported("3.7.20", "1.16.0"))
     }
 
+    @Test
+    fun `the detail pane shows timeouts only when one is set`() {
+        assertNull(Traefik38.timeouts(null, null))
+        assertNull(Traefik38.timeouts("", " "))
+        assertEquals("30s" to "0s", Traefik38.timeouts("30s", "0s"))
+        assertEquals("-" to "60s", Traefik38.timeouts(null, "60s"))
+        assertEquals("5s" to "-", Traefik38.timeouts("5s", ""))
+    }
+
     private fun fields(options: Route38Form, form: RouteForm = RouteForm(name = "a", backends = listOf(BackendServer(host = "h")))) =
         RouteFormEncoder.fields(form.copy(options38 = options), null).toMap()
 

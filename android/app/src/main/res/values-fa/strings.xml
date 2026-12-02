@@ -2204,6 +2204,9 @@
     <string name="routes_form_backend_timeouts">مهلت‌های بک‌اند (اختیاری)</string>
     <string name="routes_form_backend_timeouts_help">Traefik 3.8+. اگر در این مدت چیزی خوانده یا نوشته نشود، اتصال بک‌اند را می‌بندد.</string>
     <string name="routes_form_cert_names">نام‌های گواهی بک‌اند</string>
+    <string name="routes_router_timeouts">مهلت‌های روتر</string>
+    <string name="routes_backend_timeouts">مهلت‌های بک‌اند</string>
+    <string name="routes_timeouts_value">خواندن %1$s، نوشتن %2$s</string>
     <string name="routes_form_cert_names_help">Traefik 3.8+. در هر خط یکی. گواهی بک‌اند باید یکی از آن‌ها را داشته باشد. مقدار دارای دونقطه به‌عنوان URI تطبیق داده می‌شود.</string>
     <string name="services_form_stream_body">استریم بدنه درخواست به آینه‌ها (Traefik 3.8+)</string>
     <string name="static_reuse_key">استفاده مجدد از کلید خصوصی هنگام تمدید</string>

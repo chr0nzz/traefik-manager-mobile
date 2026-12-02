@@ -8,6 +8,13 @@ object Traefik38 {
     fun supported(traefikVersion: String?, managerVersion: String?): Boolean =
         traefik(traefikVersion) && atLeast(managerVersion, 1, 16)
 
+    fun timeouts(read: String?, write: String?): Pair<String, String>? {
+        val r = read.orEmpty().trim()
+        val w = write.orEmpty().trim()
+        if (r.isEmpty() && w.isEmpty()) return null
+        return r.ifEmpty { "-" } to w.ifEmpty { "-" }
+    }
+
     private fun atLeast(version: String?, major: Int, minor: Int): Boolean {
         val parts = semver.find(version.orEmpty())?.groupValues?.drop(1)?.mapNotNull { it.toIntOrNull() } ?: return false
         if (parts.size < 3) return false

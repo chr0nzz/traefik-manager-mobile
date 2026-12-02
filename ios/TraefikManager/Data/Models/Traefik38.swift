@@ -8,6 +8,13 @@ enum Traefik38 {
         traefik(version) && atLeast(manager, 1, 16)
     }
 
+    static func timeouts(_ read: String?, _ write: String?) -> (read: String, write: String)? {
+        let r = (read ?? "").trimmingCharacters(in: .whitespaces)
+        let w = (write ?? "").trimmingCharacters(in: .whitespaces)
+        if r.isEmpty && w.isEmpty { return nil }
+        return (r.isEmpty ? "-" : r, w.isEmpty ? "-" : w)
+    }
+
     private static func atLeast(_ version: String?, _ major: Int, _ minor: Int) -> Bool {
         guard let match = (version ?? "").firstMatch(of: /(\d+)\.(\d+)\.(\d+)/),
               let foundMajor = Int(match.1), let foundMinor = Int(match.2) else { return false }

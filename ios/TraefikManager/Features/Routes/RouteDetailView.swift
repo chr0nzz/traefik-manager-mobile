@@ -158,6 +158,7 @@ struct RouteDetailView: View {
 
     private func detailsSection(_ route: Route) -> some View {
         let none = String(localized: "none")
+        let timeouts = Traefik38.timeouts(route.routerReadTimeout, route.routerWriteTimeout)
         return DetailSection(title: String(localized: "Router Details"), systemImage: "info.circle", tint: Palette.blue) {
             DetailRow(
                 label: String(localized: "Status"),
@@ -174,10 +175,18 @@ struct RouteDetailView: View {
                 label: String(localized: "Service"),
                 value: route.serviceName.ifEmpty(none),
                 mono: true,
-                last: route.priority == nil && route.configFile.isEmpty
+                last: route.priority == nil && timeouts == nil && route.configFile.isEmpty
             )
             if let priority = route.priority {
-                DetailRow(label: String(localized: "Priority"), value: String(priority), last: route.configFile.isEmpty)
+                DetailRow(label: String(localized: "Priority"), value: String(priority), last: timeouts == nil && route.configFile.isEmpty)
+            }
+            if let timeouts {
+                DetailRow(
+                    label: String(localized: "Router timeouts"),
+                    value: String(localized: "read \(timeouts.read), write \(timeouts.write)"),
+                    mono: true,
+                    last: route.configFile.isEmpty
+                )
             }
             if !route.configFile.isEmpty {
                 DetailRow(label: String(localized: "Config file"), value: route.configFile, mono: true, last: true)
@@ -240,6 +249,13 @@ struct RouteDetailView: View {
             }
             if let passHostHeader = route.passHostHeader {
                 DetailRow(label: String(localized: "Pass host header"), value: String(passHostHeader))
+            }
+            if let timeouts = Traefik38.timeouts(route.backendReadTimeout, route.backendWriteTimeout) {
+                DetailRow(
+                    label: String(localized: "Backend timeouts"),
+                    value: String(localized: "read \(timeouts.read), write \(timeouts.write)"),
+                    mono: true
+                )
             }
             ForEach(Array(servers.enumerated()), id: \.offset) { index, server in
                 let health = serviceRow?.servers.first { $0.target == server }?.health
