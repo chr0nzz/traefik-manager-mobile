@@ -1912,6 +1912,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt de producción</string>
     <string name="static_api_enabled_body">Traefik Manager lee las rutas, los servicios y los middlewares de esta API. Si está desactivada, esas pestañas quedan vacías.</string>
     <string name="agent_where_the_manager_reaches_this_agent">Dónde accede Traefik Manager a este agente, por ejemplo http://host:8090</string>
+    <string name="agent_current_key">Clave actual del agente</string>
+    <string name="agent_current_key_help">La clave que usa este agente ahora. Necesaria para cambiar su URL.</string>
     <string name="agent_listen_port">Puerto de escucha</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT en el agente. Si se deja en blanco, mantiene su valor predeterminado.</string>
     <string name="agent_rate_limit">Límite de tasa</string>
@@ -1953,6 +1955,7 @@
     <string name="agent_git_note">La copia de seguridad en Git de este agente se configura en la interfaz web.</string>
     <string name="agent_error_gone">Ese agente ya no está registrado</string>
     <string name="agent_error_required">El nombre y la URL son obligatorios</string>
+    <string name="agent_error_current_key">Introduce la clave actual del agente para cambiar su URL</string>
     <string name="agent_nothing_to_save">Nada que guardar</string>
     <string name="agent_saved">Agente guardado</string>
     <string name="agent_error_save">No se pudo guardar el agente</string>

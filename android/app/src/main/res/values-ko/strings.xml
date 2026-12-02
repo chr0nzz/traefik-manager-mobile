@@ -1412,6 +1412,8 @@
     <string name="static_api_enabled_body">Traefik Manager는 이 API에서 라우트, 서비스, 미들웨어를 읽습니다. 꺼져 있으면 해당 탭이 비어 있습니다.</string>
     <string name="agent_agent_url">에이전트 URL</string>
     <string name="agent_where_the_manager_reaches_this_agent">매니저가 이 에이전트에 접속하는 주소입니다. 예: http://host:8090</string>
+    <string name="agent_current_key">현재 에이전트 키</string>
+    <string name="agent_current_key_help">이 에이전트가 현재 사용하는 키입니다. URL을 변경할 때 필요합니다.</string>
     <string name="agent_listen_port">수신 포트</string>
     <string name="agent_tma_port_on_the_agent_blank">에이전트의 TMA_PORT입니다. 비워 두면 기본값을 유지합니다.</string>
     <string name="agent_rate_limit">속도 제한</string>
@@ -1459,6 +1461,7 @@
     <string name="agent_git_note">이 에이전트의 Git 백업은 웹 UI에서 구성합니다.</string>
     <string name="agent_error_gone">해당 에이전트는 더 이상 등록되어 있지 않습니다</string>
     <string name="agent_error_required">이름과 URL은 필수입니다</string>
+    <string name="agent_error_current_key">URL을 변경하려면 에이전트의 현재 키를 입력하세요</string>
     <string name="agent_nothing_to_save">저장할 내용 없음</string>
     <string name="agent_saved">에이전트를 저장했습니다</string>
     <string name="agent_error_save">에이전트를 저장하지 못했습니다</string>

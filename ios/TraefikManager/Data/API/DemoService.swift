@@ -668,6 +668,12 @@ struct DemoService: TMService {
 
     func updateAgent(_ id: String, changes: JSONObject) async throws -> OkResponse {
         await settle()
+        if let url = changes["url"]?.stringValue,
+           let stored = try await agentConfigs().first(where: { $0.id == id })?.url,
+           AgentURL.changed(url, from: stored),
+           (changes[AgentEdit.currentKey]?.stringValue ?? "").isBlank {
+            throw APIError.http(status: 403, message: String(localized: "Enter the agent's current key to change its URL"))
+        }
         return OkResponse(ok: true)
     }
 
