@@ -1992,6 +1992,8 @@
     <string name="static_api_enabled_body">Traefik Manager reads routes, services and middlewares from this API. With it off those tabs are empty.</string>
     <string name="agent_agent_url">Agent URL</string>
     <string name="agent_where_the_manager_reaches_this_agent">Where the manager reaches this agent, for example http://host:8090</string>
+    <string name="agent_current_key">Current agent key</string>
+    <string name="agent_current_key_help">The key this agent uses now. Needed to change its URL.</string>
     <string name="agent_listen_port">Listen port</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT on the agent. Blank keeps its default.</string>
     <string name="agent_rate_limit">Rate limit</string>
@@ -2046,6 +2048,7 @@
     <string name="agent_git_note">Git backup for this agent is configured in the web UI.</string>
     <string name="agent_error_gone">That agent is no longer registered</string>
     <string name="agent_error_required">Name and URL are required</string>
+    <string name="agent_error_current_key">Enter the agent\'s current key to change its URL</string>
     <string name="agent_nothing_to_save">Nothing to save</string>
     <string name="agent_saved">Agent saved</string>
     <string name="agent_error_save">Could not save the agent</string>
@@ -2284,7 +2287,7 @@
     <string name="mw_field_serial_number">Serial Number</string>
     <string name="mw_field_expiry_date">Expiry Date</string>
     <string name="mw_field_gatekeeper_url">Gatekeeper URL</string>
-    <string name="mw_field_policy_optional">Policy (optional)</string>
+    <string name="mw_field_rule_optional">Rule (optional)</string>
     <string name="mw_field_forward_authorization_header">Forward Authorization header</string>
     <string name="mw_field_provider_url">Provider URL</string>
     <string name="mw_field_client_id">Client ID</string>
@@ -2330,6 +2333,7 @@
     <string name="mw_field_max_in_flight_requests">Max in-flight requests</string>
     <string name="mw_help_one_per_line_format_user_htpasswd">One per line, format user:htpasswd-hash</string>
     <string name="mw_help_bytes_traefik_3_7_warns_on">Bytes. Traefik 3.7 warns on every forward auth without one. Clear it to omit.</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in everyone who is signed in.</string>
     <string name="mw_help_one_per_line_the_matched_prefix">One per line. The matched prefix is removed before the request is forwarded. Anchor with ^ or it can match mid-path.</string>
     <string name="mw_help_capture_groups_are_1_2_and">Capture groups are $1, $2 and so on. In a compose file $ must be written $$.</string>
     <string name="mw_help_one_per_line_single_codes_or">One per line. Single codes or ranges. Only these responses are replaced.</string>
@@ -2903,4 +2907,26 @@
     <!-- Shown by the push app when Traefik Manager registers with it -->
     <string name="push_distributor_message">Traefik Manager events</string>
     <string name="push_error_old_server">This server is older than 1.12.0, so it has no channels to push through.</string>
+    <string name="routes_form_router_timeouts">Router timeouts (optional)</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+. Replaces the entry point timeouts for this route. 0 means no timeout. Leave the write timeout empty on routes that stream responses.</string>
+    <string name="routes_form_backend_timeouts">Backend timeouts (optional)</string>
+    <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Closes the backend connection when nothing is read or written for this long.</string>
+    <string name="routes_form_cert_names">Backend certificate names</string>
+    <string name="routes_form_cert_names_help">Traefik 3.8+. One per line. The backend certificate must carry one of them. A value with a colon is matched as a URI.</string>
+    <string name="services_form_stream_body">Stream the request body to the mirrors (Traefik 3.8+)</string>
+    <string name="static_reuse_key">Reuse the private key on renewal</string>
+    <string name="static_reuse_key_help">Traefik 3.8+. Turn it off to get a new key with every renewal.</string>
+    <string name="static_plugin_engine">Plugin engine</string>
+    <string name="static_plugin_engine_help">Traefik 3.8+. Yaegi v2 is experimental. A plugin it cannot run fails when Traefik starts, so test first.</string>
+    <string name="mw_field_stream_requests">Stream requests without buffering (Traefik 3.8+)</string>
+    <string name="mw_field_stream_responses">Stream responses without buffering (Traefik 3.8+)</string>
+    <string name="middlewares_error_buffer_retry">A retry expression cannot be used when buffering is off for requests or responses</string>
+    <string name="mw_help_tap">Records carry every header, including Authorization and Cookie. Treat the tap services and their storage as holding secrets.</string>
+    <string name="mw_field_tap_requests">Record requests</string>
+    <string name="mw_field_tap_responses">Record responses</string>
+    <string name="mw_field_tap_body">Max recorded body in bytes (empty: not recorded)</string>
+    <string name="mw_field_tap_reject">Reject the request when the record cannot be sent</string>
+    <string name="mw_field_tap_headers">Request headers to include</string>
+    <string name="middlewares_error_tap_none">Record requests, responses or both</string>
+    <string name="middlewares_error_tap_service">Enter the service the records are sent to</string>
 </resources>

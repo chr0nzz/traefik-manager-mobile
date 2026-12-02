@@ -45,6 +45,7 @@ data class MirrorChild(
 data class MirroringService(
     val service: String? = null,
     val mirrors: List<MirrorChild> = emptyList(),
+    val streamBody: Boolean = false,
 )
 
 @Serializable
@@ -289,6 +290,7 @@ data class ServicePayload(
     val configFile: String = "",
     val children: List<ServiceChildPayload> = emptyList(),
     val healthCheck: HealthCheckPayload? = null,
+    val streamBody: Boolean? = null,
     @SerialName("agent_id") val agentId: String = "",
 )
 

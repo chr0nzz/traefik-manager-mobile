@@ -21,11 +21,11 @@ struct DemoService: TMService {
     }
 
     func managerVersion() async throws -> ManagerVersion {
-        ManagerVersion(version: "1.10.1", repo: "chr0nzz/traefik-manager")
+        ManagerVersion(version: "1.16.0", repo: "chr0nzz/traefik-manager")
     }
 
     func traefikVersion() async throws -> TraefikVersion {
-        TraefikVersion(version: Self.demoTraefikVersion, codename: "langres")
+        TraefikVersion(version: Self.demoTraefikVersion, codename: "salers")
     }
 
     func settings() async throws -> ServerSettings {
@@ -46,7 +46,7 @@ struct DemoService: TMService {
 
     func agentHealth(_ agentId: String) async throws -> AgentHealth {
         await settle()
-        return AgentHealth(ok: true, version: "1.10.1", latencyMs: 12)
+        return AgentHealth(ok: true, version: "1.16.0", latencyMs: 12)
     }
 
     // MARK: - Traefik runtime
@@ -54,7 +54,7 @@ struct DemoService: TMService {
     func overview() async throws -> Overview {
         await settle()
         return Overview(
-            http: OverviewSection(routers: OverviewCounts(8, 1, 1), services: OverviewCounts(8, 0, 1), middlewares: OverviewCounts(5, 0, 0)),
+            http: OverviewSection(routers: OverviewCounts(8, 1, 1), services: OverviewCounts(11, 0, 1), middlewares: OverviewCounts(7, 0, 0)),
             tcp: OverviewSection(routers: OverviewCounts(2, 0, 0), services: OverviewCounts(2, 0, 0)),
             udp: OverviewSection(routers: OverviewCounts(1, 0, 0), services: OverviewCounts(1, 0, 0)),
             providers: ["File", "Docker", "Internal"]
@@ -81,7 +81,7 @@ struct DemoService: TMService {
             http: Self.routes.filter { $0.proto == "http" }.map { route in
                 var router = TraefikObject("\(route.name)@file", "file", route.name == "broken-app" ? "disabled" : "enabled", using: [route.entryPoint])
                 router.rule = route.host.isEmpty ? nil : "Host(`\(route.host)`)"
-                router.service = route.name
+                router.service = route.service
                 router.entryPoints = [route.entryPoint]
                 return router
             },
@@ -97,7 +97,7 @@ struct DemoService: TMService {
         await settle()
         let http = Self.routes.filter { $0.proto == "http" }.map { route in
             TraefikObject(
-                "\(route.name)@file",
+                "\(route.service)@file",
                 "file",
                 route.name == "broken-app" ? "disabled" : "enabled",
                 usedBy: ["\(route.name)@file"],
@@ -106,7 +106,11 @@ struct DemoService: TMService {
                     : [route.target: "UP"],
                 type: "loadbalancer"
             )
-        } + [TraefikObject("media-pool@file", "file", "enabled", usedBy: ["media@file"], type: "weighted")]
+        } + [
+            TraefikObject("media-pool@file", "file", "enabled", usedBy: ["media@file"], type: "weighted"),
+            TraefikObject("api-mirror@file", "file", "enabled", type: "mirroring"),
+            TraefikObject("audit@file", "file", "enabled", serverStatus: ["http://10.0.0.22:8080": "UP"], type: "loadbalancer"),
+        ]
         return ProtoEnvelope(
             http: http,
             tcp: [TraefikObject("postgres@file", "file", "enabled", usedBy: ["postgres@file"], serverStatus: ["10.0.0.20:5432": "UP"], type: "loadbalancer")]
@@ -121,6 +125,8 @@ struct DemoService: TMService {
             TraefikObject("basic-auth@file", "file", "enabled", type: "basicauth"),
             TraefikObject("rate-limit@file", "file", "enabled", usedBy: ["api@file"], type: "ratelimit"),
             TraefikObject("redirect-https@file", "file", "enabled", usedBy: ["blog@file"], type: "redirectscheme"),
+            TraefikObject("audit-tap@file", "file", "enabled", usedBy: ["api@file"], type: "tap"),
+            TraefikObject("upload-stream@file", "file", "enabled", usedBy: ["photos@file"], type: "buffering"),
         ])
     }
 
@@ -250,7 +256,7 @@ struct DemoService: TMService {
         envelope.http = Self.routes.filter { $0.proto == "http" }.map { route in
             let servers = route.name == "media" ? ["http://10.0.0.9:8096", "http://10.0.0.10:8096"] : [route.target]
             var json: [String: Any] = [
-                "name": "\(route.name)@file", "provider": "file", "type": "loadbalancer",
+                "name": "\(route.service)@file", "provider": "file", "type": "loadbalancer",
                 "status": route.name == "broken-app" ? "disabled" : "enabled",
                 "usedBy": ["\(route.name)@file"],
                 "serverStatus": route.name == "media"
@@ -264,13 +270,20 @@ struct DemoService: TMService {
             "name": "media-pool@file", "provider": "file", "status": "enabled", "type": "weighted",
             "usedBy": ["media@file"],
             "weighted": ["services": [["name": "media@file", "weight": 3], ["name": "media-backup@file", "weight": 1]]],
+        ]), service([
+            "name": "api-mirror@file", "provider": "file", "status": "enabled", "type": "mirroring",
+            "mirroring": ["service": "api-service@file", "mirrors": [["name": "git@file", "percent": 10]], "streamBody": true],
+        ]), service([
+            "name": "audit@file", "provider": "file", "status": "enabled", "type": "loadbalancer",
+            "serverStatus": ["http://10.0.0.22:8080": "UP"],
+            "loadBalancer": ["servers": [["url": "http://10.0.0.22:8080"]], "passHostHeader": true],
         ])]
         envelope.tcp = [service([
             "name": "postgres@file", "provider": "file", "status": "enabled", "type": "loadbalancer",
             "usedBy": ["postgres@file"], "serverStatus": ["10.0.0.20:5432": "UP"],
             "loadBalancer": ["servers": [["address": "10.0.0.20:5432"]]],
         ])]
-        envelope.ownedServices = ["media-pool"]
+        envelope.ownedServices = ["media-pool", "api-mirror"]
         return envelope
     }
 
@@ -455,7 +468,7 @@ struct DemoService: TMService {
 
     func restartTraefik() async throws { await settle() }
 
-    static let demoTraefikVersion = "3.7.17"
+    static let demoTraefikVersion = "3.8.0"
 
     static let demoStatic = """
     api:
@@ -482,6 +495,7 @@ struct DemoService: TMService {
           storage: /acme.json
           dnsChallenge:
             provider: cloudflare
+          reusePrivateKey: false
 
     providers:
       file:
@@ -493,6 +507,7 @@ struct DemoService: TMService {
       format: json
 
     experimental:
+      defaultRuntimeVersion: v2
       plugins:
         crowdsec-bouncer:
           moduleName: github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
@@ -519,11 +534,13 @@ struct DemoService: TMService {
                 "email": .string("admin@example.com"),
                 "storage": .string("/acme.json"),
                 "dnsChallenge": .object(["provider": .string("cloudflare")]),
+                "reusePrivateKey": .bool(false),
             ])]),
         ]),
         "providers": .object(["file": .object(["directory": .string("/app/config/dynamic"), "watch": .bool(true)])]),
         "accessLog": .object(["filePath": .string("/var/log/traefik/access.log"), "format": .string("json")]),
         "experimental": .object([
+            "defaultRuntimeVersion": .string("v2"),
             "plugins": .object(["crowdsec-bouncer": .object([
                 "moduleName": .string("github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"),
                 "version": .string("v1.3.5"),
@@ -651,6 +668,12 @@ struct DemoService: TMService {
 
     func updateAgent(_ id: String, changes: JSONObject) async throws -> OkResponse {
         await settle()
+        if let url = changes["url"]?.stringValue,
+           let stored = try await agentConfigs().first(where: { $0.id == id })?.url,
+           AgentURL.changed(url, from: stored),
+           (changes[AgentEdit.currentKey]?.stringValue ?? "").isBlank {
+            throw APIError.http(status: 403, message: String(localized: "Enter the agent's current key to change its URL"))
+        }
         return OkResponse(ok: true)
     }
 
@@ -774,11 +797,13 @@ struct DemoService: TMService {
         var entryPoint = "websecure"
         var middlewares: [String] = []
 
+        var service: String { name == "api" ? "api-service" : name }
+
         var route: Route {
             var route = Route(id: "routes.yml::\(name)", name: name)
             let tls = proto == "http"
             route.rule = proto == "udp" ? "" : "Host(`\(host)`)"
-            route.serviceName = name
+            route.serviceName = service
             route.target = target
             route.servers = name == "media" ? ["http://10.0.0.9:8096", "http://10.0.0.10:8096"] : [target]
             route.middlewares = .array(middlewares.map(JSONValue.string))
@@ -787,6 +812,14 @@ struct DemoService: TMService {
             route.tls = .bool(tls)
             route.certResolver = tls ? "letsencrypt" : ""
             route.configFile = "routes.yml"
+            if name == "api" {
+                route.serverName = "api.internal.example.com"
+                route.routerReadTimeout = "30s"
+                route.routerWriteTimeout = "1m"
+                route.backendReadTimeout = "15s"
+                route.backendWriteTimeout = "30s"
+                route.peerCertSans = ["api.internal.example.com", "spiffe://example.com/api"]
+            }
             return route
         }
     }
@@ -811,6 +844,8 @@ struct DemoService: TMService {
         demoMiddleware("crowdsec", "plugin:\n  crowdsec-bouncer:\n    enabled: true\n"),
         demoMiddleware("secure-headers", "headers:\n  frameDeny: true\n  stsSeconds: 31536000\n"),
         demoMiddleware("basic-auth", "basicAuth:\n  users:\n    - admin:$apr1$demo\n"),
+        demoMiddleware("audit-tap", "tap:\n  request:\n    service: \"audit\"\n    path: \"/requests\"\n    recordBody: true\n    maxRecordBodySize: 4096\n  response:\n    service: \"audit\"\n    requestHeaders:\n      - \"X-Request-Id\"\n"),
+        demoMiddleware("upload-stream", "buffering:\n  maxRequestBodyBytes: 10485760\n  maxResponseBodyBytes: 10485760\n  disableRequestBuffer: true\n  disableResponseBuffer: true\n"),
     ]
 
     private static func demoMiddleware(_ name: String, _ yaml: String) -> MiddlewareDef {
@@ -821,10 +856,10 @@ struct DemoService: TMService {
     static let routes: [DemoRoute] = [
         DemoRoute(name: "dashboard", host: "dash.example.com", target: "http://10.0.0.4:3000", middlewares: ["crowdsec"]),
         DemoRoute(name: "media", host: "media.example.com", target: "http://10.0.0.9:8096", middlewares: ["secure-headers"]),
-        DemoRoute(name: "api", host: "api.example.com", target: "http://10.0.0.12:8000", middlewares: ["rate-limit"]),
+        DemoRoute(name: "api", host: "api.example.com", target: "https://10.0.0.12:8443", middlewares: ["rate-limit", "audit-tap"]),
         DemoRoute(name: "blog", host: "blog.example.com", target: "http://10.0.0.14:2368", middlewares: ["redirect-https"]),
         DemoRoute(name: "git", host: "git.example.com", target: "http://10.0.0.16:3000"),
-        DemoRoute(name: "photos", host: "photos.example.com", target: "http://10.0.0.18:2283"),
+        DemoRoute(name: "photos", host: "photos.example.com", target: "http://10.0.0.18:2283", middlewares: ["upload-stream"]),
         DemoRoute(name: "broken-app", host: "broken.example.com", target: "N/A"),
         DemoRoute(name: "old-blog", host: "old.example.com", target: "http://10.0.0.20:8080"),
         DemoRoute(name: "postgres", host: "", target: "10.0.0.30:5432", proto: "tcp", entryPoint: "postgres"),

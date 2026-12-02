@@ -1954,6 +1954,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt production</string>
     <string name="static_api_enabled_body">Traefik Manager читает маршруты, сервисы и middleware из этого API. Если он отключён, эти вкладки пусты.</string>
     <string name="agent_where_the_manager_reaches_this_agent">Адрес, по которому менеджер обращается к этому агенту, например http://host:8090</string>
+    <string name="agent_current_key">Текущий ключ агента</string>
+    <string name="agent_current_key_help">Ключ, который этот агент использует сейчас. Нужен для изменения его URL.</string>
     <string name="agent_listen_port">Порт прослушивания</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT на агенте. Если поле пустое, остаётся значение по умолчанию.</string>
     <string name="agent_rate_limit">Ограничение частоты</string>
@@ -1995,6 +1997,7 @@
     <string name="agent_git_note">Резервное копирование в Git для этого агента настраивается в веб-интерфейсе.</string>
     <string name="agent_error_gone">Этот агент больше не зарегистрирован</string>
     <string name="agent_error_required">Имя и URL обязательны</string>
+    <string name="agent_error_current_key">Введите текущий ключ агента, чтобы изменить его URL</string>
     <string name="agent_nothing_to_save">Нечего сохранять</string>
     <string name="agent_saved">Агент сохранён</string>
     <string name="agent_error_save">Не удалось сохранить агента</string>
@@ -2054,7 +2057,8 @@
     <string name="mw_field_status_codes">Коды статуса</string>
     <string name="mw_field_query">Query</string>
     <string name="mw_field_allowed_origins">Разрешённые источники</string>
-    <string name="mw_field_policy_optional">Политика (необязательно)</string>
+    <string name="mw_field_rule_optional">Правило (необязательно)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Требуется Gatekeeper v1.0.2 или новее. Более старые версии игнорируют правило и пропускают всех, кто вошёл в систему.</string>
     <string name="mw_field_client_secret">Client Secret</string>
     <string name="mw_field_session_secret">Секрет сессии</string>
     <string name="mw_field_scopes">Scopes</string>
@@ -2366,4 +2370,26 @@
     <string name="advisory_sticky_h2_race">Несинхронизированная запись в липкий round tripper, общий для параллельных потоков HTTP/2</string>
     <string name="advisory_forwardauth_connection_leak">ForwardAuth делит соединения с сервером аутентификации между клиентами, раскрывая NTLM- и Negotiate-личность</string>
     <string name="advisory_fastproxy_upgrade_race">Гонка данных в FastProxy после обновления HTTP/1 позволяет неаутентифицированному клиенту обрушить Traefik</string>
+    <string name="routes_form_router_timeouts">Тайм-ауты роутера (необязательно)</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+. Заменяет тайм-ауты точки входа для этого маршрута. 0 означает отсутствие тайм-аута. Оставьте тайм-аут записи пустым на маршрутах с потоковой передачей ответов.</string>
+    <string name="routes_form_backend_timeouts">Тайм-ауты бэкенда (необязательно)</string>
+    <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Закрывает соединение с бэкендом, если в течение этого времени нет ни чтения, ни записи.</string>
+    <string name="routes_form_cert_names">Имена в сертификате бэкенда</string>
+    <string name="routes_form_cert_names_help">Traefik 3.8+. По одному в строке. Сертификат бэкенда должен содержать одно из них. Значение с двоеточием сопоставляется как URI.</string>
+    <string name="services_form_stream_body">Передавать тело запроса зеркалам потоком (Traefik 3.8+)</string>
+    <string name="static_reuse_key">Повторно использовать закрытый ключ при продлении</string>
+    <string name="static_reuse_key_help">Traefik 3.8+. Отключите, чтобы при каждом продлении получать новый ключ.</string>
+    <string name="static_plugin_engine">Движок плагинов</string>
+    <string name="static_plugin_engine_help">Traefik 3.8+. Yaegi v2 экспериментальный. Плагин, который он не может выполнить, выдаёт ошибку при запуске Traefik, поэтому сначала проверьте.</string>
+    <string name="mw_field_stream_requests">Передавать запросы без буферизации (Traefik 3.8+)</string>
+    <string name="mw_field_stream_responses">Передавать ответы без буферизации (Traefik 3.8+)</string>
+    <string name="middlewares_error_buffer_retry">Выражение повтора нельзя использовать, если буферизация запросов или ответов отключена</string>
+    <string name="mw_help_tap">Записи содержат все заголовки, включая Authorization и Cookie. Считайте, что сервисы tap и их хранилище содержат секреты.</string>
+    <string name="mw_field_tap_requests">Записывать запросы</string>
+    <string name="mw_field_tap_responses">Записывать ответы</string>
+    <string name="mw_field_tap_body">Макс. размер записываемого тела в байтах (пусто: не записывать)</string>
+    <string name="mw_field_tap_reject">Отклонять запрос, если запись не удалось отправить</string>
+    <string name="mw_field_tap_headers">Включаемые заголовки запроса</string>
+    <string name="middlewares_error_tap_none">Выберите запись запросов, ответов или и того и другого</string>
+    <string name="middlewares_error_tap_service">Укажите сервис, куда отправляются записи</string>
 </resources>

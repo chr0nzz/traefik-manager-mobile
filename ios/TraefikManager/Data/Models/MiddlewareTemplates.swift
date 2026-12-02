@@ -148,6 +148,66 @@ enum MiddlewareTemplates {
         fields.map { field in defaults[field.key].map(field.withDefault) ?? field }
     }
 
+    private static func tapDirectionFields(_ prefix: String, _ title: String, _ defaultValue: Bool) -> [WizardField] {
+        [
+            .toggle(key: prefix, label: title, defaultValue: defaultValue),
+            .text(key: "\(prefix).service", label: String(localized: "Service"), placeholder: "audit"),
+            .text(key: "\(prefix).path", label: String(localized: "Path"), placeholder: "/"),
+            .text(key: "\(prefix).timeout", label: String(localized: "Timeout"), placeholder: "10s"),
+            .text(key: "\(prefix).body", label: String(localized: "Max recorded body in bytes (empty: not recorded)"), numeric: true),
+            .toggle(key: "\(prefix).reject", label: String(localized: "Reject the request when the record cannot be sent")),
+        ]
+    }
+
+    private static let tapFields: [WizardField] =
+        tapDirectionFields("req", String(localized: "Record requests"), true)
+            + tapDirectionFields("res", String(localized: "Record responses"), false)
+            + [.lines(key: "res.headers", label: String(localized: "Request headers to include"), placeholder: "X-Request-Id", help: onePerLine)]
+
+    private static func tapDirection(_ values: WizardValues, _ name: String, _ prefix: String) -> String {
+        guard values.flag(prefix) else { return "" }
+        var yaml = "\n  \(name):\n    service: \(yamlString(values.value("\(prefix).service")))"
+        let path = values.value("\(prefix).path")
+        if !path.isEmpty { yaml += "\n    path: \(yamlString(path))" }
+        let timeout = values.value("\(prefix).timeout")
+        if !timeout.isEmpty { yaml += "\n    timeout: \(yamlString(timeout))" }
+        if let size = Int(values.value("\(prefix).body")) { yaml += "\n    recordBody: true\n    maxRecordBodySize: \(size)" }
+        let headers = values.lines("\(prefix).headers")
+        if !headers.isEmpty { yaml += "\n    requestHeaders:\n" + listBlock("      ", headers) }
+        if values.flag("\(prefix).reject") { yaml += "\n    rejectOnRecordError: true" }
+        return yaml
+    }
+
+    static func offered(_ wizard: MiddlewareWizard, traefik38: Bool) -> Bool { traefik38 || wizard.id != "tap" }
+
+    static func visibleFields(_ wizard: MiddlewareWizard, toggles: [String: Bool], traefik38: Bool) -> [WizardField] {
+        switch wizard.id {
+        case "buffering":
+            wizard.fields.filter { traefik38 || ($0.key != "noRequest" && $0.key != "noResponse") }
+        case "tap":
+            wizard.fields.filter { field in
+                let prefix = field.key.components(separatedBy: ".")[0]
+                return prefix == field.key || toggles[prefix] == true
+            }
+        default:
+            wizard.fields
+        }
+    }
+
+    static func problem(_ id: String, text: [String: String], toggles: [String: Bool]) -> String? {
+        switch id {
+        case "buffering":
+            guard !(text["retry"] ?? "").isBlank, toggles["noRequest"] == true || toggles["noResponse"] == true else { return nil }
+            return String(localized: "A retry expression cannot be used when buffering is off for requests or responses")
+        case "tap":
+            let on = ["req", "res"].filter { toggles[$0] == true }
+            if on.isEmpty { return String(localized: "Record requests, responses or both") }
+            return on.contains { (text["\($0).service"] ?? "").isBlank } ? String(localized: "Enter the service the records are sent to") : nil
+        default:
+            return nil
+        }
+    }
+
     static let all: [MiddlewareWizard] = [
         MiddlewareWizard(id: "basicAuth", label: String(localized: "Basic Auth"), category: categoryAuth, fields: [
             .lines(
@@ -192,7 +252,10 @@ enum MiddlewareTemplates {
         ),
         MiddlewareWizard(id: "forwardAuthGatekeeper", label: String(localized: "Forward Auth (Gatekeeper)"), category: categoryAuth, fields: [
             .text(key: "url", label: String(localized: "Gatekeeper URL"), placeholder: "https://auth.example.com"),
-            .text(key: "policy", label: String(localized: "Policy (optional)"), placeholder: "admin"),
+            .text(
+                key: "rule", label: String(localized: "Rule (optional)"), placeholder: "admin",
+                help: String(localized: "Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in everyone who is signed in.")
+            ),
             .toggle(key: "trust", label: String(localized: "Trust forward header"), defaultValue: false),
             .toggle(key: "authorization", label: String(localized: "Forward Authorization header"), defaultValue: false),
             .lines(key: "headers", label: String(localized: "Auth response headers"), help: onePerLine),
@@ -200,8 +263,8 @@ enum MiddlewareTemplates {
         ]) { values in
             var url = values.value("url")
             while url.hasSuffix("/") { url.removeLast() }
-            let policy = values.value("policy")
-            let address = url.isEmpty ? "" : url + "/auth/verify" + (policy.isEmpty ? "" : "?policy=\(policy)")
+            let rule = values.value("rule")
+            let address = url.isEmpty ? "" : url + "/auth/verify" + (rule.isEmpty ? "" : "?rule=\(rule)")
             let headers = values.lines("headers")
             let all = values.flag("authorization") ? ["Authorization"] + headers.filter { $0 != "Authorization" } : headers
             var yaml = "forwardAuth:\n  address: \(yamlString(address))\n  trustForwardHeader: \(values.flag("trust"))"
@@ -381,10 +444,14 @@ enum MiddlewareTemplates {
             .text(key: "request", label: String(localized: "Max request body (bytes)"), defaultValue: "10485760", numeric: true),
             .text(key: "response", label: String(localized: "Max response body (bytes)"), defaultValue: "10485760", numeric: true),
             .text(key: "retry", label: String(localized: "Retry expression (optional)")),
+            .toggle(key: "noRequest", label: String(localized: "Stream requests without buffering (Traefik 3.8+)")),
+            .toggle(key: "noResponse", label: String(localized: "Stream responses without buffering (Traefik 3.8+)")),
         ]) { values in
             var yaml = "buffering:\n  maxRequestBodyBytes: \(values.value("request", "10485760"))\n  maxResponseBodyBytes: \(values.value("response", "10485760"))"
             let retry = values.value("retry")
             if !retry.isEmpty { yaml += "\n  retryExpression: \(yamlString(retry))" }
+            if values.flag("noRequest") { yaml += "\n  disableRequestBuffer: true" }
+            if values.flag("noResponse") { yaml += "\n  disableResponseBuffer: true" }
             return yaml
         },
         MiddlewareWizard(id: "chain", label: String(localized: "Middleware Chain"), category: categoryAdvanced, fields: [
@@ -416,6 +483,9 @@ enum MiddlewareTemplates {
             ),
         ]) { values in
             "replacePathRegex:\n  regex: \(yamlString(values.value("regex")))\n  replacement: \(yamlString(values.value("replacement")))"
+        },
+        MiddlewareWizard(id: "tap", label: "Tap", category: categoryAdvanced, fields: tapFields) { values in
+            "tap:" + tapDirection(values, "request", "req") + tapDirection(values, "response", "res")
         },
         MiddlewareWizard(id: "errors", label: String(localized: "Custom Error Pages"), category: categoryAdvanced, fields: [
             .lines(

@@ -1912,6 +1912,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt de producción</string>
     <string name="static_api_enabled_body">Traefik Manager lee las rutas, los servicios y los middlewares de esta API. Si está desactivada, esas pestañas quedan vacías.</string>
     <string name="agent_where_the_manager_reaches_this_agent">Dónde accede Traefik Manager a este agente, por ejemplo http://host:8090</string>
+    <string name="agent_current_key">Clave actual del agente</string>
+    <string name="agent_current_key_help">La clave que usa este agente ahora. Necesaria para cambiar su URL.</string>
     <string name="agent_listen_port">Puerto de escucha</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT en el agente. Si se deja en blanco, mantiene su valor predeterminado.</string>
     <string name="agent_rate_limit">Límite de tasa</string>
@@ -1953,6 +1955,7 @@
     <string name="agent_git_note">La copia de seguridad en Git de este agente se configura en la interfaz web.</string>
     <string name="agent_error_gone">Ese agente ya no está registrado</string>
     <string name="agent_error_required">El nombre y la URL son obligatorios</string>
+    <string name="agent_error_current_key">Introduce la clave actual del agente para cambiar su URL</string>
     <string name="agent_nothing_to_save">Nada que guardar</string>
     <string name="agent_saved">Agente guardado</string>
     <string name="agent_error_save">No se pudo guardar el agente</string>
@@ -2012,7 +2015,8 @@
     <string name="mw_field_status_codes">Códigos de estado</string>
     <string name="mw_field_query">Consulta</string>
     <string name="mw_field_allowed_origins">Orígenes permitidos</string>
-    <string name="mw_field_policy_optional">Política (opcional)</string>
+    <string name="mw_field_rule_optional">Regla (opcional)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Requiere Gatekeeper v1.0.2 o posterior. Las versiones anteriores ignoran la regla y dejan pasar a cualquiera que haya iniciado sesión.</string>
     <string name="mw_field_client_secret">Secreto de cliente</string>
     <string name="mw_field_session_secret">Secreto de sesión</string>
     <string name="mw_field_scopes">Scopes</string>
@@ -2309,4 +2313,26 @@
         <item quantity="many">backend degradado, %1$d de %2$d servidores activos</item>
         <item quantity="other">backend degradado, %1$d de %2$d servidores activos</item>
     </plurals>
+    <string name="routes_form_router_timeouts">Tiempos de espera del router (opcional)</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+. Sustituye los tiempos de espera del entrypoint en esta ruta. 0 significa sin límite de tiempo. Deja el tiempo de espera de escritura vacío en las rutas que transmiten respuestas.</string>
+    <string name="routes_form_backend_timeouts">Tiempos de espera del backend (opcional)</string>
+    <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Cierra la conexión con el backend cuando no se lee o no se escribe nada durante este tiempo.</string>
+    <string name="routes_form_cert_names">Nombres del certificado del backend</string>
+    <string name="routes_form_cert_names_help">Traefik 3.8+. Uno por línea. El certificado del backend debe incluir uno de ellos. Un valor con dos puntos se compara como URI.</string>
+    <string name="services_form_stream_body">Transmitir el cuerpo de la solicitud a los espejos (Traefik 3.8+)</string>
+    <string name="static_reuse_key">Reutilizar la clave privada al renovar</string>
+    <string name="static_reuse_key_help">Traefik 3.8+. Desactívalo para obtener una clave nueva en cada renovación.</string>
+    <string name="static_plugin_engine">Motor de plugins</string>
+    <string name="static_plugin_engine_help">Traefik 3.8+. Yaegi v2 es experimental. Un plugin que no pueda ejecutar falla al iniciar Traefik, así que pruébalo antes.</string>
+    <string name="mw_field_stream_requests">Transmitir solicitudes sin búfer (Traefik 3.8+)</string>
+    <string name="mw_field_stream_responses">Transmitir respuestas sin búfer (Traefik 3.8+)</string>
+    <string name="middlewares_error_buffer_retry">No se puede usar una expresión de reintento si el búfer está desactivado para solicitudes o respuestas</string>
+    <string name="mw_help_tap">Los registros contienen todas las cabeceras, incluidas Authorization y Cookie. Considera que los servicios de tap y su almacenamiento contienen secretos.</string>
+    <string name="mw_field_tap_requests">Registrar solicitudes</string>
+    <string name="mw_field_tap_responses">Registrar respuestas</string>
+    <string name="mw_field_tap_body">Cuerpo registrado máx. en bytes (vacío: no se registra)</string>
+    <string name="mw_field_tap_reject">Rechazar la solicitud si no se puede enviar el registro</string>
+    <string name="mw_field_tap_headers">Cabeceras de solicitud que incluir</string>
+    <string name="middlewares_error_tap_none">Registra solicitudes, respuestas o ambas</string>
+    <string name="middlewares_error_tap_service">Indica el servicio al que se envían los registros</string>
 </resources>

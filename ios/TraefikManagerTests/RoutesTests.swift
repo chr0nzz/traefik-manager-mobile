@@ -55,6 +55,18 @@ final class RouteFormTests: XCTestCase {
         XCTAssertEqual(RouteFormParsing.parseBackend("http://svc/path")?.host, "svc/path")
     }
 
+    func testEmptyHealthCheckReadsAsOff() throws {
+        func enabled(_ healthCheck: String) throws -> Bool {
+            let json = #"{"id":"a","name":"a","target":"http://10.0.0.5:80","healthCheck":\#(healthCheck)}"#
+            let route = try JSONDecoder().decode(Route.self, from: Data(json.utf8))
+            return RouteFormParsing.form(from: route, knownDomains: []).healthCheck.enabled
+        }
+        XCTAssertFalse(try enabled("{}"))
+        XCTAssertFalse(try enabled("null"))
+        XCTAssertTrue(try enabled(#"{"path":"/health"}"#))
+        XCTAssertTrue(try enabled(#"{"interval":"10s"}"#))
+    }
+
     func testEncoderHTTPFields() {
         var form = RouteForm()
         form.name = " media "

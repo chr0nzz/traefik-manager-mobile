@@ -38,6 +38,7 @@ data class StaticConfigUiState(
     val pending: Boolean = false,
     val busy: Boolean = false,
     val traefikVersion: String? = null,
+    val traefik38: Boolean = false,
 ) {
     val headerStrategy: HeaderStrategy get() = HeaderStrategy.forVersion(traefikVersion)
     val entrypoints: List<Pair<String, JsonObject>> get() = StaticEntries.entrypoints(parsed)
@@ -73,9 +74,11 @@ class StaticConfigViewModel @Inject constructor(
         _state.update { it.copy(loading = true, loadError = null) }
         viewModelScope.launch {
             val version = async { repository.traefikVersion() }
+            val supports38 = async { repository.supports38() }
             runCatching { repository.read() }.fold(
                 onSuccess = { doc ->
                     val traefikVersion = version.await()
+                    val traefik38 = supports38.await()
                     original = doc.raw
                     content.setTextAndPlaceCursorAtEnd(doc.raw)
                     _state.update {
@@ -87,6 +90,7 @@ class StaticConfigViewModel @Inject constructor(
                             pending = false,
                             loadError = null,
                             traefikVersion = traefikVersion,
+                            traefik38 = traefik38,
                         )
                     }
                 },

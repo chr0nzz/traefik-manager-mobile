@@ -31,6 +31,8 @@ class ServicesRepository @Inject constructor(
         failHttp(upstreamMessage(exception), R.string.common_error_traefik_unreachable, exception.code())
     }
 
+    suspend fun supports38(): Boolean = apiProvider.supports38()
+
     suspend fun save(payload: ServicePayload): String = try {
         val response = apiProvider.api().saveService(payload.copy(agentId = agent().orEmpty()))
         if (!response.ok) fail(response.error, R.string.services_error_save)

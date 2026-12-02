@@ -152,6 +152,7 @@ fun EntrypointSheet(
 @Composable
 fun ResolverSheet(
     initial: ResolverForm,
+    show38: Boolean,
     adding: Boolean,
     busy: Boolean,
     error: String?,
@@ -232,6 +233,14 @@ fun ResolverSheet(
                 title = stringResource(R.string.static_disable_propagation_checks),
                 checked = form.dnsDisableChecks,
                 onChange = { form = form.copy(dnsDisableChecks = it) },
+            )
+        }
+        if (show38) {
+            FormToggle(
+                title = stringResource(R.string.static_reuse_key),
+                subtitle = stringResource(R.string.static_reuse_key_help),
+                checked = form.reuseKey,
+                onChange = { form = form.copy(reuseKey = it) },
             )
         }
     }
@@ -545,6 +554,7 @@ fun ObservabilitySheet(
 @Composable
 fun SystemSheet(
     initial: SystemForm,
+    show38: Boolean,
     busy: Boolean,
     error: String?,
     onSave: (SystemForm) -> Unit,
@@ -577,6 +587,15 @@ fun SystemSheet(
             onChange = { form = form.copy(ruleSyntax = it) },
             help = stringResource(R.string.static_only_change_this_while_migrating_rules),
         )
+        if (show38) {
+            FormSelect(
+                label = stringResource(R.string.static_plugin_engine),
+                value = form.pluginRuntime,
+                options = SystemForm.pluginRuntimeOptions,
+                onChange = { form = form.copy(pluginRuntime = it) },
+                help = stringResource(R.string.static_plugin_engine_help),
+            )
+        }
 
         FormGroup(stringResource(R.string.static_servers_transport_defaults))
         FormToggle(

@@ -73,6 +73,20 @@ struct RouteFormView: View {
 
     // MARK: - Sections
 
+    private func timeouts(title: String, help: String, read: Binding<String>, write: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+            HStack {
+                TextField("Read", text: read, prompt: Text(verbatim: "30s"))
+                TextField("Write", text: write, prompt: Text(verbatim: "60s"))
+            }
+            .font(.body.monospaced())
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            Text(help).font(.caption).foregroundStyle(Palette.muted)
+        }
+    }
+
     private var basicsSection: some View {
         @Bindable var model = model
         return Section {
@@ -379,6 +393,24 @@ struct RouteFormView: View {
                             .font(.caption)
                             .foregroundStyle(Palette.muted)
                     }
+                }
+                if model.form.options38.routerShown {
+                    timeouts(
+                        title: String(localized: "Router timeouts (optional)"),
+                        help: String(localized: "Traefik 3.8+. Replaces the entry point timeouts for this route. 0 means no timeout. Leave the write timeout empty on routes that stream responses."),
+                        read: $model.form.options38.routerRead, write: $model.form.options38.routerWrite
+                    )
+                }
+                if model.form.options38.backendShown && !model.form.usesSharedService && model.form.isManagedService {
+                    timeouts(
+                        title: String(localized: "Backend timeouts (optional)"),
+                        help: String(localized: "Traefik 3.8+. Closes the backend connection when nothing is read or written for this long."),
+                        read: $model.form.options38.backendRead, write: $model.form.options38.backendWrite
+                    )
+                    FormLines(
+                        label: String(localized: "Backend certificate names"), value: $model.form.options38.certNames, placeholder: "backend.example.com",
+                        help: String(localized: "Traefik 3.8+. One per line. The backend certificate must carry one of them. A value with a colon is matched as a URI.")
+                    )
                 }
                 Toggle("Optimize for streaming (Jellyfin / Emby / Plex)", isOn: Binding(
                     get: { model.form.streamingEnabled },

@@ -1912,6 +1912,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt de produção</string>
     <string name="static_api_enabled_body">O Traefik Manager lê rotas, serviços e middlewares a partir desta API. Com ela desativada, esses separadores ficam vazios.</string>
     <string name="agent_where_the_manager_reaches_this_agent">Onde o Traefik Manager contacta este agente, por exemplo http://host:8090</string>
+    <string name="agent_current_key">Chave atual do agente</string>
+    <string name="agent_current_key_help">A chave que este agente usa agora. Necessária para alterar o URL.</string>
     <string name="agent_listen_port">Porta de escuta</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT no agente. Em branco mantém a predefinição.</string>
     <string name="agent_rate_limit">Limite de taxa</string>
@@ -1953,6 +1955,7 @@
     <string name="agent_git_note">A cópia de segurança Git deste agente é configurada na interface web.</string>
     <string name="agent_error_gone">Esse agente já não está registado</string>
     <string name="agent_error_required">O nome e o URL são obrigatórios</string>
+    <string name="agent_error_current_key">Introduzir a chave atual do agente para alterar o URL</string>
     <string name="agent_nothing_to_save">Nada para guardar</string>
     <string name="agent_saved">Agente guardado</string>
     <string name="agent_error_save">Não foi possível guardar o agente</string>
@@ -2012,7 +2015,8 @@
     <string name="mw_field_status_codes">Códigos de estado</string>
     <string name="mw_field_query">Query</string>
     <string name="mw_field_allowed_origins">Origens permitidas</string>
-    <string name="mw_field_policy_optional">Política (opcional)</string>
+    <string name="mw_field_rule_optional">Regra (opcional)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Requer o Gatekeeper v1.0.2 ou mais recente. As versões mais antigas ignoram a regra e deixam entrar qualquer pessoa com sessão iniciada.</string>
     <string name="mw_field_client_secret">Segredo do cliente</string>
     <string name="mw_field_session_secret">Segredo da sessão</string>
     <string name="mw_field_scopes">Âmbitos</string>
@@ -2309,4 +2313,26 @@
     <string name="advisory_sticky_h2_race">Escrita não sincronizada no round tripper persistente partilhado por fluxos HTTP/2 simultâneos</string>
     <string name="advisory_forwardauth_connection_leak">O ForwardAuth partilha as ligações ao servidor de autenticação entre clientes, divulgando a identidade NTLM e Negotiate</string>
     <string name="advisory_fastproxy_upgrade_race">Uma condição de corrida no FastProxy após um upgrade HTTP/1 permite a um cliente não autenticado fazer o Traefik falhar</string>
+    <string name="routes_form_router_timeouts">Tempos limite do router (opcional)</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+. Substitui os tempos limite do entrypoint para esta rota. 0 significa sem tempo limite. Deixar o tempo limite de escrita vazio em rotas que transmitem respostas em stream.</string>
+    <string name="routes_form_backend_timeouts">Tempos limite do backend (opcional)</string>
+    <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Fecha a ligação ao backend quando nada é lido ou escrito durante este tempo.</string>
+    <string name="routes_form_cert_names">Nomes do certificado do backend</string>
+    <string name="routes_form_cert_names_help">Traefik 3.8+. Um por linha. O certificado do backend tem de conter um deles. Um valor com dois pontos é comparado como URI.</string>
+    <string name="services_form_stream_body">Transmitir o corpo do pedido para os espelhos (Traefik 3.8+)</string>
+    <string name="static_reuse_key">Reutilizar a chave privada na renovação</string>
+    <string name="static_reuse_key_help">Traefik 3.8+. Desativar para obter uma chave nova em cada renovação.</string>
+    <string name="static_plugin_engine">Motor de plugins</string>
+    <string name="static_plugin_engine_help">Traefik 3.8+. O Yaegi v2 é experimental. Um plugin que este motor não consiga executar falha quando o Traefik arranca, por isso é preciso testar primeiro.</string>
+    <string name="mw_field_stream_requests">Transmitir pedidos sem buffer (Traefik 3.8+)</string>
+    <string name="mw_field_stream_responses">Transmitir respostas sem buffer (Traefik 3.8+)</string>
+    <string name="middlewares_error_buffer_retry">Não é possível usar uma expressão de repetição com o buffer desativado para pedidos ou respostas</string>
+    <string name="mw_help_tap">Os registos contêm todos os cabeçalhos, incluindo Authorization e Cookie. Tratar os serviços de Tap e o respetivo armazenamento como contendo segredos.</string>
+    <string name="mw_field_tap_requests">Registar pedidos</string>
+    <string name="mw_field_tap_responses">Registar respostas</string>
+    <string name="mw_field_tap_body">Corpo máximo registado em bytes (vazio: não registado)</string>
+    <string name="mw_field_tap_reject">Rejeitar o pedido quando o registo não puder ser enviado</string>
+    <string name="mw_field_tap_headers">Cabeçalhos do pedido a incluir</string>
+    <string name="middlewares_error_tap_none">Registar pedidos, respostas ou ambos</string>
+    <string name="middlewares_error_tap_service">Indicar o serviço para o qual os registos são enviados</string>
 </resources>

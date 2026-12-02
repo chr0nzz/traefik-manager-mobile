@@ -169,6 +169,67 @@ object MiddlewareTemplates {
         ),
     )
 
+    private fun tapDirectionFields(prefix: String, title: UiText, default: Boolean): List<WizardField> = listOf(
+        WizardField.Toggle(key = prefix, label = title, default = default),
+        WizardField.Text(key = "$prefix.service", label = UiText.of(R.string.mw_field_service), placeholder = "audit"),
+        WizardField.Text(key = "$prefix.path", label = UiText.of(R.string.mw_field_path), placeholder = "/"),
+        WizardField.Text(key = "$prefix.timeout", label = UiText.of(R.string.common_label_timeout), placeholder = "10s"),
+        WizardField.Text(key = "$prefix.body", label = UiText.of(R.string.mw_field_tap_body), numeric = true),
+        WizardField.Toggle(key = "$prefix.reject", label = UiText.of(R.string.mw_field_tap_reject)),
+    )
+
+    private val tapFields: List<WizardField> =
+        tapDirectionFields("req", UiText.of(R.string.mw_field_tap_requests), true) +
+            tapDirectionFields("res", UiText.of(R.string.mw_field_tap_responses), false) +
+            WizardField.Lines(
+                key = "res.headers",
+                label = UiText.of(R.string.mw_field_tap_headers),
+                placeholder = "X-Request-Id",
+                help = UiText.of(R.string.middlewares_form_one_per_line),
+            )
+
+    private fun tapDirection(values: WizardValues, name: String, prefix: String): String {
+        if (!values.flag(prefix)) return ""
+        return buildString {
+            append("\n  $name:\n    service: ${yamlString(values.value("$prefix.service"))}")
+            values.value("$prefix.path").takeIf { it.isNotEmpty() }?.let { append("\n    path: ${yamlString(it)}") }
+            values.value("$prefix.timeout").takeIf { it.isNotEmpty() }?.let { append("\n    timeout: ${yamlString(it)}") }
+            values.value("$prefix.body").toLongOrNull()?.let {
+                append("\n    recordBody: true\n    maxRecordBodySize: $it")
+            }
+            val headers = values.lines("$prefix.headers")
+            if (headers.isNotEmpty()) append("\n    requestHeaders:\n" + listBlock("      ", headers))
+            if (values.flag("$prefix.reject")) append("\n    rejectOnRecordError: true")
+        }
+    }
+
+    fun offered(wizard: MiddlewareWizard, traefik38: Boolean): Boolean = traefik38 || wizard.id != "tap"
+
+    fun visibleFields(wizard: MiddlewareWizard, toggles: Map<String, Boolean>, traefik38: Boolean): List<WizardField> =
+        when (wizard.id) {
+            "buffering" -> wizard.fields.filter { traefik38 || (it.key != "noRequest" && it.key != "noResponse") }
+            "tap" -> wizard.fields.filter { field ->
+                val prefix = field.key.substringBefore('.')
+                prefix == field.key || toggles[prefix] == true
+            }
+            else -> wizard.fields
+        }
+
+    fun problem(id: String, text: Map<String, String>, toggles: Map<String, Boolean>): UiText? = when (id) {
+        "buffering" -> UiText.of(R.string.middlewares_error_buffer_retry).takeIf {
+            !text["retry"].isNullOrBlank() && (toggles["noRequest"] == true || toggles["noResponse"] == true)
+        }
+        "tap" -> {
+            val on = listOf("req", "res").filter { toggles[it] == true }
+            when {
+                on.isEmpty() -> UiText.of(R.string.middlewares_error_tap_none)
+                on.any { text["$it.service"].isNullOrBlank() } -> UiText.of(R.string.middlewares_error_tap_service)
+                else -> null
+            }
+        }
+        else -> null
+    }
+
     private val errorsFields = listOf(
         WizardField.Lines(
             key = "status",
@@ -267,7 +328,12 @@ object MiddlewareTemplates {
             CATEGORY_AUTH,
             listOf(
                 WizardField.Text(key = "url", label = UiText.of(R.string.mw_field_gatekeeper_url), placeholder = "https://auth.example.com"),
-                WizardField.Text(key = "policy", label = UiText.of(R.string.mw_field_policy_optional), placeholder = "admin"),
+                WizardField.Text(
+                    key = "rule",
+                    label = UiText.of(R.string.mw_field_rule_optional),
+                    placeholder = "admin",
+                    help = UiText.of(R.string.mw_help_needs_gatekeeper_1_0_2),
+                ),
                 WizardField.Toggle(key = "trust", label = UiText.of(R.string.mw_field_trust_forward_header), default = false),
                 WizardField.Toggle(key = "authorization", label = UiText.of(R.string.mw_field_forward_authorization_header), default = false),
                 WizardField.Lines(key = "headers", label = UiText.of(R.string.mw_field_auth_response_headers), help = UiText.of(R.string.middlewares_form_one_per_line)),
@@ -282,11 +348,11 @@ object MiddlewareTemplates {
             ),
         ) { values ->
             val url = values.value("url").trimEnd('/')
-            val policy = values.value("policy")
+            val rule = values.value("rule")
             val address = if (url.isEmpty()) {
                 ""
             } else {
-                url + "/auth/verify" + if (policy.isNotEmpty()) "?policy=$policy" else ""
+                url + "/auth/verify" + if (rule.isNotEmpty()) "?rule=$rule" else ""
             }
             val headers = values.lines("headers")
             val all = if (values.flag("authorization")) {
@@ -586,6 +652,8 @@ object MiddlewareTemplates {
                 WizardField.Text(key = "request", label = UiText.of(R.string.mw_field_max_request_body_bytes), default = "10485760", numeric = true),
                 WizardField.Text(key = "response", label = UiText.of(R.string.mw_field_max_response_body_bytes), default = "10485760", numeric = true),
                 WizardField.Text(key = "retry", label = UiText.of(R.string.mw_field_retry_expression_optional)),
+                WizardField.Toggle(key = "noRequest", label = UiText.of(R.string.mw_field_stream_requests)),
+                WizardField.Toggle(key = "noResponse", label = UiText.of(R.string.mw_field_stream_responses)),
             ),
         ) { values ->
             buildString {
@@ -593,6 +661,8 @@ object MiddlewareTemplates {
                 append("  maxResponseBodyBytes: ${values.value("response", "10485760")}")
                 val retry = values.value("retry")
                 if (retry.isNotEmpty()) append("\n  retryExpression: ${yamlString(retry)}")
+                if (values.flag("noRequest")) append("\n  disableRequestBuffer: true")
+                if (values.flag("noResponse")) append("\n  disableResponseBuffer: true")
             }
         },
         MiddlewareWizard(
@@ -634,6 +704,9 @@ object MiddlewareTemplates {
         ) { values ->
             "replacePathRegex:\n  regex: " + yamlString(values.value("regex")) +
                 "\n  replacement: " + yamlString(values.value("replacement"))
+        },
+        MiddlewareWizard("tap", UiText.Raw("Tap"), CATEGORY_ADVANCED, tapFields) { values ->
+            "tap:" + tapDirection(values, "request", "req") + tapDirection(values, "response", "res")
         },
         MiddlewareWizard("errors", UiText.of(R.string.mw_template_custom_error_pages), CATEGORY_ADVANCED, errorsFields) { values ->
             buildString {

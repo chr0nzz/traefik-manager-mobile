@@ -36,6 +36,7 @@ final class RouteFormModel {
         async let resolvers = Self.certResolvers(service: service)
         async let entryPointList = (try? service.entrypoints()) ?? []
         async let provider = try? service.services()
+        async let supports38 = service.supports38()
 
         let loadedSettings = await settings
         let loadedSnapshot = await snapshot
@@ -54,6 +55,7 @@ final class RouteFormModel {
 
         if let routeId, let route = loadedSnapshot?.routes.first(where: { $0.id == routeId }) {
             form = RouteFormParsing.form(from: route, knownDomains: domainOptions)
+            form.options38 = Route38Form.from(route, supported: await supports38)
         } else if !form.isEdit {
             if form.configFile.isEmpty, configFiles.count == 1 { form.configFile = configFiles[0].label }
             if form.entryPoints.isEmpty, let entry = Self.defaultEntryPoint(loadedEntryList) {
@@ -63,6 +65,7 @@ final class RouteFormModel {
             if form.certResolver.isEmpty { form.certResolver = loadedResolvers.first ?? "" }
             form.tlsEnabled = !loadedResolvers.isEmpty
             form.serverNameSupported = loadedSnapshot?.routes.contains { $0.serverName != nil } ?? false
+            form.options38 = Route38Form.from(nil, supported: await supports38)
         }
         refreshServiceOptions()
         loading = false

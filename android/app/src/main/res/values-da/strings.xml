@@ -1816,6 +1816,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt-produktion</string>
     <string name="static_api_enabled_body">Traefik Manager læser ruter, services og middlewares fra dette API. Er det slået fra, er de faner tomme.</string>
     <string name="agent_where_the_manager_reaches_this_agent">Hvor manageren når denne agent, f.eks. http://host:8090</string>
+    <string name="agent_current_key">Nuværende agentnøgle</string>
+    <string name="agent_current_key_help">Den nøgle, agenten bruger nu. Nødvendig for at ændre dens URL.</string>
     <string name="agent_listen_port">Lytteport</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT på agenten. Lad feltet stå tomt for at beholde standarden.</string>
     <string name="agent_rate_limit">Rate limit</string>
@@ -1857,6 +1859,7 @@
     <string name="agent_git_note">Git-backup for denne agent konfigureres i web-UI\'et.</string>
     <string name="agent_error_gone">Den agent er ikke længere registreret</string>
     <string name="agent_error_required">Navn og URL er påkrævet</string>
+    <string name="agent_error_current_key">Indtast agentens nuværende nøgle for at ændre dens URL</string>
     <string name="agent_nothing_to_save">Intet at gemme</string>
     <string name="agent_saved">Agent gemt</string>
     <string name="agent_error_save">Kunne ikke gemme agenten</string>
@@ -1916,7 +1919,8 @@
     <string name="mw_field_status_codes">Statuskoder</string>
     <string name="mw_field_query">Query</string>
     <string name="mw_field_allowed_origins">Tilladte origins</string>
-    <string name="mw_field_policy_optional">Politik (valgfri)</string>
+    <string name="mw_field_rule_optional">Regel (valgfri)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Kræver Gatekeeper v1.0.2 eller nyere. Ældre versioner ignorerer reglen og lukker alle ind, der er logget ind.</string>
     <string name="mw_field_client_secret">Client secret</string>
     <string name="mw_field_session_secret">Sessionshemmelighed</string>
     <string name="mw_field_scopes">Scopes</string>
@@ -2198,4 +2202,26 @@
     <string name="advisory_sticky_h2_race">Usynkroniseret skrivning til den sticky round tripper, som samtidige HTTP/2-streams deler</string>
     <string name="advisory_forwardauth_connection_leak">ForwardAuth deler forbindelser til godkendelsesserveren mellem klienter og lækker NTLM- og Negotiate-identitet</string>
     <string name="advisory_fastproxy_upgrade_race">Et data race i FastProxy efter en HTTP/1-upgrade lader en ikke-godkendt klient få Traefik til at gå ned</string>
+    <string name="routes_form_router_timeouts">Router-timeouts (valgfri)</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+. Erstatter entrypointets timeouts for denne rute. 0 betyder ingen timeout. Lad skrive-timeout være tom på ruter, der streamer svar.</string>
+    <string name="routes_form_backend_timeouts">Backend-timeouts (valgfri)</string>
+    <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Lukker forbindelsen til backenden, når intet læses eller skrives i så lang tid.</string>
+    <string name="routes_form_cert_names">Navne i backend-certifikat</string>
+    <string name="routes_form_cert_names_help">Traefik 3.8+. Ét pr. linje. Backend-certifikatet skal indeholde et af dem. En værdi med kolon matches som URI.</string>
+    <string name="services_form_stream_body">Stream request-body til spejlene (Traefik 3.8+)</string>
+    <string name="static_reuse_key">Genbrug den private nøgle ved fornyelse</string>
+    <string name="static_reuse_key_help">Traefik 3.8+. Slå fra for at få en ny nøgle ved hver fornyelse.</string>
+    <string name="static_plugin_engine">Plugin-motor</string>
+    <string name="static_plugin_engine_help">Traefik 3.8+. Yaegi v2 er eksperimentel. Et plugin, den ikke kan køre, fejler, når Traefik starter, så test først.</string>
+    <string name="mw_field_stream_requests">Stream forespørgsler uden buffering (Traefik 3.8+)</string>
+    <string name="mw_field_stream_responses">Stream svar uden buffering (Traefik 3.8+)</string>
+    <string name="middlewares_error_buffer_retry">Et retry-udtryk kan ikke bruges, når buffering er slået fra for forespørgsler eller svar</string>
+    <string name="mw_help_tap">Registreringer indeholder alle headers, også Authorization og Cookie. Behandl tap-services og deres lager som noget, der indeholder hemmeligheder.</string>
+    <string name="mw_field_tap_requests">Registrer forespørgsler</string>
+    <string name="mw_field_tap_responses">Registrer svar</string>
+    <string name="mw_field_tap_body">Maks. registreret body i bytes (tom: registreres ikke)</string>
+    <string name="mw_field_tap_reject">Afvis forespørgslen, når registreringen ikke kan sendes</string>
+    <string name="mw_field_tap_headers">Request-headers, der skal medtages</string>
+    <string name="middlewares_error_tap_none">Registrer forespørgsler, svar eller begge dele</string>
+    <string name="middlewares_error_tap_service">Angiv den service, registreringerne sendes til</string>
 </resources>

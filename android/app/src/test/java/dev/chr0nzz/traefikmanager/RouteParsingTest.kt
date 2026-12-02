@@ -39,6 +39,18 @@ class RouteParsingTest {
     }
 
     @Test
+    fun `an empty health check counts as off`() {
+        fun isSet(healthCheck: String) = parse(
+            """{"apps":[{"id":"a","name":"a","healthCheck":$healthCheck}],"middlewares":[],"configErrors":[]}""",
+        ).apps.first().healthCheck?.isSet == true
+
+        assertFalse(isSet("{}"))
+        assertFalse(isSet("null"))
+        assertTrue(isSet("""{"path":"/health"}"""))
+        assertTrue(isSet("""{"interval":"10s"}"""))
+    }
+
+    @Test
     fun `tcp route with object tls counts as enabled`() {
         val route = parse(
             """

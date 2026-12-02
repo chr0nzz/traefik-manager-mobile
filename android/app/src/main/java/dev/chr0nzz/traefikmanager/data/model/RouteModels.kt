@@ -35,6 +35,11 @@ data class Route(
     val tlsOptionsProfile: String = "",
     val insecureSkipVerify: Boolean = false,
     val serverName: String? = null,
+    val routerReadTimeout: String? = null,
+    val routerWriteTimeout: String? = null,
+    val backendReadTimeout: String? = null,
+    val backendWriteTimeout: String? = null,
+    val peerCertSans: List<String> = emptyList(),
     val passHostHeader: Boolean? = null,
     val priority: Int? = null,
     val serviceType: String = "loadBalancer",
@@ -95,7 +100,9 @@ data class HealthCheck(
     @Serializable(with = LenientStringSerializer::class) val path: String = "",
     @Serializable(with = LenientStringSerializer::class) val interval: String = "",
     @Serializable(with = LenientStringSerializer::class) val timeout: String = "",
-)
+) {
+    val isSet: Boolean get() = path.isNotBlank() || interval.isNotBlank() || timeout.isNotBlank()
+}
 
 @Serializable
 data class TlsDomain(

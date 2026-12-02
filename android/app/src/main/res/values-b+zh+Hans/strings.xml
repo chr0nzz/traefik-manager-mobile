@@ -1720,6 +1720,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt 生产环境</string>
     <string name="static_api_enabled_body">Traefik Manager 从此 API 读取路由、服务和中间件。关闭后，这些标签页将为空。</string>
     <string name="agent_where_the_manager_reaches_this_agent">Traefik Manager 访问此 Agent 的地址，例如 http://host:8090</string>
+    <string name="agent_current_key">当前 Agent 密钥</string>
+    <string name="agent_current_key_help">此 Agent 当前使用的密钥。更改其 URL 时需要。</string>
     <string name="agent_listen_port">监听端口</string>
     <string name="agent_tma_port_on_the_agent_blank">Agent 上的 TMA_PORT。留空则保持默认值。</string>
     <string name="agent_rate_limit">速率限制</string>
@@ -1761,6 +1763,7 @@
     <string name="agent_git_note">此 Agent 的 Git 备份在 Web 界面中配置。</string>
     <string name="agent_error_gone">该 Agent 已不再注册</string>
     <string name="agent_error_required">名称和 URL 为必填项</string>
+    <string name="agent_error_current_key">请输入此 Agent 的当前密钥以更改其 URL</string>
     <string name="agent_nothing_to_save">没有可保存的内容</string>
     <string name="agent_saved">Agent 已保存</string>
     <string name="agent_error_save">无法保存 Agent</string>
@@ -1820,7 +1823,8 @@
     <string name="mw_field_status_codes">状态码</string>
     <string name="mw_field_query">查询</string>
     <string name="mw_field_allowed_origins">允许的来源</string>
-    <string name="mw_field_policy_optional">策略（可选）</string>
+    <string name="mw_field_rule_optional">规则（可选）</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">需要 Gatekeeper v1.0.2 或更高版本。旧版本会忽略该规则，允许所有已登录的用户访问。</string>
     <string name="mw_field_client_secret">客户端密钥</string>
     <string name="mw_field_session_secret">会话密钥</string>
     <string name="mw_field_scopes">作用域</string>
@@ -2087,4 +2091,26 @@
     <string name="advisory_sticky_h2_race">并发 HTTP/2 流共享的粘性 round tripper 存在未同步的写入</string>
     <string name="advisory_forwardauth_connection_leak">ForwardAuth 在客户端之间共享与认证服务器的连接，泄露 NTLM 和 Negotiate 身份</string>
     <string name="advisory_fastproxy_upgrade_race">HTTP/1 升级后 FastProxy 中的数据竞争可让未认证的客户端使 Traefik 崩溃</string>
+    <string name="routes_form_router_timeouts">路由器超时（可选）</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+。为此路由替换入口点的超时。0 表示不超时。在流式传输响应的路由上，将写入超时留空。</string>
+    <string name="routes_form_backend_timeouts">后端超时（可选）</string>
+    <string name="routes_form_backend_timeouts_help">Traefik 3.8+。如果在此时间内没有读取或写入任何数据，则关闭后端连接。</string>
+    <string name="routes_form_cert_names">后端证书名称</string>
+    <string name="routes_form_cert_names_help">Traefik 3.8+。每行一个。后端证书必须包含其中之一。带冒号的值按 URI 匹配。</string>
+    <string name="services_form_stream_body">将请求正文流式传输到镜像（Traefik 3.8+）</string>
+    <string name="static_reuse_key">续期时重复使用私钥</string>
+    <string name="static_reuse_key_help">Traefik 3.8+。关闭后每次续期都会生成新密钥。</string>
+    <string name="static_plugin_engine">插件引擎</string>
+    <string name="static_plugin_engine_help">Traefik 3.8+。Yaegi v2 为实验性功能。它无法运行的插件会在 Traefik 启动时失败，请先测试。</string>
+    <string name="mw_field_stream_requests">流式传输请求，不缓冲（Traefik 3.8+）</string>
+    <string name="mw_field_stream_responses">流式传输响应，不缓冲（Traefik 3.8+）</string>
+    <string name="middlewares_error_buffer_retry">请求或响应关闭缓冲时不能使用重试表达式</string>
+    <string name="mw_help_tap">记录包含所有标头，包括 Authorization 和 Cookie。请将 Tap 服务及其存储视为包含机密信息。</string>
+    <string name="mw_field_tap_requests">记录请求</string>
+    <string name="mw_field_tap_responses">记录响应</string>
+    <string name="mw_field_tap_body">记录正文的最大字节数（留空：不记录）</string>
+    <string name="mw_field_tap_reject">无法发送记录时拒绝请求</string>
+    <string name="mw_field_tap_headers">要包含的请求标头</string>
+    <string name="middlewares_error_tap_none">请记录请求、响应或两者</string>
+    <string name="middlewares_error_tap_service">请输入接收记录的服务</string>
 </resources>

@@ -1815,6 +1815,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt (Produktion)</string>
     <string name="static_api_enabled_body">Traefik Manager liest Routen, Services und Middlewares aus dieser API. Ist sie aus, sind diese Tabs leer.</string>
     <string name="agent_where_the_manager_reaches_this_agent">Wo der Manager diesen Agent erreicht, zum Beispiel http://host:8090</string>
+    <string name="agent_current_key">Aktueller Agent-Schlüssel</string>
+    <string name="agent_current_key_help">Der Schlüssel, den dieser Agent derzeit verwendet. Nötig, um seine URL zu ändern.</string>
     <string name="agent_listen_port">Listen-Port</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT auf dem Agent. Leer lassen für den Standardwert.</string>
     <string name="agent_rate_limit">Rate-Limit</string>
@@ -1856,6 +1858,7 @@
     <string name="agent_git_note">Das Git-Backup für diesen Agent wird in der Web-UI eingerichtet.</string>
     <string name="agent_error_gone">Dieser Agent ist nicht mehr registriert</string>
     <string name="agent_error_required">Name und URL sind erforderlich</string>
+    <string name="agent_error_current_key">Gib den aktuellen Schlüssel des Agents ein, um seine URL zu ändern</string>
     <string name="agent_nothing_to_save">Nichts zu speichern</string>
     <string name="agent_saved">Agent gespeichert</string>
     <string name="agent_error_save">Agent konnte nicht gespeichert werden</string>
@@ -1915,7 +1918,8 @@
     <string name="mw_field_status_codes">Statuscodes</string>
     <string name="mw_field_query">Query</string>
     <string name="mw_field_allowed_origins">Erlaubte Origins</string>
-    <string name="mw_field_policy_optional">Richtlinie (optional)</string>
+    <string name="mw_field_rule_optional">Regel (optional)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Erfordert Gatekeeper v1.0.2 oder neuer. Ältere Versionen ignorieren die Regel und lassen alle angemeldeten Benutzer durch.</string>
     <string name="mw_field_client_secret">Client-Secret</string>
     <string name="mw_field_session_secret">Sitzungsgeheimnis</string>
     <string name="mw_field_scopes">Scopes</string>
@@ -2198,4 +2202,26 @@
     <string name="advisory_sticky_h2_race">Nicht synchronisierter Schreibzugriff auf den Sticky-Round-Tripper, den parallele HTTP/2-Streams teilen</string>
     <string name="advisory_forwardauth_connection_leak">ForwardAuth teilt Verbindungen zum Auth-Server zwischen Clients und gibt so NTLM- und Negotiate-Identitäten weiter</string>
     <string name="advisory_fastproxy_upgrade_race">Ein Data Race in FastProxy nach einem HTTP/1-Upgrade lässt einen nicht authentifizierten Client Traefik zum Absturz bringen</string>
+    <string name="routes_form_router_timeouts">Router-Timeouts (optional)</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+. Ersetzt die Timeouts des Entrypoints für diese Route. 0 bedeutet kein Timeout. Lass das Schreib-Timeout bei Routen, die Antworten streamen, leer.</string>
+    <string name="routes_form_backend_timeouts">Backend-Timeouts (optional)</string>
+    <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Schließt die Backend-Verbindung, wenn so lange nichts gelesen oder geschrieben wird.</string>
+    <string name="routes_form_cert_names">Backend-Zertifikatsnamen</string>
+    <string name="routes_form_cert_names_help">Traefik 3.8+. Einer pro Zeile. Das Backend-Zertifikat muss einen davon enthalten. Ein Wert mit Doppelpunkt wird als URI abgeglichen.</string>
+    <string name="services_form_stream_body">Request-Body an die Mirrors streamen (Traefik 3.8+)</string>
+    <string name="static_reuse_key">Privaten Schlüssel bei Erneuerung wiederverwenden</string>
+    <string name="static_reuse_key_help">Traefik 3.8+. Ausschalten, um bei jeder Erneuerung einen neuen Schlüssel zu erhalten.</string>
+    <string name="static_plugin_engine">Plugin-Engine</string>
+    <string name="static_plugin_engine_help">Traefik 3.8+. Yaegi v2 ist experimentell. Ein Plugin, das Yaegi v2 nicht ausführen kann, schlägt beim Start von Traefik fehl, also zuerst testen.</string>
+    <string name="mw_field_stream_requests">Anfragen ohne Pufferung streamen (Traefik 3.8+)</string>
+    <string name="mw_field_stream_responses">Antworten ohne Pufferung streamen (Traefik 3.8+)</string>
+    <string name="middlewares_error_buffer_retry">Ein Retry-Ausdruck kann nicht verwendet werden, wenn die Pufferung für Anfragen oder Antworten ausgeschaltet ist</string>
+    <string name="mw_help_tap">Aufzeichnungen enthalten jeden Header, einschließlich Authorization und Cookie. Behandle die Tap-Services und ihren Speicher so, als enthielten sie Geheimnisse.</string>
+    <string name="mw_field_tap_requests">Anfragen aufzeichnen</string>
+    <string name="mw_field_tap_responses">Antworten aufzeichnen</string>
+    <string name="mw_field_tap_body">Max. aufgezeichneter Body in Bytes (leer: nicht aufgezeichnet)</string>
+    <string name="mw_field_tap_reject">Anfrage ablehnen, wenn die Aufzeichnung nicht gesendet werden kann</string>
+    <string name="mw_field_tap_headers">Einzuschließende Request-Header</string>
+    <string name="middlewares_error_tap_none">Zeichne Anfragen, Antworten oder beides auf</string>
+    <string name="middlewares_error_tap_service">Gib den Service an, an den die Aufzeichnungen gesendet werden</string>
 </resources>

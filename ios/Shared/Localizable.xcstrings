@@ -84359,6 +84359,88 @@
         }
       }
     },
+    "Needs Gatekeeper v1.0.2 or newer. Older versions ignore the rule and let in everyone who is signed in.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要 Gatekeeper v1.0.2 或更高版本。旧版本会忽略该规则，允许所有已登录的用户访问。"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyžaduje Gatekeeper v1.0.2 nebo novější. Starší verze pravidlo ignorují a vpustí každého, kdo je přihlášen."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kræver Gatekeeper v1.0.2 eller nyere. Ældre versioner ignorerer reglen og lukker alle ind, der er logget ind."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfordert Gatekeeper v1.0.2 oder neuer. Ältere Versionen ignorieren die Regel und lassen alle angemeldeten Benutzer durch."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requiere Gatekeeper v1.0.2 o posterior. Las versiones anteriores ignoran la regla y dejan pasar a cualquiera que haya iniciado sesión."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite Gatekeeper v1.0.2 ou une version ultérieure. Les versions antérieures ignorent la règle et laissent passer toute personne connectée."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite Gatekeeper v1.0.2 ou une version ultérieure. Les versions antérieures ignorent la règle et laissent passer toute personne connectée."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vereist Gatekeeper v1.0.2 of nieuwer. Oudere versies negeren de regel en laten iedereen door die is ingelogd."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requer o Gatekeeper v1.0.2 ou mais recente. As versões mais antigas ignoram a regra e deixam entrar qualquer pessoa com sessão iniciada."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requer o Gatekeeper v1.0.2 ou mais recente. Versões anteriores ignoram a regra e deixam passar qualquer pessoa conectada."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Требуется Gatekeeper v1.0.2 или новее. Более старые версии игнорируют правило и пропускают всех, кто вошёл в систему."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gatekeeper v1.0.2 이상이 필요합니다. 이전 버전은 규칙을 무시하고 로그인한 모든 사용자를 허용합니다."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "به Gatekeeper نسخه v1.0.2 یا جدیدتر نیاز دارد. نسخه‌های قدیمی‌تر قانون را نادیده می‌گیرند و به هر کسی که وارد شده باشد اجازه دسترسی می‌دهند."
+          }
+        }
+      }
+    },
     "Negated Host matcher causes a TLS option conflict that disables client certificate authentication on the excluded host": {
       "localizations": {
         "zh-Hans": {
@@ -102845,88 +102927,6 @@
         }
       }
     },
-    "Policy (optional)": {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "策略（可选）"
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zásady (volitelné)"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Politik (valgfri)"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Richtlinie (optional)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Política (opcional)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Politique (optionnel)"
-          }
-        },
-        "fr-CA": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Politique (facultative)"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beleid (optioneel)"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Política (opcional)"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Política (opcional)"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Политика (необязательно)"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "정책(선택 사항)"
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "سیاست (اختیاری)"
-          }
-        }
-      }
-    },
     "Poll the servers": {
       "localizations": {
         "zh-Hans": {
@@ -119328,6 +119328,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "قانون"
+          }
+        }
+      }
+    },
+    "Rule (optional)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "规则（可选）"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pravidlo (volitelné)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regel (valgfri)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regel (optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regla (opcional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Règle (optionnel)"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Règle (facultative)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regel (optioneel)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regra (opcional)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regra (opcional)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Правило (необязательно)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "규칙(선택 사항)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قانون (اختیاری)"
           }
         }
       }
@@ -152147,7 +152229,2057 @@
       }
     },
     "ZooKeeper": {},
-    "· %@": {}
+    "· %@": {},
+    "Router timeouts (optional)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "路由器超时（可选）"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Časové limity routeru (volitelné)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Router-timeouts (valgfri)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Router-Timeouts (optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempos de espera del router (opcional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Délais du routeur (optionnel)"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Délais du routeur (facultatifs)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routertime-outs (optioneel)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempos limite do router (opcional)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timeouts do router (opcional)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тайм-ауты роутера (необязательно)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "라우터 시간 제한(선택 사항)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهلت‌های روتر (اختیاری)"
+          }
+        }
+      }
+    },
+    "Traefik 3.8+. Replaces the entry point timeouts for this route. 0 means no timeout. Leave the write timeout empty on routes that stream responses.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+。为此路由替换入口点的超时。0 表示不超时。在流式传输响应的路由上，将写入超时留空。"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Pro tuto trasu nahrazuje časové limity vstupního bodu. 0 znamená bez limitu. U tras, které streamují odpovědi, nechte limit zápisu prázdný."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Erstatter entrypointets timeouts for denne rute. 0 betyder ingen timeout. Lad skrive-timeout være tom på ruter, der streamer svar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Ersetzt die Timeouts des Entrypoints für diese Route. 0 bedeutet kein Timeout. Lass das Schreib-Timeout bei Routen, die Antworten streamen, leer."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Sustituye los tiempos de espera del entrypoint en esta ruta. 0 significa sin límite de tiempo. Deja el tiempo de espera de escritura vacío en las rutas que transmiten respuestas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Remplace les délais du point d’entrée pour cette route. 0 signifie aucun délai d’expiration. Laissez le délai d’écriture vide sur les routes qui transmettent des réponses en flux."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Remplace les délais du point d’entrée pour cette route. 0 signifie aucun délai d’expiration. Laissez le délai d’écriture vide pour les routes qui transmettent des réponses en continu."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Vervangt de time-outs van het entrypoint voor deze route. 0 betekent geen time-out. Laat de schrijftime-out leeg bij routes die antwoorden streamen."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Substitui os tempos limite do entrypoint para esta rota. 0 significa sem tempo limite. Deixar o tempo limite de escrita vazio em rotas que transmitem respostas em stream."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Substitui os timeouts do entrypoint para esta rota. 0 significa sem timeout. Deixe o timeout de escrita vazio em rotas que transmitem respostas em fluxo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Заменяет тайм-ауты точки входа для этого маршрута. 0 означает отсутствие тайм-аута. Оставьте тайм-аут записи пустым на маршрутах с потоковой передачей ответов."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. 이 라우트에서 엔트리포인트의 시간 제한을 대체합니다. 0은 시간 제한이 없음을 뜻합니다. 응답을 스트리밍하는 라우트에서는 쓰기 시간 제한을 비워 두세요."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. مهلت‌های نقطه ورود را برای این مسیر جایگزین می‌کند. 0 یعنی بدون مهلت. در مسیرهایی که پاسخ‌ها را استریم می‌کنند، مهلت نوشتن را خالی بگذارید."
+          }
+        }
+      }
+    },
+    "Backend timeouts (optional)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后端超时（可选）"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Časové limity backendu (volitelné)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-timeouts (valgfri)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-Timeouts (optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempos de espera del backend (opcional)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Délais du backend (optionnel)"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Délais du backend (facultatifs)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backendtime-outs (optioneel)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempos limite do backend (opcional)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timeouts do backend (opcional)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тайм-ауты бэкенда (необязательно)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백엔드 시간 제한(선택 사항)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهلت‌های بک‌اند (اختیاری)"
+          }
+        }
+      }
+    },
+    "Traefik 3.8+. Closes the backend connection when nothing is read or written for this long.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+。如果在此时间内没有读取或写入任何数据，则关闭后端连接。"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Zavře spojení s backendem, když se po tuto dobu nic nepřečte ani nezapíše."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Lukker forbindelsen til backenden, når intet læses eller skrives i så lang tid."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Schließt die Backend-Verbindung, wenn so lange nichts gelesen oder geschrieben wird."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Cierra la conexión con el backend cuando no se lee o no se escribe nada durante este tiempo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Ferme la connexion au backend quand rien n’est lu ni écrit pendant cette durée."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Ferme la connexion au backend quand rien n’est lu ni écrit pendant cette durée."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Sluit de backendverbinding als er zo lang niets wordt gelezen of geschreven."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Fecha a ligação ao backend quando nada é lido ou escrito durante este tempo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Fecha a conexão com o backend quando nada é lido ou escrito durante esse tempo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Закрывает соединение с бэкендом, если в течение этого времени нет ни чтения, ни записи."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. 이 시간 동안 읽거나 쓰는 데이터가 없으면 백엔드 연결을 닫습니다."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. اگر در این مدت چیزی خوانده یا نوشته نشود، اتصال بک‌اند را می‌بندد."
+          }
+        }
+      }
+    },
+    "Backend certificate names": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后端证书名称"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Názvy v certifikátu backendu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Navne i backend-certifikat"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-Zertifikatsnamen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombres del certificado del backend"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noms du certificat du backend"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noms du certificat du backend"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Namen in het backendcertificaat"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nomes do certificado do backend"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nomes do certificado do backend"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Имена в сертификате бэкенда"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백엔드 인증서 이름"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نام‌های گواهی بک‌اند"
+          }
+        }
+      }
+    },
+    "Traefik 3.8+. One per line. The backend certificate must carry one of them. A value with a colon is matched as a URI.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+。每行一个。后端证书必须包含其中之一。带冒号的值按 URI 匹配。"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Jeden na řádek. Certifikát backendu musí obsahovat jeden z nich. Hodnota s dvojtečkou se porovnává jako URI."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Ét pr. linje. Backend-certifikatet skal indeholde et af dem. En værdi med kolon matches som URI."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Einer pro Zeile. Das Backend-Zertifikat muss einen davon enthalten. Ein Wert mit Doppelpunkt wird als URI abgeglichen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Uno por línea. El certificado del backend debe incluir uno de ellos. Un valor con dos puntos se compara como URI."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Un par ligne. Le certificat du backend doit contenir l’un d’eux. Une valeur avec deux-points est comparée comme URI."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Un par ligne. Le certificat du backend doit comporter l’un d’eux. Une valeur avec un deux-points est comparée comme URI."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Eén per regel. Het backendcertificaat moet er een van bevatten. Een waarde met een dubbele punt wordt als URI vergeleken."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Um por linha. O certificado do backend tem de conter um deles. Um valor com dois pontos é comparado como URI."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Um por linha. O certificado do backend precisa conter um deles. Um valor com dois-pontos é comparado como URI."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. По одному в строке. Сертификат бэкенда должен содержать одно из них. Значение с двоеточием сопоставляется как URI."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. 한 줄에 하나씩 입력합니다. 백엔드 인증서에 그중 하나가 있어야 합니다. 콜론이 있는 값은 URI로 비교합니다."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. در هر خط یکی. گواهی بک‌اند باید یکی از آن‌ها را داشته باشد. مقدار دارای دونقطه به‌عنوان URI تطبیق داده می‌شود."
+          }
+        }
+      }
+    },
+    "Stream the request body to the mirrors (Traefik 3.8+)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将请求正文流式传输到镜像（Traefik 3.8+）"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streamovat tělo požadavku do zrcadel (Traefik 3.8+)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stream request-body til spejlene (Traefik 3.8+)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request-Body an die Mirrors streamen (Traefik 3.8+)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmitir el cuerpo de la solicitud a los espejos (Traefik 3.8+)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmettre le corps de la requête en flux aux miroirs (Traefik 3.8+)"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmettre le corps de la requête en continu aux miroirs (Traefik 3.8+)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request-body naar de mirrors streamen (Traefik 3.8+)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmitir o corpo do pedido para os espelhos (Traefik 3.8+)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmitir em fluxo o corpo da requisição aos espelhos (Traefik 3.8+)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Передавать тело запроса зеркалам потоком (Traefik 3.8+)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청 본문을 미러로 스트리밍(Traefik 3.8+)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استریم بدنه درخواست به آینه‌ها (Traefik 3.8+)"
+          }
+        }
+      }
+    },
+    "Reuse the private key on renewal": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "续期时重复使用私钥"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Při obnovení znovu použít privátní klíč"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Genbrug den private nøgle ved fornyelse"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privaten Schlüssel bei Erneuerung wiederverwenden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reutilizar la clave privada al renovar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réutiliser la clé privée au renouvellement"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réutiliser la clé privée au renouvellement"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privésleutel hergebruiken bij verlenging"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reutilizar a chave privada na renovação"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reutilizar a chave privada na renovação"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторно использовать закрытый ключ при продлении"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "갱신 시 개인 키 재사용"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استفاده مجدد از کلید خصوصی هنگام تمدید"
+          }
+        }
+      }
+    },
+    "Traefik 3.8+. Turn it off to get a new key with every renewal.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+。关闭后每次续期都会生成新密钥。"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Vypněte, chcete-li při každém obnovení získat nový klíč."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Slå fra for at få en ny nøgle ved hver fornyelse."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Ausschalten, um bei jeder Erneuerung einen neuen Schlüssel zu erhalten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Desactívalo para obtener una clave nueva en cada renovación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Désactivez cette option pour obtenir une nouvelle clé à chaque renouvellement."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Désactivez pour obtenir une nouvelle clé à chaque renouvellement."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Schakel dit uit om bij elke verlenging een nieuwe sleutel te krijgen."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Desativar para obter uma chave nova em cada renovação."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Desative para obter uma chave nova a cada renovação."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Отключите, чтобы при каждом продлении получать новый ключ."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. 끄면 갱신할 때마다 새 키를 받습니다."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. برای گرفتن کلید جدید در هر تمدید آن را خاموش کنید."
+          }
+        }
+      }
+    },
+    "Plugin engine": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "插件引擎"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Engine pluginů"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugin-motor"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plugin-Engine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motor de plugins"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moteur de plugins"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moteur de plugins"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plug-inengine"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motor de plugins"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Motor de plugins"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Движок плагинов"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "플러그인 엔진"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موتور افزونه"
+          }
+        }
+      }
+    },
+    "Traefik 3.8+. Yaegi v2 is experimental. A plugin it cannot run fails when Traefik starts, so test first.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+。Yaegi v2 为实验性功能。它无法运行的插件会在 Traefik 启动时失败，请先测试。"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Yaegi v2 je experimentální. Plugin, který engine nedokáže spustit, selže při startu Traefiku, proto jej nejdříve vyzkoušejte."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Yaegi v2 er eksperimentel. Et plugin, den ikke kan køre, fejler, når Traefik starter, så test først."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Yaegi v2 ist experimentell. Ein Plugin, das Yaegi v2 nicht ausführen kann, schlägt beim Start von Traefik fehl, also zuerst testen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Yaegi v2 es experimental. Un plugin que no pueda ejecutar falla al iniciar Traefik, así que pruébalo antes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Yaegi v2 est expérimental. Un plugin qu’il ne peut pas exécuter échoue au démarrage de Traefik : testez d’abord."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Yaegi v2 est expérimental. Un plugin que ce moteur ne peut pas exécuter échoue au démarrage de Traefik : testez d’abord."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Yaegi v2 is experimenteel. Een plug-in die niet door deze engine kan worden uitgevoerd, mislukt bij het starten van Traefik, dus test eerst."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. O Yaegi v2 é experimental. Um plugin que este motor não consiga executar falha quando o Traefik arranca, por isso é preciso testar primeiro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. O Yaegi v2 é experimental. Um plugin que ele não consegue executar falha quando o Traefik inicia, então teste antes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Yaegi v2 экспериментальный. Плагин, который он не может выполнить, выдаёт ошибку при запуске Traefik, поэтому сначала проверьте."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Yaegi v2는 실험적입니다. 이 엔진이 실행할 수 없는 플러그인은 Traefik 시작 시 실패하므로 먼저 테스트하세요."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.8+. Yaegi v2 آزمایشی است. افزونه‌ای که این موتور نتواند اجرا کند هنگام راه‌اندازی Traefik با خطا روبه‌رو می‌شود، پس ابتدا آزمایش کنید."
+          }
+        }
+      }
+    },
+    "Stream requests without buffering (Traefik 3.8+)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流式传输请求，不缓冲（Traefik 3.8+）"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streamovat požadavky bez bufferování (Traefik 3.8+)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stream forespørgsler uden buffering (Traefik 3.8+)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anfragen ohne Pufferung streamen (Traefik 3.8+)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmitir solicitudes sin búfer (Traefik 3.8+)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmettre les requêtes en flux sans mise en tampon (Traefik 3.8+)"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmettre les requêtes en continu sans mise en tampon (Traefik 3.8+)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verzoeken streamen zonder buffering (Traefik 3.8+)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmitir pedidos sem buffer (Traefik 3.8+)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmitir requisições sem buffer (Traefik 3.8+)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Передавать запросы без буферизации (Traefik 3.8+)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "버퍼링 없이 요청 스트리밍(Traefik 3.8+)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استریم درخواست‌ها بدون بافرینگ (Traefik 3.8+)"
+          }
+        }
+      }
+    },
+    "Stream responses without buffering (Traefik 3.8+)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "流式传输响应，不缓冲（Traefik 3.8+）"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streamovat odpovědi bez bufferování (Traefik 3.8+)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stream svar uden buffering (Traefik 3.8+)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antworten ohne Pufferung streamen (Traefik 3.8+)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmitir respuestas sin búfer (Traefik 3.8+)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmettre les réponses en flux sans mise en tampon (Traefik 3.8+)"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmettre les réponses en continu sans mise en tampon (Traefik 3.8+)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwoorden streamen zonder buffering (Traefik 3.8+)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmitir respostas sem buffer (Traefik 3.8+)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transmitir respostas sem buffer (Traefik 3.8+)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Передавать ответы без буферизации (Traefik 3.8+)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "버퍼링 없이 응답 스트리밍(Traefik 3.8+)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استریم پاسخ‌ها بدون بافرینگ (Traefik 3.8+)"
+          }
+        }
+      }
+    },
+    "A retry expression cannot be used when buffering is off for requests or responses": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请求或响应关闭缓冲时不能使用重试表达式"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výraz pro opakování nelze použít, když je bufferování požadavků nebo odpovědí vypnuto"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Et retry-udtryk kan ikke bruges, når buffering er slået fra for forespørgsler eller svar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Retry-Ausdruck kann nicht verwendet werden, wenn die Pufferung für Anfragen oder Antworten ausgeschaltet ist"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede usar una expresión de reintento si el búfer está desactivado para solicitudes o respuestas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une expression de nouvelle tentative ne peut pas être utilisée lorsque la mise en tampon est désactivée pour les requêtes ou les réponses"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une expression de nouvelle tentative ne peut pas être utilisée lorsque la mise en tampon est désactivée pour les requêtes ou les réponses"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een retry-expressie kan niet worden gebruikt als buffering uit staat voor verzoeken of antwoorden"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível usar uma expressão de repetição com o buffer desativado para pedidos ou respostas"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é possível usar uma expressão de retry com o buffer desativado para requisições ou respostas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выражение повтора нельзя использовать, если буферизация запросов или ответов отключена"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청 또는 응답의 버퍼링이 꺼져 있으면 재시도 표현식을 사용할 수 없습니다"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وقتی بافرینگ برای درخواست‌ها یا پاسخ‌ها خاموش است، نمی‌توان از عبارت تلاش دوباره استفاده کرد"
+          }
+        }
+      }
+    },
+    "Records carry every header, including Authorization and Cookie. Treat the tap services and their storage as holding secrets.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录包含所有标头，包括 Authorization 和 Cookie。请将 Tap 服务及其存储视为包含机密信息。"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Záznamy obsahují všechny hlavičky včetně Authorization a Cookie. Se službami pro tap a jejich úložištěm zacházejte jako s místy, která obsahují tajné údaje."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registreringer indeholder alle headers, også Authorization og Cookie. Behandl tap-services og deres lager som noget, der indeholder hemmeligheder."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufzeichnungen enthalten jeden Header, einschließlich Authorization und Cookie. Behandle die Tap-Services und ihren Speicher so, als enthielten sie Geheimnisse."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los registros contienen todas las cabeceras, incluidas Authorization y Cookie. Considera que los servicios de tap y su almacenamiento contienen secretos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les enregistrements contiennent tous les en-têtes, y compris Authorization et Cookie. Considérez que les services tap et leur stockage contiennent des secrets."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les enregistrements contiennent tous les en-têtes, dont Authorization et Cookie. Considérez que les services tap et leur stockage contiennent des secrets."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De vastgelegde gegevens bevatten elke header, inclusief Authorization en Cookie. Behandel de tap-services en hun opslag alsof ze geheimen bevatten."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os registos contêm todos os cabeçalhos, incluindo Authorization e Cookie. Tratar os serviços de Tap e o respetivo armazenamento como contendo segredos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os registros contêm todos os cabeçalhos, incluindo Authorization e Cookie. Trate os serviços de tap e o armazenamento deles como locais que guardam segredos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записи содержат все заголовки, включая Authorization и Cookie. Считайте, что сервисы tap и их хранилище содержат секреты."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기록에는 Authorization 및 Cookie를 포함한 모든 헤더가 담깁니다. tap 서비스와 해당 저장소는 비밀 정보를 보관하는 것으로 취급하세요."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رکوردها همه هدرها را در بر دارند، از جمله Authorization و Cookie. سرویس‌های tap و محل ذخیره‌سازی آن‌ها را حاوی اطلاعات محرمانه در نظر بگیرید."
+          }
+        }
+      }
+    },
+    "Record requests": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录请求"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznamenávat požadavky"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrer forespørgsler"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anfragen aufzeichnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar solicitudes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer les requêtes"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer les requêtes"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verzoeken vastleggen"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registar pedidos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar requisições"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записывать запросы"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청 기록"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثبت درخواست‌ها"
+          }
+        }
+      }
+    },
+    "Record responses": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录响应"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznamenávat odpovědi"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrer svar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antworten aufzeichnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar respuestas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer les réponses"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrer les réponses"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antwoorden vastleggen"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registar respostas"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar respostas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записывать ответы"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "응답 기록"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثبت پاسخ‌ها"
+          }
+        }
+      }
+    },
+    "Max recorded body in bytes (empty: not recorded)": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "记录正文的最大字节数（留空：不记录）"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max. zaznamenané tělo v bajtech (prázdné: nezaznamenávat)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maks. registreret body i bytes (tom: registreres ikke)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max. aufgezeichneter Body in Bytes (leer: nicht aufgezeichnet)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuerpo registrado máx. en bytes (vacío: no se registra)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corps enregistré max. en octets (vide : non enregistré)"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corps enregistré max. en octets (vide : non enregistré)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max. vastgelegde body in bytes (leeg: niet vastleggen)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corpo máximo registado em bytes (vazio: não registado)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corpo máximo registrado em bytes (vazio: não registrar)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Макс. размер записываемого тела в байтах (пусто: не записывать)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기록할 최대 본문 바이트(비움: 기록 안 함)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حداکثر بدنه ثبت‌شده به بایت (خالی: ثبت نمی‌شود)"
+          }
+        }
+      }
+    },
+    "Reject the request when the record cannot be sent": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法发送记录时拒绝请求"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odmítnout požadavek, když záznam nelze odeslat"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afvis forespørgslen, når registreringen ikke kan sendes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anfrage ablehnen, wenn die Aufzeichnung nicht gesendet werden kann"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechazar la solicitud si no se puede enviar el registro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuser la requête si l’enregistrement ne peut pas être envoyé"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuser la requête si l’enregistrement ne peut pas être envoyé"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verzoek afwijzen als de vastgelegde gegevens niet kunnen worden verzonden"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejeitar o pedido quando o registo não puder ser enviado"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rejeitar a requisição quando o registro não puder ser enviado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отклонять запрос, если запись не удалось отправить"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기록을 전송할 수 없으면 요청 거부"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رد درخواست وقتی ارسال رکورد ممکن نیست"
+          }
+        }
+      }
+    },
+    "Request headers to include": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要包含的请求标头"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hlavičky požadavku k zahrnutí"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request-headers, der skal medtages"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einzuschließende Request-Header"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabeceras de solicitud que incluir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En-têtes de requête à inclure"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En-têtes de requête à inclure"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op te nemen request-headers"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabeçalhos do pedido a incluir"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cabeçalhos da requisição a incluir"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включаемые заголовки запроса"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "포함할 요청 헤더"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هدرهای درخواست برای گنجاندن"
+          }
+        }
+      }
+    },
+    "Record requests, responses or both": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请记录请求、响应或两者"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaznamenávejte požadavky, odpovědi nebo obojí"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrer forespørgsler, svar eller begge dele"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeichne Anfragen, Antworten oder beides auf"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra solicitudes, respuestas o ambas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrez les requêtes, les réponses ou les deux"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistrez les requêtes, les réponses ou les deux"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leg verzoeken, antwoorden of beide vast"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registar pedidos, respostas ou ambos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registre requisições, respostas ou ambas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите запись запросов, ответов или и того и другого"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요청, 응답 또는 둘 다 기록하도록 선택하세요"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "درخواست‌ها، پاسخ‌ها یا هر دو را ثبت کنید"
+          }
+        }
+      }
+    },
+    "Enter the service the records are sent to": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入接收记录的服务"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadejte službu, kam se záznamy odesílají"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angiv den service, registreringerne sendes til"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib den Service an, an den die Aufzeichnungen gesendet werden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indica el servicio al que se envían los registros"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indiquez le service qui reçoit les enregistrements"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indiquez le service qui reçoit les enregistrements"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voer de service in waarnaar de vastgelegde gegevens worden verzonden"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indicar o serviço para o qual os registos são enviados"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informe o serviço para onde os registros são enviados"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Укажите сервис, куда отправляются записи"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기록을 전송할 서비스를 입력하세요"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرویسی را که رکوردها به آن فرستاده می‌شوند وارد کنید"
+          }
+        }
+      }
+    },
+    "Current agent key": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前 Agent 密钥"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuální klíč agenta"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuværende agentnøgle"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktueller Agent-Schlüssel"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clave actual del agente"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کلید فعلی ایجنت"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clé actuelle de l’agent"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clé actuelle de l’agent"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 에이전트 키"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huidige agentsleutel"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chave atual do agente"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chave atual do agente"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущий ключ агента"
+          }
+        }
+      }
+    },
+    "The key this agent uses now. Needed to change its URL.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此 Agent 当前使用的密钥。更改其 URL 时需要。"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klíč, který tento agent nyní používá. Je potřeba ke změně jeho URL."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den nøgle, agenten bruger nu. Nødvendig for at ændre dens URL."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Schlüssel, den dieser Agent derzeit verwendet. Nötig, um seine URL zu ändern."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clave que usa este agente ahora. Necesaria para cambiar su URL."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کلیدی که این ایجنت اکنون استفاده می‌کند. برای تغییر URL آن لازم است."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clé que cet agent utilise actuellement. Requise pour modifier son URL."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La clé que cet agent utilise actuellement. Requise pour modifier son URL."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 에이전트가 현재 사용하는 키입니다. URL을 변경할 때 필요합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De sleutel die deze agent nu gebruikt. Nodig om de URL te wijzigen."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A chave que este agente usa agora. Necessária para alterar a URL dele."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A chave que este agente usa agora. Necessária para alterar o URL."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ, который этот агент использует сейчас. Нужен для изменения его URL."
+          }
+        }
+      }
+    },
+    "Enter the agent's current key to change its URL": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请输入此 Agent 的当前密钥以更改其 URL"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro změnu URL zadejte aktuální klíč agenta"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indtast agentens nuværende nøgle for at ændre dens URL"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib den aktuellen Schlüssel des Agents ein, um seine URL zu ändern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduce la clave actual del agente para cambiar su URL"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای تغییر URL، کلید فعلی ایجنت را وارد کنید"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrez la clé actuelle de l’agent pour modifier son URL"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez la clé actuelle de l’agent pour modifier son URL"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "URL을 변경하려면 에이전트의 현재 키를 입력하세요"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voer de huidige sleutel van de agent in om de URL te wijzigen"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Digite a chave atual do agente para alterar a URL dele"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Introduzir a chave atual do agente para alterar o URL"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Введите текущий ключ агента, чтобы изменить его URL"
+          }
+        }
+      }
+    }
   },
   "version": "1.0"
 }

@@ -150,6 +150,14 @@ fun ServiceEditorSheet(
                 ) { Text(stringResource(R.string.routes_form_add_backend)) }
             }
 
+            if (draft.type == "mirroring" && draft.streamBodyShown) {
+                FormToggle(
+                    title = stringResource(R.string.services_form_stream_body),
+                    checked = draft.streamBody,
+                    onChange = { onChange(draft.copy(streamBody = it)) },
+                )
+            }
+
             if (draft.type == "loadBalancer") {
                 HealthCheckSection(
                     health = draft.healthCheck,

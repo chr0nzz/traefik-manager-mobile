@@ -1816,6 +1816,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt-productie</string>
     <string name="static_api_enabled_body">Traefik Manager leest routes, services en middlewares uit deze API. Als die uit staat, zijn die tabbladen leeg.</string>
     <string name="agent_where_the_manager_reaches_this_agent">Waar de manager deze agent bereikt, bijvoorbeeld http://host:8090</string>
+    <string name="agent_current_key">Huidige agentsleutel</string>
+    <string name="agent_current_key_help">De sleutel die deze agent nu gebruikt. Nodig om de URL te wijzigen.</string>
     <string name="agent_listen_port">Luisterpoort</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT op de agent. Leeg behoudt de standaardwaarde.</string>
     <string name="agent_rate_limit">Snelheidslimiet</string>
@@ -1857,6 +1859,7 @@
     <string name="agent_git_note">Git-back-up voor deze agent wordt ingesteld in de web-UI.</string>
     <string name="agent_error_gone">Die agent is niet meer geregistreerd</string>
     <string name="agent_error_required">Naam en URL zijn verplicht</string>
+    <string name="agent_error_current_key">Voer de huidige sleutel van de agent in om de URL te wijzigen</string>
     <string name="agent_nothing_to_save">Niets om op te slaan</string>
     <string name="agent_saved">Agent opgeslagen</string>
     <string name="agent_error_save">Agent opslaan mislukt</string>
@@ -1916,7 +1919,8 @@
     <string name="mw_field_status_codes">Statuscodes</string>
     <string name="mw_field_query">Query</string>
     <string name="mw_field_allowed_origins">Toegestane origins</string>
-    <string name="mw_field_policy_optional">Beleid (optioneel)</string>
+    <string name="mw_field_rule_optional">Regel (optioneel)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">Vereist Gatekeeper v1.0.2 of nieuwer. Oudere versies negeren de regel en laten iedereen door die is ingelogd.</string>
     <string name="mw_field_client_secret">Clientgeheim</string>
     <string name="mw_field_session_secret">Sessiegeheim</string>
     <string name="mw_field_scopes">Scopes</string>
@@ -2198,4 +2202,26 @@
     <string name="advisory_sticky_h2_race">Niet-gesynchroniseerd schrijven naar de sticky round tripper die gelijktijdige HTTP/2-streams delen</string>
     <string name="advisory_forwardauth_connection_leak">ForwardAuth deelt verbindingen met de authenticatieserver tussen clients en lekt zo NTLM- en Negotiate-identiteit</string>
     <string name="advisory_fastproxy_upgrade_race">Een data race in FastProxy na een HTTP/1-upgrade laat een niet-geauthenticeerde client Traefik laten crashen</string>
+    <string name="routes_form_router_timeouts">Routertime-outs (optioneel)</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+. Vervangt de time-outs van het entrypoint voor deze route. 0 betekent geen time-out. Laat de schrijftime-out leeg bij routes die antwoorden streamen.</string>
+    <string name="routes_form_backend_timeouts">Backendtime-outs (optioneel)</string>
+    <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Sluit de backendverbinding als er zo lang niets wordt gelezen of geschreven.</string>
+    <string name="routes_form_cert_names">Namen in het backendcertificaat</string>
+    <string name="routes_form_cert_names_help">Traefik 3.8+. Eén per regel. Het backendcertificaat moet er een van bevatten. Een waarde met een dubbele punt wordt als URI vergeleken.</string>
+    <string name="services_form_stream_body">Request-body naar de mirrors streamen (Traefik 3.8+)</string>
+    <string name="static_reuse_key">Privésleutel hergebruiken bij verlenging</string>
+    <string name="static_reuse_key_help">Traefik 3.8+. Schakel dit uit om bij elke verlenging een nieuwe sleutel te krijgen.</string>
+    <string name="static_plugin_engine">Plug-inengine</string>
+    <string name="static_plugin_engine_help">Traefik 3.8+. Yaegi v2 is experimenteel. Een plug-in die niet door deze engine kan worden uitgevoerd, mislukt bij het starten van Traefik, dus test eerst.</string>
+    <string name="mw_field_stream_requests">Verzoeken streamen zonder buffering (Traefik 3.8+)</string>
+    <string name="mw_field_stream_responses">Antwoorden streamen zonder buffering (Traefik 3.8+)</string>
+    <string name="middlewares_error_buffer_retry">Een retry-expressie kan niet worden gebruikt als buffering uit staat voor verzoeken of antwoorden</string>
+    <string name="mw_help_tap">De vastgelegde gegevens bevatten elke header, inclusief Authorization en Cookie. Behandel de tap-services en hun opslag alsof ze geheimen bevatten.</string>
+    <string name="mw_field_tap_requests">Verzoeken vastleggen</string>
+    <string name="mw_field_tap_responses">Antwoorden vastleggen</string>
+    <string name="mw_field_tap_body">Max. vastgelegde body in bytes (leeg: niet vastleggen)</string>
+    <string name="mw_field_tap_reject">Verzoek afwijzen als de vastgelegde gegevens niet kunnen worden verzonden</string>
+    <string name="mw_field_tap_headers">Op te nemen request-headers</string>
+    <string name="middlewares_error_tap_none">Leg verzoeken, antwoorden of beide vast</string>
+    <string name="middlewares_error_tap_service">Voer de service in waarnaar de vastgelegde gegevens worden verzonden</string>
 </resources>

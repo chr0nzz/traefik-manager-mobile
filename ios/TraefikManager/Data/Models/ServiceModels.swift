@@ -55,11 +55,13 @@ struct MirrorChild: Codable, Hashable, Sendable {
 struct MirroringService: Codable, Hashable, Sendable {
     var service: String?
     var mirrors: [MirrorChild] = []
+    var streamBody = false
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         service = c.optional(.service)
         mirrors = c.value(.mirrors, default: [])
+        streamBody = c.value(.streamBody, default: false)
     }
 }
 
@@ -409,10 +411,11 @@ struct ServicePayload: Encodable {
     var configFile: String
     var children: [ServiceChildPayload]
     var healthCheck: HealthCheckPayload?
+    var streamBody: Bool?
     var agentId: String
 
     private enum CodingKeys: String, CodingKey {
-        case name, type, originalName, configFile, children, healthCheck
+        case name, type, originalName, configFile, children, healthCheck, streamBody
         case agentId = "agent_id"
     }
 }
@@ -469,6 +472,8 @@ struct ServiceDraft: Hashable {
     var configFile = ""
     var children = [ServiceChildDraft()]
     var healthCheck = ServiceHealthDraft()
+    var streamBody = false
+    var streamBodyShown = false
 
     var adding: Bool { originalName.isEmpty }
     var readOnly: Bool { type == "highestRandomWeight" }
@@ -491,6 +496,7 @@ struct ServiceDraft: Hashable {
                 )
             },
             healthCheck: type == "loadBalancer" ? healthCheck.payload : nil,
+            streamBody: type == "mirroring" && streamBodyShown ? streamBody : nil,
             agentId: agentId ?? ""
         )
     }
@@ -529,6 +535,8 @@ struct ServiceDraft: Hashable {
             draft.children = weighted.map { reference($0.name, $0.weight ?? 1) }
         } else if let mirroring = service?.mirroring {
             draft.type = "mirroring"
+            draft.streamBody = mirroring.streamBody
+            draft.streamBodyShown = mirroring.streamBody
             draft.children = (mirroring.service.map { [reference($0, 0)] } ?? []) + mirroring.mirrors.map { reference($0.name, $0.percent ?? 0) }
         } else if let failover = service?.failover {
             draft.type = "failover"

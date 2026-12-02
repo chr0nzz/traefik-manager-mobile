@@ -12,7 +12,7 @@ class MiddlewareCatalogueTest {
         "secureHeaders", "corsHeaders", "encodedCharacters", "redirectScheme", "redirectRegex",
         "stripPrefix", "addPrefix", "replacePath", "compress", "retry", "circuitBreaker",
         "buffering", "chain", "inFlightReq", "stripPrefixRegex", "replacePathRegex", "errors",
-        "contentType", "grpcWeb", "passTLSClientCert",
+        "contentType", "grpcWeb", "passTLSClientCert", "tap",
     )
 
     @Test

@@ -55,7 +55,7 @@ struct LogLine: Identifiable, Hashable, Sendable {
 
 /// Parses Traefik JSON and CLF access log lines. Line-for-line port of `LogParser`.
 enum LogParser {
-    nonisolated(unsafe) private static let clfFull = #/^(\S+) \S+ \S+ \[([^\]]+)] "(\S+) (\S+)[^"]*" (\d+|-) (\S+) "[^"]*" "[^"]*" \S+ "([^"]*)" "([^"]*)" (\S+)/#
+    nonisolated(unsafe) private static let clfFull = #/^(\S+) \S+ \S+ \[([^\]]+)] "(\S+) (\S+)(?: [^"]*)?" (\d+|-) (\S+) ".*" \S+ "([^"]*)" "([^"]*)" (\S+)\s*$/#
     nonisolated(unsafe) private static let clfBasic = #/^(\S+) \S+ \S+ \[([^\]]+)] "(\S+) (\S+)[^"]*" (\d+|-) (\S+)/#
     nonisolated(unsafe) private static let clfDate = #/^(\d{2})\/([A-Za-z]{3})\/(\d{4}):(\d{2}):(\d{2}):(\d{2})\s*([+-]\d{2})(\d{2})$/#
     nonisolated(unsafe) private static let durationPart = #/(\d+(?:\.\d+)?)(ns|µs|us|ms|h|m|s)/#

@@ -183,11 +183,13 @@ struct EntrypointSheet: View {
 }
 
 struct ResolverSheet: View {
+    let show38: Bool
     let adding: Bool
     let onSave: (ResolverForm) async -> String?
     @State private var form: ResolverForm
 
-    init(initial: ResolverForm, adding: Bool, onSave: @escaping (ResolverForm) async -> String?) {
+    init(initial: ResolverForm, show38: Bool, adding: Bool, onSave: @escaping (ResolverForm) async -> String?) {
+        self.show38 = show38
         self.adding = adding
         self.onSave = onSave
         _form = State(initialValue: initial)
@@ -223,6 +225,12 @@ struct ResolverSheet: View {
                               help: String(localized: "Used to verify the record before asking for the certificate, one per line."))
                     FormField(label: String(localized: "Propagation delay (optional)"), value: $form.dnsDelay, placeholder: "30s")
                     FormToggle(title: String(localized: "Disable propagation checks"), isOn: $form.dnsDisableChecks)
+                }
+            }
+            if show38 {
+                Section {
+                    FormToggle(title: String(localized: "Reuse the private key on renewal"),
+                               subtitle: String(localized: "Traefik 3.8+. Turn it off to get a new key with every renewal."), isOn: $form.reuseKey)
                 }
             }
         }
@@ -395,10 +403,12 @@ struct ObservabilitySheet: View {
 }
 
 struct SystemSheet: View {
+    let show38: Bool
     let onSave: (SystemForm) async -> String?
     @State private var form: SystemForm
 
-    init(initial: SystemForm, onSave: @escaping (SystemForm) async -> String?) {
+    init(initial: SystemForm, show38: Bool, onSave: @escaping (SystemForm) async -> String?) {
+        self.show38 = show38
         self.onSave = onSave
         _form = State(initialValue: initial)
     }
@@ -410,6 +420,10 @@ struct SystemSheet: View {
                 FormToggle(title: String(localized: "Send anonymous usage statistics"), isOn: $form.sendUsage)
                 FormSelect(label: String(localized: "Default rule syntax"), value: $form.ruleSyntax, options: SystemForm.ruleSyntaxOptions,
                            help: String(localized: "Only change this while migrating rules written for Traefik v2."))
+                if show38 {
+                    FormSelect(label: String(localized: "Plugin engine"), value: $form.pluginRuntime, options: SystemForm.pluginRuntimeOptions,
+                               help: String(localized: "Traefik 3.8+. Yaegi v2 is experimental. A plugin it cannot run fails when Traefik starts, so test first."))
+                }
             }
             Section("Servers transport defaults") {
                 FormToggle(title: String(localized: "Skip backend TLS verification"), subtitle: String(localized: "Insecure."), isOn: $form.stInsecure, danger: true)

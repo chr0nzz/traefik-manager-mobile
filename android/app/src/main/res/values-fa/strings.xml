@@ -1857,6 +1857,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt production</string>
     <string name="static_api_enabled_body">Traefik Manager مسیرها، سرویس‌ها و میان‌افزارها را از این API می‌خواند. اگر خاموش باشد، این زبانه‌ها خالی هستند.</string>
     <string name="agent_where_the_manager_reaches_this_agent">آدرسی که Traefik Manager از آن به این ایجنت می‌رسد، مثلاً http://host:8090</string>
+    <string name="agent_current_key">کلید فعلی ایجنت</string>
+    <string name="agent_current_key_help">کلیدی که این ایجنت اکنون استفاده می‌کند. برای تغییر URL آن لازم است.</string>
     <string name="agent_listen_port">پورت شنود</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT روی ایجنت. اگر خالی بماند، مقدار پیش‌فرض آن حفظ می‌شود.</string>
     <string name="agent_rate_limit">محدودیت نرخ</string>
@@ -1898,6 +1900,7 @@
     <string name="agent_git_note">پشتیبان‌گیری Git برای این ایجنت در رابط وب پیکربندی می‌شود.</string>
     <string name="agent_error_gone">آن ایجنت دیگر ثبت نشده است</string>
     <string name="agent_error_required">نام و URL الزامی هستند</string>
+    <string name="agent_error_current_key">برای تغییر URL، کلید فعلی ایجنت را وارد کنید</string>
     <string name="agent_nothing_to_save">چیزی برای ذخیره نیست</string>
     <string name="agent_saved">ایجنت ذخیره شد</string>
     <string name="agent_error_save">ایجنت ذخیره نشد</string>
@@ -1957,7 +1960,8 @@
     <string name="mw_field_status_codes">کدهای وضعیت</string>
     <string name="mw_field_query">Query</string>
     <string name="mw_field_allowed_origins">مبداهای مجاز</string>
-    <string name="mw_field_policy_optional">سیاست (اختیاری)</string>
+    <string name="mw_field_rule_optional">قانون (اختیاری)</string>
+    <string name="mw_help_needs_gatekeeper_1_0_2">به Gatekeeper نسخه v1.0.2 یا جدیدتر نیاز دارد. نسخه‌های قدیمی‌تر قانون را نادیده می‌گیرند و به هر کسی که وارد شده باشد اجازه دسترسی می‌دهند.</string>
     <string name="mw_field_client_secret">Client Secret</string>
     <string name="mw_field_session_secret">کلید مخفی نشست</string>
     <string name="mw_field_scopes">اسکوپ‌ها</string>
@@ -2198,4 +2202,26 @@
     <string name="advisory_severity_critical">بحرانی</string>
     <string name="advisory_severity_high">بالا</string>
     <string name="advisory_severity_moderate">متوسط</string>
+    <string name="routes_form_router_timeouts">مهلت‌های روتر (اختیاری)</string>
+    <string name="routes_form_router_timeouts_help">Traefik 3.8+. مهلت‌های نقطه ورود را برای این مسیر جایگزین می‌کند. 0 یعنی بدون مهلت. در مسیرهایی که پاسخ‌ها را استریم می‌کنند، مهلت نوشتن را خالی بگذارید.</string>
+    <string name="routes_form_backend_timeouts">مهلت‌های بک‌اند (اختیاری)</string>
+    <string name="routes_form_backend_timeouts_help">Traefik 3.8+. اگر در این مدت چیزی خوانده یا نوشته نشود، اتصال بک‌اند را می‌بندد.</string>
+    <string name="routes_form_cert_names">نام‌های گواهی بک‌اند</string>
+    <string name="routes_form_cert_names_help">Traefik 3.8+. در هر خط یکی. گواهی بک‌اند باید یکی از آن‌ها را داشته باشد. مقدار دارای دونقطه به‌عنوان URI تطبیق داده می‌شود.</string>
+    <string name="services_form_stream_body">استریم بدنه درخواست به آینه‌ها (Traefik 3.8+)</string>
+    <string name="static_reuse_key">استفاده مجدد از کلید خصوصی هنگام تمدید</string>
+    <string name="static_reuse_key_help">Traefik 3.8+. برای گرفتن کلید جدید در هر تمدید آن را خاموش کنید.</string>
+    <string name="static_plugin_engine">موتور افزونه</string>
+    <string name="static_plugin_engine_help">Traefik 3.8+. Yaegi v2 آزمایشی است. افزونه‌ای که این موتور نتواند اجرا کند هنگام راه‌اندازی Traefik با خطا روبه‌رو می‌شود، پس ابتدا آزمایش کنید.</string>
+    <string name="mw_field_stream_requests">استریم درخواست‌ها بدون بافرینگ (Traefik 3.8+)</string>
+    <string name="mw_field_stream_responses">استریم پاسخ‌ها بدون بافرینگ (Traefik 3.8+)</string>
+    <string name="middlewares_error_buffer_retry">وقتی بافرینگ برای درخواست‌ها یا پاسخ‌ها خاموش است، نمی‌توان از عبارت تلاش دوباره استفاده کرد</string>
+    <string name="mw_help_tap">رکوردها همه هدرها را در بر دارند، از جمله Authorization و Cookie. سرویس‌های tap و محل ذخیره‌سازی آن‌ها را حاوی اطلاعات محرمانه در نظر بگیرید.</string>
+    <string name="mw_field_tap_requests">ثبت درخواست‌ها</string>
+    <string name="mw_field_tap_responses">ثبت پاسخ‌ها</string>
+    <string name="mw_field_tap_body">حداکثر بدنه ثبت‌شده به بایت (خالی: ثبت نمی‌شود)</string>
+    <string name="mw_field_tap_reject">رد درخواست وقتی ارسال رکورد ممکن نیست</string>
+    <string name="mw_field_tap_headers">هدرهای درخواست برای گنجاندن</string>
+    <string name="middlewares_error_tap_none">درخواست‌ها، پاسخ‌ها یا هر دو را ثبت کنید</string>
+    <string name="middlewares_error_tap_service">سرویسی را که رکوردها به آن فرستاده می‌شوند وارد کنید</string>
 </resources>

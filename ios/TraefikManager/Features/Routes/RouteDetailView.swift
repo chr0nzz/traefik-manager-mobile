@@ -193,10 +193,13 @@ struct RouteDetailView: View {
             DetailRow(
                 label: String(localized: "Skip verify"),
                 value: route.insecureSkipVerify ? String(localized: "Yes") : String(localized: "No"),
-                last: (route.serverName ?? "").isEmpty
+                last: (route.serverName ?? "").isEmpty && route.peerCertSans.isEmpty
             )
             if let serverName = route.serverName, !serverName.isEmpty {
-                DetailRow(label: String(localized: "Backend server name"), value: serverName, mono: true, last: true)
+                DetailRow(label: String(localized: "Backend server name"), value: serverName, mono: true, last: route.peerCertSans.isEmpty)
+            }
+            if !route.peerCertSans.isEmpty {
+                DetailRow(label: String(localized: "Backend certificate names"), value: route.peerCertSans.joined(separator: ", "), mono: true, last: true)
             }
         }
     }
