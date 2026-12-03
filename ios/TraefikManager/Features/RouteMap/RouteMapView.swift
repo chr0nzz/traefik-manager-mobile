@@ -3,10 +3,10 @@ import SwiftUI
 /// Entry point → router → middleware → service graph with pinch, pan and tap-to-focus. Port of `RouteMapScreen`.
 struct RouteMapView: View {
     @Environment(AppModel.self) private var app
-    @State private var proto: String?
-    @State private var provider: String?
-    @State private var entryPoint: String?
-    @State private var query = ""
+    @Kept("routemap.protocol") private var proto: String? = nil
+    @Kept("routemap.provider") private var provider: String? = nil
+    @Kept("routemap.entrypoint") private var entryPoint: String? = nil
+    @Kept("routemap.query") private var query = ""
     @State private var focus: MapNode?
     @State private var editing: String?
     @State private var message: String?

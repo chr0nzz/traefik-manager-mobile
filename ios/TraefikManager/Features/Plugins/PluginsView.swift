@@ -11,7 +11,7 @@ struct PluginsView: View {
     @State private var loading = true
     @State private var loadError: String?
     @State private var serverError: String?
-    @State private var query = ""
+    @Kept("plugins.query") private var query = ""
     @State private var installing = DebugLaunch.form == "new-plugin"
     @State private var editing: PluginEntry?
     @State private var pendingDelete: PluginEntry?

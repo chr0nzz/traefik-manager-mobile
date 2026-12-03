@@ -10,8 +10,8 @@ enum MiddlewareFilter: String, CaseIterable, Identifiable {
 /// Middleware list with search and protocol filter. Port of `MiddlewaresScreen`.
 struct MiddlewaresView: View {
     @Environment(AppModel.self) private var app
-    @State private var query = ""
-    @State private var filter: MiddlewareFilter = .all
+    @Kept("middlewares.query") private var query = ""
+    @Kept("middlewares.filter") private var filter: MiddlewareFilter = .all
     @State private var message: String?
     @State private var columns = 1
     @State private var creating = DebugLaunch.form == "new-mw"
