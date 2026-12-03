@@ -161,6 +161,31 @@ class ConfirmRulesTest {
     }
 
     @Test
+    fun `a refusal only asks again when the server checks that action`() {
+        val notListed = ConfirmGate<Unit>()
+        assertNull(notListed.start(ConfirmAction.AGENT_DELETE) { })
+        assertNull(
+            notListed.refused(
+                ConfirmRefusal(ConfirmRefusal.REQUIRED, UiText.Raw("enter"), supported.copy(actions = listOf(ConfirmAction.APIKEY_CREATE))),
+            ),
+        )
+        assertNull(notListed.take("pw", ""))
+
+        val oldVersion = ConfirmGate<Unit>()
+        assertNull(oldVersion.start(ConfirmAction.AGENT_DELETE) { })
+        assertNull(
+            oldVersion.refused(ConfirmRefusal(ConfirmRefusal.INVALID, UiText.Raw("wrong"), supported.copy(version = 0))),
+        )
+
+        val dropped = ConfirmGate<Unit>()
+        dropped.capability = supported
+        dropped.start(ConfirmAction.AGENT_ROTATE_KEY) { }
+        assertNull(
+            dropped.refused(ConfirmRefusal(ConfirmRefusal.INVALID, UiText.Raw("wrong"), supported.copy(actions = emptyList()))),
+        )
+    }
+
+    @Test
     fun `no prompt when the server cannot take a password`() {
         val gate = ConfirmGate<Unit>()
         assertNull(gate.start(ConfirmAction.AGENT_DELETE) { })
