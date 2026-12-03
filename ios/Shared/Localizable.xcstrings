@@ -74374,6 +74374,18 @@
             "state": "translated",
             "value": "Conserver - autoriser les en-têtes avec alias"
           }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نگه داشتن - اجازه به هدرهای مستعار"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "유지 - 별칭 헤더 허용"
+          }
         }
       }
     },
@@ -133985,6 +133997,18 @@
             "state": "translated",
             "value": "La valeur par défaut pour tous les points d’entrée, y compris les internes. Un point d’entrée avec sa propre valeur la remplace."
           }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیش‌فرض برای همه نقاط ورود، از جمله نقاط داخلی. نقطه ورودی که مقدار خودش را دارد بر آن اولویت دارد."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내부 엔트리포인트를 포함한 모든 엔트리포인트의 기본값입니다. 자체 값이 있는 엔트리포인트는 이 값을 재정의합니다."
+          }
         }
       }
     },
@@ -146820,6 +146844,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utiliser la valeur globale par défaut (%@)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استفاده از پیش‌فرض سراسری (%@)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전역 기본값 사용(%@)"
           }
         }
       }
