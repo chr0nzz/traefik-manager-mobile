@@ -105,6 +105,28 @@ final class ConfirmRulesTests: XCTestCase {
         XCTAssertEqual(gate.refused(code: ConfirmCode.required, message: "enter", capability: required), ConfirmPrompt(otp: false, error: "enter"))
     }
 
+    func testARefusalOnlyAsksAgainWhenTheServerChecksThatAction() {
+        let notListed = ConfirmGate()
+        XCTAssertNil(notListed.start(ConfirmAction.agentDelete) { _ in })
+        var other = supported
+        other.actions = [ConfirmAction.apikeyCreate]
+        XCTAssertNil(notListed.refused(code: ConfirmCode.required, message: "enter", capability: other))
+        XCTAssertNil(notListed.take(password: "pw", code: ""))
+
+        let oldVersion = ConfirmGate()
+        XCTAssertNil(oldVersion.start(ConfirmAction.agentDelete) { _ in })
+        var old = supported
+        old.version = 0
+        XCTAssertNil(oldVersion.refused(code: ConfirmCode.invalid, message: "wrong", capability: old))
+
+        let dropped = ConfirmGate()
+        dropped.capability = supported
+        _ = dropped.start(ConfirmAction.agentRotateKey) { _ in }
+        var none = supported
+        none.actions = []
+        XCTAssertNil(dropped.refused(code: ConfirmCode.invalid, message: "wrong", capability: none))
+    }
+
     func testNoPromptWhenTheServerCannotTakeAPassword() {
         let gate = ConfirmGate()
         XCTAssertNil(gate.start(ConfirmAction.agentDelete) { _ in })

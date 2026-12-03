@@ -68,9 +68,11 @@ final class ConfirmGate {
     var capability: ConfirmCapability?
     private var pending: ((Confirmation?) -> Void)?
     private var otp = false
+    private var action: String?
 
     func start(_ action: String, _ run: @escaping (Confirmation?) -> Void) -> ConfirmPrompt? {
         pending = run
+        self.action = action
         guard let capability, capability.asks(action) else { return nil }
         otp = capability.otp
         return ConfirmPrompt(otp: otp)
@@ -84,8 +86,8 @@ final class ConfirmGate {
 
     func refused(code: String, message: String, capability refreshed: ConfirmCapability?) -> ConfirmPrompt? {
         if let refreshed { capability = refreshed }
-        guard ConfirmCode.asksAgain(code), pending != nil, let capability, capability.password else {
-            pending = nil
+        guard ConfirmCode.asksAgain(code), pending != nil, let capability, let action, capability.asks(action) else {
+            clear()
             return nil
         }
         otp = capability.otp || code == ConfirmCode.otpRequired
@@ -94,6 +96,7 @@ final class ConfirmGate {
 
     func clear() {
         pending = nil
+        action = nil
     }
 
     @discardableResult
