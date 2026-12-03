@@ -54,8 +54,9 @@ struct ApiKeyStatus: Decodable, Sendable {
     var enabled = false
     var count = 0
     var keys: [ApiKeyEntry] = []
+    var confirm: ConfirmCapability?
 
-    private enum CodingKeys: String, CodingKey { case enabled, count, keys }
+    private enum CodingKeys: String, CodingKey { case enabled, count, keys, confirm }
 
     init(enabled: Bool, count: Int = 0, keys: [ApiKeyEntry] = []) {
         self.enabled = enabled
@@ -68,6 +69,7 @@ struct ApiKeyStatus: Decodable, Sendable {
         enabled = c.value(.enabled, default: false)
         count = c.lenientInt(.count)
         keys = c.value(.keys, default: [])
+        confirm = try? c.decodeIfPresent(ConfirmCapability.self, forKey: .confirm)
     }
 }
 

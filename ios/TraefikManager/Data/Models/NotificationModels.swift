@@ -437,7 +437,14 @@ struct ClientIpDiagnostic: Decodable, Sendable {
 
 struct GenerateKeyRequest: Encodable {
     var deviceName: String
-    private enum CodingKeys: String, CodingKey { case deviceName = "device_name" }
+    var confirmPassword: String?
+    var confirmOtp: String?
+
+    private enum CodingKeys: String, CodingKey {
+        case deviceName = "device_name"
+        case confirmPassword = "confirm_password"
+        case confirmOtp = "confirm_otp"
+    }
 }
 
 struct GenerateKeyResponse: Decodable, Sendable {
