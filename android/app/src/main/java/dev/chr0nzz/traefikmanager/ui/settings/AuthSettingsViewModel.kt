@@ -73,7 +73,7 @@ class AuthSettingsViewModel @Inject constructor(
                 }
             }.fold(
                 onSuccess = { (keyStatus, settings) ->
-                    keyStatus.confirm?.let { gate.capability = it }
+                    gate.capability = keyStatus.confirm
                     val status = settings?.let { raw ->
                         AuthStatus(
                             authEnabled = raw.flag("auth_enabled"),
@@ -95,6 +95,7 @@ class AuthSettingsViewModel @Inject constructor(
                     }
                 },
                 onFailure = { throwable ->
+                    gate.capability = null
                     _state.update {
                         it.copy(loading = false, error = UiText.failure(throwable, R.string.auth_error_load))
                     }

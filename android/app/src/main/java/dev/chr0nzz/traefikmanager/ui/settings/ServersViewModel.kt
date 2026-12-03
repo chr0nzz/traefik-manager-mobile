@@ -57,7 +57,7 @@ class ServersViewModel @Inject constructor(
     fun load() {
         _state.update { it.copy(loading = it.servers.isEmpty()) }
         viewModelScope.launch {
-            repository.confirmCapability()?.let { gate.capability = it }
+            gate.capability = repository.confirmCapability()
             runCatching { repository.servers() }.fold(
                 onSuccess = { servers ->
                     val cleared = repository.reconcileActive(servers.mapNotNull { it.agent })
