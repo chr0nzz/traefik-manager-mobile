@@ -1825,6 +1825,13 @@
     <string name="auth_oidc_note_down">Switched on but not answering, so the password login still applies</string>
     <string name="auth_oidc_note">Single sign-on for the browser login</string>
     <string name="auth_read_only_note">Read-only here. Passwords, two-factor and OIDC are changed in the web UI.</string>
+    <string name="confirm_title">Confirm it is you</string>
+    <string name="confirm_body">Enter your password to confirm this action.</string>
+    <string name="confirm_body_otp">Enter your password and two-factor code to confirm this action.</string>
+    <string name="confirm_password">Password</string>
+    <string name="confirm_otp">Two-factor code</string>
+    <!-- Button: send the password and run the action -->
+    <string name="confirm_action">Confirm</string>
     <string name="auth_sessions_title">Browser sessions</string>
     <string name="auth_sessions_body">Signs out every browser signed in to the web UI. API keys keep working.</string>
     <string name="auth_sign_out">Sign out other sessions</string>

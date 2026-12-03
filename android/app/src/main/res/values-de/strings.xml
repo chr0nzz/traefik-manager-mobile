@@ -1713,6 +1713,12 @@
     <string name="auth_oidc_note_down">Eingeschaltet, antwortet aber nicht, daher gilt weiterhin die Passwort-Anmeldung</string>
     <string name="auth_oidc_note">Single Sign-On für die Browser-Anmeldung</string>
     <string name="auth_read_only_note">Hier schreibgeschützt. Passwörter, Zwei-Faktor und OIDC werden in der Web-UI geändert.</string>
+    <string name="confirm_title">Bestätige, dass du es bist</string>
+    <string name="confirm_body">Gib dein Passwort ein, um diese Aktion zu bestätigen.</string>
+    <string name="confirm_body_otp">Gib dein Passwort und den Zwei-Faktor-Code ein, um diese Aktion zu bestätigen.</string>
+    <string name="confirm_otp">Zwei-Faktor-Code</string>
+    <string name="confirm_password">Passwort</string>
+    <string name="confirm_action">Bestätigen</string>
     <string name="auth_sessions_title">Browser-Sitzungen</string>
     <string name="auth_sessions_body">Meldet jeden in der Web-UI angemeldeten Browser ab. API-Schlüssel funktionieren weiter.</string>
     <string name="auth_keys_title">API-Schlüssel %1$d</string>

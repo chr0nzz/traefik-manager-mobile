@@ -1714,6 +1714,12 @@
     <string name="auth_oidc_note_down">Slået til, men svarer ikke, så adgangskodelogin gælder stadig</string>
     <string name="auth_oidc_note">Single sign-on til browserlogin</string>
     <string name="auth_read_only_note">Skrivebeskyttet her. Adgangskoder, tofaktor og OIDC ændres i web-UI\'et.</string>
+    <string name="confirm_title">Bekræft, at det er dig</string>
+    <string name="confirm_body">Indtast din adgangskode for at bekræfte handlingen.</string>
+    <string name="confirm_body_otp">Indtast din adgangskode og tofaktorkode for at bekræfte handlingen.</string>
+    <string name="confirm_otp">Tofaktorkode</string>
+    <string name="confirm_password">Adgangskode</string>
+    <string name="confirm_action">Bekræft</string>
     <string name="auth_sessions_title">Browsersessioner</string>
     <string name="auth_sessions_body">Logger alle browsere, der er logget ind på web-UI\'et, ud. API-nøgler virker fortsat.</string>
     <string name="auth_keys_title">API-nøgler %1$d</string>

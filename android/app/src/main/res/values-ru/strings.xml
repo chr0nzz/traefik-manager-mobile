@@ -1852,6 +1852,12 @@
     <string name="auth_oidc_note_down">Включено, но не отвечает, поэтому по-прежнему действует вход по паролю</string>
     <string name="auth_oidc_note">Единый вход для браузера</string>
     <string name="auth_read_only_note">Здесь только для чтения. Пароли, двухфакторная аутентификация и OIDC меняются в веб-интерфейсе.</string>
+    <string name="confirm_title">Подтвердите, что это вы</string>
+    <string name="confirm_body">Введите пароль, чтобы подтвердить это действие.</string>
+    <string name="confirm_body_otp">Введите пароль и код двухфакторной аутентификации, чтобы подтвердить это действие.</string>
+    <string name="confirm_otp">Код двухфакторной аутентификации</string>
+    <string name="confirm_password">Пароль</string>
+    <string name="confirm_action">Подтвердить</string>
     <string name="auth_sessions_title">Сессии браузера</string>
     <string name="auth_sessions_body">Выполняет выход из веб-интерфейса во всех браузерах. API-ключи продолжают работать.</string>
     <string name="auth_keys_title">API-ключи %1$d</string>

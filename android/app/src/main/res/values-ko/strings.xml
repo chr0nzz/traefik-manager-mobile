@@ -1269,6 +1269,12 @@
     <string name="auth_oidc_note_down">켜져 있지만 응답하지 않아 비밀번호 로그인이 계속 적용됩니다</string>
     <string name="auth_oidc_note">브라우저 로그인용 SSO</string>
     <string name="auth_read_only_note">여기서는 읽기 전용입니다. 비밀번호, 2단계 인증, OIDC는 웹 UI에서 변경합니다.</string>
+    <string name="confirm_title">본인 확인</string>
+    <string name="confirm_body">이 작업을 확인하려면 비밀번호를 입력하세요.</string>
+    <string name="confirm_body_otp">이 작업을 확인하려면 비밀번호와 2단계 인증 코드를 입력하세요.</string>
+    <string name="confirm_otp">2단계 인증 코드</string>
+    <string name="confirm_password">비밀번호</string>
+    <string name="confirm_action">확인</string>
     <string name="auth_sessions_title">브라우저 세션</string>
     <string name="auth_sessions_body">웹 UI에 로그인한 모든 브라우저를 로그아웃합니다. API 키는 계속 작동합니다.</string>
     <string name="auth_sign_out">다른 세션 로그아웃</string>

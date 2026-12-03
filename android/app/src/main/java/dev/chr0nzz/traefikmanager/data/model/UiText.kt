@@ -64,7 +64,7 @@ sealed interface UiText {
     }
 }
 
-class LocalizedException(val text: UiText) : Exception()
+open class LocalizedException(val text: UiText) : Exception()
 
 fun fail(message: String?, @StringRes fallback: Int): Nothing =
     throw LocalizedException(UiText.messageOr(message, fallback))

@@ -1618,6 +1618,12 @@
     <string name="auth_oidc_note_down">已开启但无响应，因此仍使用密码登录</string>
     <string name="auth_oidc_note">用于浏览器登录的单点登录</string>
     <string name="auth_read_only_note">此处为只读。密码、双重验证和 OIDC 需在 Web 界面中更改。</string>
+    <string name="confirm_title">确认是您本人</string>
+    <string name="confirm_body">请输入密码以确认此操作。</string>
+    <string name="confirm_body_otp">请输入密码和双重验证码以确认此操作。</string>
+    <string name="confirm_otp">双重验证码</string>
+    <string name="confirm_password">密码</string>
+    <string name="confirm_action">确认</string>
     <string name="auth_sessions_title">浏览器会话</string>
     <string name="auth_sessions_body">让所有登录 Web 界面的浏览器退出登录。API 密钥仍可继续使用。</string>
     <string name="auth_keys_title">API 密钥 %1$d</string>

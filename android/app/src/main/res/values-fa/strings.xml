@@ -1755,6 +1755,12 @@
     <string name="auth_oidc_note_down">روشن است ولی پاسخ نمی‌دهد، بنابراین ورود با گذرواژه همچنان اعمال می‌شود</string>
     <string name="auth_oidc_note">ورود یکپارچه برای ورود مرورگر</string>
     <string name="auth_read_only_note">اینجا فقط خواندنی است. گذرواژه‌ها، احراز دومرحله‌ای و OIDC در رابط وب تغییر داده می‌شوند.</string>
+    <string name="confirm_title">تأیید کنید که خودتان هستید</string>
+    <string name="confirm_body">برای تأیید این کار گذرواژه خود را وارد کنید.</string>
+    <string name="confirm_body_otp">برای تأیید این کار گذرواژه و کد دومرحله‌ای خود را وارد کنید.</string>
+    <string name="confirm_otp">کد دومرحله‌ای</string>
+    <string name="confirm_password">گذرواژه</string>
+    <string name="confirm_action">تأیید</string>
     <string name="auth_sessions_title">نشست‌های مرورگر</string>
     <string name="auth_sessions_body">همه مرورگرهایی را که وارد رابط وب شده‌اند خارج می‌کند. کلیدهای API همچنان کار می‌کنند.</string>
     <string name="auth_keys_title">کلیدهای API %1$d</string>

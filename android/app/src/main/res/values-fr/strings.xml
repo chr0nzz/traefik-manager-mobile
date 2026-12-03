@@ -1811,6 +1811,12 @@
     <string name="auth_oidc_note_down">Activé mais sans réponse, la connexion par mot de passe s’applique donc toujours</string>
     <string name="auth_oidc_note">Authentification unique pour la connexion via le navigateur</string>
     <string name="auth_read_only_note">Lecture seule ici. Les mots de passe, l’authentification à deux facteurs et OIDC se modifient dans l’interface web.</string>
+    <string name="confirm_title">Confirmez votre identité</string>
+    <string name="confirm_body">Saisissez votre mot de passe pour confirmer cette action.</string>
+    <string name="confirm_body_otp">Saisissez votre mot de passe et votre code à deux facteurs pour confirmer cette action.</string>
+    <string name="confirm_otp">Code à deux facteurs</string>
+    <string name="confirm_password">Mot de passe</string>
+    <string name="confirm_action">Confirmer</string>
     <string name="auth_sessions_title">Sessions de navigateur</string>
     <string name="auth_sessions_body">Déconnecte tous les navigateurs connectés à l’interface web. Les clés d’API continuent de fonctionner.</string>
     <string name="auth_keys_title">Clés d’API %1$d</string>

@@ -1,6 +1,7 @@
 package dev.chr0nzz.traefikmanager.data.api
 
 import dev.chr0nzz.traefikmanager.data.model.MirrorChild
+import dev.chr0nzz.traefikmanager.data.model.Confirmation
 import dev.chr0nzz.traefikmanager.data.model.MirroringService
 import dev.chr0nzz.traefikmanager.data.model.Agent
 import dev.chr0nzz.traefikmanager.data.model.AgentHealth
@@ -775,6 +776,11 @@ class DemoApi : TmApi {
         settle()
         return OkResponse(ok = true)
     }
+
+    override suspend fun deleteAgentConfirmed(agentId: String, body: Confirmation): OkResponse = deleteAgent(agentId)
+
+    override suspend fun rotateAgentKeyConfirmed(agentId: String, body: Confirmation): AgentMutationResponse =
+        rotateAgentKey(agentId)
 
     override suspend fun rotateAgentKey(agentId: String): AgentMutationResponse {
         settle()

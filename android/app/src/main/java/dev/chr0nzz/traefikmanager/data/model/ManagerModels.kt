@@ -15,6 +15,7 @@ data class ApiKeyStatus(
     val enabled: Boolean = false,
     val count: Int = 0,
     val keys: List<ApiKeyEntry> = emptyList(),
+    val confirm: ConfirmCapability? = null,
 )
 
 @Serializable
@@ -27,7 +28,11 @@ data class ApiKeyEntry(
 }
 
 @Serializable
-data class GenerateKeyRequest(@SerialName("device_name") val deviceName: String)
+data class GenerateKeyRequest(
+    @SerialName("device_name") val deviceName: String,
+    @SerialName("confirm_password") val confirmPassword: String? = null,
+    @SerialName("confirm_otp") val confirmOtp: String? = null,
+)
 
 @Serializable
 data class GenerateKeyResponse(

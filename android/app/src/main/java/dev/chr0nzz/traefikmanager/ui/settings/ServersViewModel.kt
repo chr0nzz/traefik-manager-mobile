@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.chr0nzz.traefikmanager.data.model.AgentCompose
 import dev.chr0nzz.traefikmanager.data.model.AgentConfig
+import dev.chr0nzz.traefikmanager.data.model.ConfirmAction
+import dev.chr0nzz.traefikmanager.data.model.ConfirmRefusal
+import dev.chr0nzz.traefikmanager.data.model.Confirmation
 import dev.chr0nzz.traefikmanager.data.repo.ServerEntry
 import dev.chr0nzz.traefikmanager.data.repo.ServerScope
 import dev.chr0nzz.traefikmanager.data.repo.ServersRepository
@@ -31,6 +34,7 @@ data class ServersUiState(
     val busy: Boolean = false,
     val issuedKey: IssuedKey? = null,
     val message: UiText? = null,
+    val confirmPrompt: ConfirmPrompt? = null,
 ) {
     val agents: List<ServerEntry> get() = servers.filterNot { it.isHost }
 }
@@ -44,6 +48,8 @@ class ServersViewModel @Inject constructor(
     private val _state = MutableStateFlow(ServersUiState())
     val state: StateFlow<ServersUiState> = _state.asStateFlow()
 
+    private val gate = ConfirmGate<UiText>()
+
     init {
         load()
     }
@@ -51,6 +57,7 @@ class ServersViewModel @Inject constructor(
     fun load() {
         _state.update { it.copy(loading = it.servers.isEmpty()) }
         viewModelScope.launch {
+            repository.confirmCapability()?.let { gate.capability = it }
             runCatching { repository.servers() }.fold(
                 onSuccess = { servers ->
                     val cleared = repository.reconcileActive(servers.mapNotNull { it.agent })
@@ -76,8 +83,8 @@ class ServersViewModel @Inject constructor(
         }
     }
 
-    fun add(name: String, url: String) = mutate {
-        val key = repository.create(name, url)
+    fun add(name: String, url: String) = guarded(ConfirmAction.AGENT_CREATE) { confirmation ->
+        val key = repository.create(name, url, confirmation)
         _state.update {
             it.copy(issuedKey = key?.let { raw -> IssuedKey(name.trim(), raw, rotated = false) })
         }
@@ -89,15 +96,47 @@ class ServersViewModel @Inject constructor(
         UiText.of(R.string.servers_renamed, name.trim())
     }
 
-    fun delete(entry: ServerEntry) = mutate {
-        repository.delete(entry.id ?: return@mutate UiText.of(R.string.servers_error_host_remove))
-        UiText.of(R.string.servers_removed, entry.name)
+    fun delete(entry: ServerEntry) {
+        val id = entry.id ?: return _state.update { it.copy(message = UiText.of(R.string.servers_error_host_remove)) }
+        guarded(ConfirmAction.AGENT_DELETE) { confirmation ->
+            repository.delete(id, confirmation)
+            UiText.of(R.string.servers_removed, entry.name)
+        }
     }
 
-    fun rotateKey(entry: ServerEntry) = mutate {
-        val key = repository.rotateKey(entry.id ?: return@mutate UiText.of(R.string.servers_error_host_key))
+    fun rotateKey(entry: ServerEntry) {
+        val id = entry.id ?: return _state.update { it.copy(message = UiText.of(R.string.servers_error_host_key)) }
+        guarded(ConfirmAction.AGENT_ROTATE_KEY) { confirmation -> rotated(entry, id, confirmation) }
+    }
+
+    fun confirm(password: String, code: String) {
+        val (block, confirmation) = gate.take(password, code) ?: return
+        _state.update { it.copy(confirmPrompt = null) }
+        mutate { block(confirmation) }
+    }
+
+    fun cancelConfirm() {
+        gate.clear()
+        _state.update { it.copy(confirmPrompt = null) }
+    }
+
+    private fun guarded(action: String, block: suspend (Confirmation?) -> UiText) {
+        val prompt = gate.start(action, block)
+        if (prompt != null) {
+            _state.update { it.copy(confirmPrompt = prompt) }
+        } else {
+            mutate { block(null) }
+        }
+    }
+
+    private suspend fun rotated(
+        entry: ServerEntry,
+        id: String,
+        confirmation: Confirmation?,
+    ): UiText {
+        val key = repository.rotateKey(id, confirmation)
         _state.update { it.copy(issuedKey = IssuedKey(entry.name, key, rotated = true)) }
-        UiText.of(R.string.servers_key_rotated)
+        return UiText.of(R.string.servers_key_rotated)
     }
 
     fun composeFor(entry: ServerEntry, key: String?): String {
@@ -122,12 +161,19 @@ class ServersViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { block() }.fold(
                 onSuccess = { message ->
+                    gate.clear()
                     _state.update { it.copy(busy = false, message = message) }
                     load()
                 },
                 onFailure = { throwable ->
+                    val prompt = (throwable as? ConfirmRefusal)?.let(gate::refused)
+                    if (prompt == null) gate.clear()
                     _state.update {
-                        it.copy(busy = false, message = UiText.failure(throwable, R.string.servers_error_generic))
+                        if (prompt != null) {
+                            it.copy(busy = false, confirmPrompt = prompt)
+                        } else {
+                            it.copy(busy = false, message = UiText.failure(throwable, R.string.servers_error_generic))
+                        }
                     }
                 },
             )
