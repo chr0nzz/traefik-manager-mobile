@@ -66,9 +66,9 @@ final class IconStubProtocol: URLProtocol {
     override func stopLoading() {}
 
     private static func redirect(for url: URL) -> URL? {
-        switch url.host() {
-        case "tm.example.com": URL(string: "https://other.example.net/steal.png")
-        case "cdn.example.org": URL(string: "https://tm.example.com:8443/final.png")
+        switch url.absoluteString {
+        case "https://tm.example.com/api/dashboard/icon/a": URL(string: "https://other.example.net/steal.png")
+        case "https://cdn.example.org/icon.png": URL(string: "https://tm.example.com/final.png")
         default: nil
         }
     }

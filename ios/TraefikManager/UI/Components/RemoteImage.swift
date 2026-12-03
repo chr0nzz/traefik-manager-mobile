@@ -7,7 +7,7 @@ enum IconAuth {
         let base = auth.baseURL
         guard let scheme = url.scheme?.lowercased(), scheme == base.scheme?.lowercased(),
               let host = url.host()?.lowercased(), !host.isEmpty, host == base.host()?.lowercased(),
-              let port = port(of: url), port == self.port(of: base)
+              let urlPort = port(of: url), urlPort == port(of: base)
         else { return nil }
         return key
     }
