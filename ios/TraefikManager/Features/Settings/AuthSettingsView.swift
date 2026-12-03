@@ -148,9 +148,8 @@ struct AuthSettingsView: View {
         error = nil
         async let settings = try? service.settingsRaw()
         do {
-            let status = try await service.apiKeyStatus()
+            let status = try await gate.load(from: service)
             keys = status.keys
-            if let capability = status.confirm { gate.capability = capability }
         } catch {
             self.error = error.localizedDescription.ifEmpty(String(localized: "Could not read the auth settings"))
         }

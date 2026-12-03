@@ -95,4 +95,16 @@ final class ConfirmGate {
     func clear() {
         pending = nil
     }
+
+    @discardableResult
+    func load(from service: TMService) async throws -> ApiKeyStatus {
+        do {
+            let status = try await service.apiKeyStatus()
+            capability = status.confirm
+            return status
+        } catch {
+            capability = nil
+            throw error
+        }
+    }
 }

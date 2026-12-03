@@ -270,3 +270,47 @@ final class RedirectRefusalTests: XCTestCase {
         XCTAssertFalse(RedirectStubProtocol.seen.contains { $0.host != "tm.example.com" })
     }
 }
+
+@MainActor
+final class ConfirmReloadTests: XCTestCase {
+    private func service() -> LiveService {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [ConfirmStubProtocol.self]
+        let client = APIClient(baseURL: URL(string: "https://tm.example.com")!, apiKey: "k", agentId: nil,
+                               languageTag: { nil }, session: URLSession(configuration: configuration))
+        return LiveService(client: client)
+    }
+
+    override func setUp() {
+        super.setUp()
+        ConfirmStubProtocol.seen = []
+    }
+
+    func testTheCapabilityIsDroppedWhenALaterStatusHasNone() async throws {
+        let gate = ConfirmGate()
+        gate.capability = supported
+        ConfirmStubProtocol.reply = (200, #"{"enabled":true,"count":0,"keys":[]}"#)
+        try await gate.load(from: service())
+        XCTAssertNil(gate.capability)
+        XCTAssertNil(gate.start(ConfirmAction.agentDelete) { _ in })
+    }
+
+    func testTheCapabilityIsDroppedWhenTheStatusCannotBeRead() async {
+        let gate = ConfirmGate()
+        gate.capability = supported
+        ConfirmStubProtocol.reply = (500, #"{"error":"down"}"#)
+        do {
+            try await gate.load(from: service())
+            XCTFail("expected an error")
+        } catch {}
+        XCTAssertNil(gate.capability)
+        XCTAssertNil(gate.start(ConfirmAction.apikeyCreate) { _ in })
+    }
+
+    func testANewCapabilityIsKept() async throws {
+        let gate = ConfirmGate()
+        ConfirmStubProtocol.reply = (200, #"{"enabled":true,"confirm":{"version":1,"password":true,"otp":false,"actions":["agent_delete"]}}"#)
+        try await gate.load(from: service())
+        XCTAssertNotNil(gate.start(ConfirmAction.agentDelete) { _ in })
+    }
+}

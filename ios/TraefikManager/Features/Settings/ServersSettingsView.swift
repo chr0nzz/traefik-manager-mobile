@@ -157,9 +157,9 @@ struct ServersSettingsView: View {
     private func load() async {
         guard let service = app.hostService else { return }
         async let fetched = try? service.agentConfigs()
-        async let status = try? service.apiKeyStatus()
+        async let status = try? gate.load(from: service)
         await app.refresh()
-        if let capability = await status?.confirm { gate.capability = capability }
+        _ = await status
         configs = await fetched ?? configs
         loading = false
     }
