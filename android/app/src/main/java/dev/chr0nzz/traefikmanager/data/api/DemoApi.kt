@@ -151,8 +151,6 @@ class DemoApi : TmApi {
 
     override suspend fun otpStatus() = OtpStatus(otpEnabled = false)
 
-    override suspend fun disableOtp() = AuthActionResponse(success = true)
-
     override suspend fun generateApiKey(body: GenerateKeyRequest) =
         GenerateKeyResponse(ok = true, key = "demo-key-not-a-real-secret-000000000000000")
 

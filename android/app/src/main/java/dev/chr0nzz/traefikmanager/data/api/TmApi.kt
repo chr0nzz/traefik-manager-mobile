@@ -113,9 +113,6 @@ interface TmApi {
     @GET("api/auth/otp/status")
     suspend fun otpStatus(): OtpStatus
 
-    @POST("api/auth/otp/disable")
-    suspend fun disableOtp(): AuthActionResponse
-
     @POST("api/auth/apikey/generate")
     suspend fun generateApiKey(@Body body: GenerateKeyRequest): GenerateKeyResponse
 
