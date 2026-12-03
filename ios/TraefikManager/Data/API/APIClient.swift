@@ -146,7 +146,7 @@ struct APIClient: Sendable {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await session.data(for: request, delegate: RefuseRedirects.shared)
         } catch let error as URLError {
             throw APIError.unreachable(error.localizedDescription)
         }
@@ -213,3 +213,17 @@ struct APIClient: Sendable {
 }
 
 struct Empty: Codable, Sendable {}
+
+final class RefuseRedirects: NSObject, URLSessionTaskDelegate, Sendable {
+    static let shared = RefuseRedirects()
+
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping @Sendable (URLRequest?) -> Void
+    ) {
+        completionHandler(nil)
+    }
+}

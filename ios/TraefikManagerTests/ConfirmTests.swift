@@ -183,3 +183,90 @@ final class ConfirmRequestTests: XCTestCase {
         }
     }
 }
+
+final class RedirectStubProtocol: URLProtocol {
+    nonisolated(unsafe) static var status = 307
+    nonisolated(unsafe) static var seen: [(host: String, path: String, body: Data)] = []
+
+    override class func canInit(with request: URLRequest) -> Bool { true }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        var body = request.httpBody ?? Data()
+        if body.isEmpty, let stream = request.httpBodyStream {
+            stream.open()
+            var buffer = [UInt8](repeating: 0, count: 4096)
+            while stream.hasBytesAvailable {
+                let read = stream.read(&buffer, maxLength: buffer.count)
+                if read <= 0 { break }
+                body.append(buffer, count: read)
+            }
+            stream.close()
+        }
+        let url = request.url!
+        Self.seen.append((url.host ?? "", url.path, body))
+        if url.host == "tm.example.com" {
+            let target = URL(string: "https://other.example.net\(url.path)")!
+            let response = HTTPURLResponse(url: url, statusCode: Self.status, httpVersion: "HTTP/1.1",
+                                           headerFields: ["Location": target.absoluteString])!
+            var next = URLRequest(url: target)
+            next.httpMethod = request.httpMethod
+            next.httpBody = body
+            next.allHTTPHeaderFields = request.allHTTPHeaderFields
+            client?.urlProtocol(self, wasRedirectedTo: next, redirectResponse: response)
+            client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+            client?.urlProtocol(self, didLoad: Data())
+            client?.urlProtocolDidFinishLoading(self)
+            return
+        }
+        let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
+                                       headerFields: ["Content-Type": "application/json"])!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(#"{"ok":true,"key":"k","agent":{"id":"a1","api_key_raw":"new"}}"#.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
+}
+
+final class RedirectRefusalTests: XCTestCase {
+    private func service() -> LiveService {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [RedirectStubProtocol.self]
+        let client = APIClient(baseURL: URL(string: "https://tm.example.com")!, apiKey: "k", agentId: nil,
+                               languageTag: { nil }, session: URLSession(configuration: configuration))
+        return LiveService(client: client)
+    }
+
+    override func setUp() {
+        super.setUp()
+        RedirectStubProtocol.seen = []
+    }
+
+    func testARedirectIsAnErrorAndThePasswordStaysOnTheServer() async {
+        for status in [301, 302, 307, 308] {
+            RedirectStubProtocol.seen = []
+            RedirectStubProtocol.status = status
+            do {
+                _ = try await service().deleteAgent("a1", confirmation: Confirmation(password: "pw"))
+                XCTFail("expected an error for \(status)")
+            } catch let APIError.http(code, _) {
+                XCTAssertEqual(code, status)
+            } catch {
+                XCTFail("unexpected \(error)")
+            }
+            XCTAssertEqual(RedirectStubProtocol.seen.map(\.host), ["tm.example.com"])
+        }
+    }
+
+    func testARedirectedNewKeyIsNotTakenAsASuccess() async {
+        RedirectStubProtocol.status = 308
+        do {
+            _ = try await service().generateApiKey(deviceName: "phone", confirmation: Confirmation(password: "pw"))
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual(error as? APIError, .http(status: 308, message: nil))
+        }
+        XCTAssertFalse(RedirectStubProtocol.seen.contains { $0.host != "tm.example.com" })
+    }
+}
