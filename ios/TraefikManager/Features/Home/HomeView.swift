@@ -3,7 +3,6 @@ import SwiftUI
 /// The dashboard: verdict, providers, the four signal cards, entry points and runtime. Port of `DashboardScreen`.
 struct HomeView: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var providerFilter: String?
     @State private var editingApp: LauncherApp?
     @State private var infoRoute: String?
@@ -13,7 +12,9 @@ struct HomeView: View {
     @State private var dismissedAdvisory = 0
 
     private var store: DashboardStore { app.dashboard }
-    private var compact: Bool { sizeClass != .regular }
+    @State private var wide = false
+
+    private var compact: Bool { !wide }
 
     var body: some View {
         Group {
@@ -32,6 +33,7 @@ struct HomeView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
+        .measuringWideContent($wide)
         .background(Palette.bg)
         .navigationTitle("Dashboard")
         .toolbar {

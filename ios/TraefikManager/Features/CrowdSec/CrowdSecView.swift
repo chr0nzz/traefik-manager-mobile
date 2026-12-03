@@ -3,15 +3,16 @@ import SwiftUI
 /// CrowdSec alerts (evidence) and decisions (bans) with the analytics desk. Port of `CrowdSecScreen`.
 struct CrowdSecView: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var model = CrowdSecModel()
     @State private var adding: String?
     @State private var pendingDelete: CsDecision?
     @State private var message: String?
+    @State private var wide = false
 
     var body: some View {
         @Bindable var model = model
         content
+            .measuringWideContent($wide)
             .background(Palette.bg)
             .navigationTitle("CrowdSec")
             .searchable(text: $model.query, prompt: Text("Filter by address, scenario, network or path"))
@@ -83,7 +84,7 @@ struct CrowdSecView: View {
                 CrowdSecVerdict(model: model, sources: sources, scenarios: scenarios, span: span)
                 windowRow(span: span)
                 if model.filtersActive { filterBar }
-                CrowdSecDesk(model: model, alerts: alerts, sources: sources, scenarios: scenarios, wide: sizeClass == .regular) {
+                CrowdSecDesk(model: model, alerts: alerts, sources: sources, scenarios: scenarios, wide: wide) {
                     model.toggleFacet($0, $1, app: app)
                 }
                 if !model.countries.isEmpty {

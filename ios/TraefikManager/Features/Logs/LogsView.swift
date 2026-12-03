@@ -3,13 +3,14 @@ import SwiftUI
 /// Access log with analytics and tap-to-filter. Port of `LogsScreen`.
 struct LogsView: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var model = LogsModel()
     @State private var selectedLine: LogLine?
+    @State private var wide = false
 
     var body: some View {
         @Bindable var model = model
         content
+            .measuringWideContent($wide)
             .background(Palette.bg)
             .navigationTitle("Logs")
             .searchable(text: $model.query, prompt: Text("Filter logs"))
@@ -76,10 +77,10 @@ struct LogsView: View {
                     ForEach(logLineSteps, id: \.self) { Text($0.fmt).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                LogSignalCards(window: window, facets: model.facets, compact: sizeClass != .regular) { model.toggleFacet($0, $1) }
+                LogSignalCards(window: window, facets: model.facets, compact: !wide) { model.toggleFacet($0, $1) }
                 RuntimeChips(model: model)
                 if model.geoEnabled && !model.countries.isEmpty {
-                    GeographyCard(countries: model.countries, selected: model.country, limit: sizeClass == .regular ? 8 : 5) { model.toggleCountry($0) }
+                    GeographyCard(countries: model.countries, selected: model.country, limit: wide ? 8 : 5) { model.toggleCountry($0) }
                 }
                 HStack {
                     SectionLabel(text: String(localized: "Access log"))

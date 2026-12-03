@@ -13,7 +13,15 @@ func cardColumnCount(for width: CGFloat) -> Int {
     return max(1, Int((usable + Spacing.md) / (minCardWidth + Spacing.md)))
 }
 
+let wideContentWidth: CGFloat = 600
+
+func isWideContent(_ width: CGFloat) -> Bool { width >= wideContentWidth }
+
 extension View {
+    func measuringWideContent(_ wide: Binding<Bool>) -> some View {
+        onGeometryChange(for: Bool.self) { isWideContent($0.size.width) } action: { wide.wrappedValue = $0 }
+    }
+
     /// Keeps `columns` in step with the width of this view as it resizes.
     func measuringCardColumns(_ columns: Binding<Int>) -> some View {
         onGeometryChange(for: Int.self) { cardColumnCount(for: $0.size.width) } action: { columns.wrappedValue = $0 }
