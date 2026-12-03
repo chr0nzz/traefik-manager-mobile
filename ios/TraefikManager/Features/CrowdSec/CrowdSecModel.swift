@@ -259,7 +259,7 @@ final class CrowdSecModel {
         } catch let APIError.http(status, message) {
             let text = message ?? String(localized: "CrowdSec LAPI unavailable (HTTP \(status))", locale: NumberFormat.locale)
             return CrowdSecSnapshot(decisions: .failed(withHint(text, status: status)), alerts: .failed(text))
-        } catch APIError.unreachable(let detail) {
+        } catch APIError.unreachable(let detail), APIError.connectionLost(let detail) {
             return CrowdSecSnapshot(decisions: .failed(detail), alerts: .failed(detail))
         } catch {
             return await legacy(service: service, full: full)

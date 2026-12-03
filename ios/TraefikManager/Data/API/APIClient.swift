@@ -11,6 +11,7 @@ enum APIError: LocalizedError, Equatable {
     case invalidURL
     case http(status: Int, message: String?)
     case unreachable(String)
+    case connectionLost(String)
     case decoding(String)
     case server(String)
     /// 409 from a delete: the object is still referenced. `routers` / `parents` name the users, `external` the routers from other providers.
@@ -22,7 +23,7 @@ enum APIError: LocalizedError, Equatable {
             String(localized: "The server URL is not valid")
         case let .http(status, message):
             message ?? String(localized: "Server error \(status)", locale: NumberFormat.locale)
-        case let .unreachable(detail):
+        case let .unreachable(detail), let .connectionLost(detail):
             detail
         case let .decoding(detail):
             String(localized: "Unexpected response from the server: \(detail)", locale: NumberFormat.locale)
@@ -141,6 +142,7 @@ struct APIClient: Sendable {
         do {
             (data, response) = try await session.data(for: request)
         } catch let error as URLError {
+            if error.code == .networkConnectionLost { throw APIError.connectionLost(error.localizedDescription) }
             throw APIError.unreachable(error.localizedDescription)
         }
         guard let http = response as? HTTPURLResponse else { return data }
@@ -194,3 +196,12 @@ struct APIClient: Sendable {
 }
 
 struct Empty: Codable, Sendable {}
+
+extension APIError {
+    var lostDuringRestart: Bool {
+        switch self {
+        case .http(502, nil), .http(504, nil), .connectionLost: true
+        default: false
+        }
+    }
+}
