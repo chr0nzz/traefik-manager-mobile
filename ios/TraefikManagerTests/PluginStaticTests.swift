@@ -124,6 +124,17 @@ final class PluginStaticTests: XCTestCase {
         XCTAssertEqual(SystemForm.read(nil).data(showGlobalAlias: true)["global_alias_headers"], .string(""))
     }
 
+    func testSystemFormSendsThePluginEngineAndTheGlobalStrategyTogether() throws {
+        let root = try JSONDecoder().decode(JSONObject.self, from: Data(#"{"global":{"aliasHeadersStrategy":"keep"}}"#.utf8))
+        var form = SystemForm.read(root)
+        form.pluginRuntime = "v2"
+        let body = form.data(send38: true, showGlobalAlias: true)
+        XCTAssertEqual(body["plugin_runtime"], .string("v2"))
+        XCTAssertEqual(body["global_alias_headers"], .string("keep"))
+        XCTAssertNil(form.data()["plugin_runtime"])
+        XCTAssertNil(form.data()["global_alias_headers"])
+    }
+
     func testEntrypointOffersKeepAndTheInheritedLabelWhenAGlobalValueIsSet() {
         XCTAssertEqual(HeaderStrategy.alias.options(globalValue: "", current: "").map(\.value), ["", "delete", "reject"])
         XCTAssertEqual(HeaderStrategy.alias.options(globalValue: "delete", current: "").map(\.value), ["", "keep", "delete", "reject"])

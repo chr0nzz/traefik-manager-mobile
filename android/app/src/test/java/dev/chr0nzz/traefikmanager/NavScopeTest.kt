@@ -293,6 +293,17 @@ class StaticSectionFormTest {
     }
 
     @Test
+    fun `the system form sends the plugin engine and the global strategy together`() {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(
+            """{"global": {"aliasHeadersStrategy": "keep"}, "experimental": {"plugins": {}}}""",
+        ) as kotlinx.serialization.json.JsonObject
+        val body = SystemForm.read(root).copy(pluginRuntime = "v2").data(send38 = true, showGlobalAlias = true)
+        assertEquals(JsonPrimitive("v2"), body["plugin_runtime"])
+        assertEquals(JsonPrimitive("keep"), body["global_alias_headers"])
+        assertEquals(listOf("", "keep", "delete", "reject"), labelsOf(HeaderStrategy.ALIAS.options("", "keep")))
+    }
+
+    @Test
     fun `an entry point offers Keep and the inherited label when a global value is set`() {
         assertEquals(listOf("", "delete", "reject"), labelsOf(HeaderStrategy.ALIAS.options("", "")))
         assertEquals(listOf("", "keep", "delete", "reject"), labelsOf(HeaderStrategy.ALIAS.options("delete", "")))
