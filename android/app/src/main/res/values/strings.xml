@@ -1992,6 +1992,8 @@
     <string name="static_api_enabled_body">Traefik Manager reads routes, services and middlewares from this API. With it off those tabs are empty.</string>
     <string name="agent_agent_url">Agent URL</string>
     <string name="agent_where_the_manager_reaches_this_agent">Where the manager reaches this agent, for example http://host:8090</string>
+    <string name="agent_current_key">Current agent key</string>
+    <string name="agent_current_key_help">The key this agent uses now. Needed to change its URL.</string>
     <string name="agent_listen_port">Listen port</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT on the agent. Blank keeps its default.</string>
     <string name="agent_rate_limit">Rate limit</string>
@@ -2046,6 +2048,7 @@
     <string name="agent_git_note">Git backup for this agent is configured in the web UI.</string>
     <string name="agent_error_gone">That agent is no longer registered</string>
     <string name="agent_error_required">Name and URL are required</string>
+    <string name="agent_error_current_key">Enter the agent\'s current key to change its URL</string>
     <string name="agent_nothing_to_save">Nothing to save</string>
     <string name="agent_saved">Agent saved</string>
     <string name="agent_error_save">Could not save the agent</string>

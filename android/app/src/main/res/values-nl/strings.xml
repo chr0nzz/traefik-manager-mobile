@@ -1816,6 +1816,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt-productie</string>
     <string name="static_api_enabled_body">Traefik Manager leest routes, services en middlewares uit deze API. Als die uit staat, zijn die tabbladen leeg.</string>
     <string name="agent_where_the_manager_reaches_this_agent">Waar de manager deze agent bereikt, bijvoorbeeld http://host:8090</string>
+    <string name="agent_current_key">Huidige agentsleutel</string>
+    <string name="agent_current_key_help">De sleutel die deze agent nu gebruikt. Nodig om de URL te wijzigen.</string>
     <string name="agent_listen_port">Luisterpoort</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT op de agent. Leeg behoudt de standaardwaarde.</string>
     <string name="agent_rate_limit">Snelheidslimiet</string>
@@ -1857,6 +1859,7 @@
     <string name="agent_git_note">Git-back-up voor deze agent wordt ingesteld in de web-UI.</string>
     <string name="agent_error_gone">Die agent is niet meer geregistreerd</string>
     <string name="agent_error_required">Naam en URL zijn verplicht</string>
+    <string name="agent_error_current_key">Voer de huidige sleutel van de agent in om de URL te wijzigen</string>
     <string name="agent_nothing_to_save">Niets om op te slaan</string>
     <string name="agent_saved">Agent opgeslagen</string>
     <string name="agent_error_save">Agent opslaan mislukt</string>

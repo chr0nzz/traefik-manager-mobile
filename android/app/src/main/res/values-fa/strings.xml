@@ -1857,6 +1857,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt production</string>
     <string name="static_api_enabled_body">Traefik Manager مسیرها، سرویس‌ها و میان‌افزارها را از این API می‌خواند. اگر خاموش باشد، این زبانه‌ها خالی هستند.</string>
     <string name="agent_where_the_manager_reaches_this_agent">آدرسی که Traefik Manager از آن به این ایجنت می‌رسد، مثلاً http://host:8090</string>
+    <string name="agent_current_key">کلید فعلی ایجنت</string>
+    <string name="agent_current_key_help">کلیدی که این ایجنت اکنون استفاده می‌کند. برای تغییر URL آن لازم است.</string>
     <string name="agent_listen_port">پورت شنود</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT روی ایجنت. اگر خالی بماند، مقدار پیش‌فرض آن حفظ می‌شود.</string>
     <string name="agent_rate_limit">محدودیت نرخ</string>
@@ -1898,6 +1900,7 @@
     <string name="agent_git_note">پشتیبان‌گیری Git برای این ایجنت در رابط وب پیکربندی می‌شود.</string>
     <string name="agent_error_gone">آن ایجنت دیگر ثبت نشده است</string>
     <string name="agent_error_required">نام و URL الزامی هستند</string>
+    <string name="agent_error_current_key">برای تغییر URL، کلید فعلی ایجنت را وارد کنید</string>
     <string name="agent_nothing_to_save">چیزی برای ذخیره نیست</string>
     <string name="agent_saved">ایجنت ذخیره شد</string>
     <string name="agent_error_save">ایجنت ذخیره نشد</string>

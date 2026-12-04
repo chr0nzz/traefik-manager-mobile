@@ -1720,6 +1720,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt 生产环境</string>
     <string name="static_api_enabled_body">Traefik Manager 从此 API 读取路由、服务和中间件。关闭后，这些标签页将为空。</string>
     <string name="agent_where_the_manager_reaches_this_agent">Traefik Manager 访问此 Agent 的地址，例如 http://host:8090</string>
+    <string name="agent_current_key">当前 Agent 密钥</string>
+    <string name="agent_current_key_help">此 Agent 当前使用的密钥。更改其 URL 时需要。</string>
     <string name="agent_listen_port">监听端口</string>
     <string name="agent_tma_port_on_the_agent_blank">Agent 上的 TMA_PORT。留空则保持默认值。</string>
     <string name="agent_rate_limit">速率限制</string>
@@ -1761,6 +1763,7 @@
     <string name="agent_git_note">此 Agent 的 Git 备份在 Web 界面中配置。</string>
     <string name="agent_error_gone">该 Agent 已不再注册</string>
     <string name="agent_error_required">名称和 URL 为必填项</string>
+    <string name="agent_error_current_key">请输入此 Agent 的当前密钥以更改其 URL</string>
     <string name="agent_nothing_to_save">没有可保存的内容</string>
     <string name="agent_saved">Agent 已保存</string>
     <string name="agent_error_save">无法保存 Agent</string>

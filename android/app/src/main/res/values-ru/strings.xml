@@ -1954,6 +1954,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt production</string>
     <string name="static_api_enabled_body">Traefik Manager читает маршруты, сервисы и middleware из этого API. Если он отключён, эти вкладки пусты.</string>
     <string name="agent_where_the_manager_reaches_this_agent">Адрес, по которому менеджер обращается к этому агенту, например http://host:8090</string>
+    <string name="agent_current_key">Текущий ключ агента</string>
+    <string name="agent_current_key_help">Ключ, который этот агент использует сейчас. Нужен для изменения его URL.</string>
     <string name="agent_listen_port">Порт прослушивания</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT на агенте. Если поле пустое, остаётся значение по умолчанию.</string>
     <string name="agent_rate_limit">Ограничение частоты</string>
@@ -1995,6 +1997,7 @@
     <string name="agent_git_note">Резервное копирование в Git для этого агента настраивается в веб-интерфейсе.</string>
     <string name="agent_error_gone">Этот агент больше не зарегистрирован</string>
     <string name="agent_error_required">Имя и URL обязательны</string>
+    <string name="agent_error_current_key">Введите текущий ключ агента, чтобы изменить его URL</string>
     <string name="agent_nothing_to_save">Нечего сохранять</string>
     <string name="agent_saved">Агент сохранён</string>
     <string name="agent_error_save">Не удалось сохранить агента</string>

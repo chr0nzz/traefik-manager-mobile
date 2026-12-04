@@ -7,6 +7,7 @@ import dev.chr0nzz.traefikmanager.data.model.AgentHealth
 import dev.chr0nzz.traefikmanager.data.model.AgentConfig
 import dev.chr0nzz.traefikmanager.data.model.AgentMutationResponse
 import dev.chr0nzz.traefikmanager.data.model.AgentConfigsResponse
+import dev.chr0nzz.traefikmanager.data.model.AgentUrl
 import dev.chr0nzz.traefikmanager.data.model.AgentsResponse
 import dev.chr0nzz.traefikmanager.data.model.CreateAgentRequest
 import dev.chr0nzz.traefikmanager.data.model.ApiKeyEntry
@@ -120,7 +121,10 @@ import dev.chr0nzz.traefikmanager.data.model.WebhookTestRequest
 import dev.chr0nzz.traefikmanager.data.model.WebhookTestResult
 import dev.chr0nzz.traefikmanager.data.model.TestConnectionRequest
 import dev.chr0nzz.traefikmanager.data.model.TestConnectionResult
+import dev.chr0nzz.traefikmanager.data.model.fail
+import dev.chr0nzz.traefikmanager.R
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.add
@@ -758,6 +762,12 @@ class DemoApi : TmApi {
 
     override suspend fun updateAgent(agentId: String, body: JsonObject): OkResponse {
         settle()
+        val url = (body["url"] as? JsonPrimitive)?.contentOrNull
+        val stored = agentConfigs().agents.firstOrNull { it.id == agentId }?.url
+        val key = (body["current_api_key"] as? JsonPrimitive)?.contentOrNull
+        if (url != null && stored != null && AgentUrl.changed(url, stored) && key.isNullOrBlank()) {
+            fail(null, R.string.agent_error_current_key)
+        }
         return OkResponse(ok = true)
     }
 
@@ -777,12 +787,20 @@ class DemoApi : TmApi {
     override suspend fun agentConfigs() = AgentConfigsResponse(
         agents = listOf(
             AgentConfig(
-                id = "edge",
-                name = "Edge",
-                url = "http://edge.example.com:8090",
+                id = "demo-agent-1",
+                name = "vps-frankfurt",
+                url = "https://agent-fra.example.com:8090",
                 traefikApiUrl = "http://traefik:8080",
                 configPath = "/app/config",
                 restartMethod = "proxy",
+                traefikContainer = "traefik",
+            ),
+            AgentConfig(
+                id = "demo-agent-2",
+                name = "vps-nyc",
+                url = "https://agent-nyc.example.com:8090",
+                configPath = "/app/config",
+                restartMethod = "socket",
                 traefikContainer = "traefik",
             ),
         ),

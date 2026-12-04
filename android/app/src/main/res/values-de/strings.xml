@@ -1815,6 +1815,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt (Produktion)</string>
     <string name="static_api_enabled_body">Traefik Manager liest Routen, Services und Middlewares aus dieser API. Ist sie aus, sind diese Tabs leer.</string>
     <string name="agent_where_the_manager_reaches_this_agent">Wo der Manager diesen Agent erreicht, zum Beispiel http://host:8090</string>
+    <string name="agent_current_key">Aktueller Agent-Schlüssel</string>
+    <string name="agent_current_key_help">Der Schlüssel, den dieser Agent derzeit verwendet. Nötig, um seine URL zu ändern.</string>
     <string name="agent_listen_port">Listen-Port</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT auf dem Agent. Leer lassen für den Standardwert.</string>
     <string name="agent_rate_limit">Rate-Limit</string>
@@ -1856,6 +1858,7 @@
     <string name="agent_git_note">Das Git-Backup für diesen Agent wird in der Web-UI eingerichtet.</string>
     <string name="agent_error_gone">Dieser Agent ist nicht mehr registriert</string>
     <string name="agent_error_required">Name und URL sind erforderlich</string>
+    <string name="agent_error_current_key">Gib den aktuellen Schlüssel des Agents ein, um seine URL zu ändern</string>
     <string name="agent_nothing_to_save">Nichts zu speichern</string>
     <string name="agent_saved">Agent gespeichert</string>
     <string name="agent_error_save">Agent konnte nicht gespeichert werden</string>

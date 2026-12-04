@@ -1953,6 +1953,8 @@
     <string name="static_ca_placeholder">Produkční Let\'s Encrypt</string>
     <string name="static_api_enabled_body">Traefik Manager načítá trasy, služby a middleware z tohoto API. Když je vypnuté, jsou tyto karty prázdné.</string>
     <string name="agent_where_the_manager_reaches_this_agent">Adresa, přes kterou se Traefik Manager spojí s tímto agentem, například http://host:8090</string>
+    <string name="agent_current_key">Aktuální klíč agenta</string>
+    <string name="agent_current_key_help">Klíč, který tento agent nyní používá. Je potřeba ke změně jeho URL.</string>
     <string name="agent_listen_port">Naslouchací port</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT na agentovi. Prázdné ponechá výchozí hodnotu.</string>
     <string name="agent_rate_limit">Limit požadavků</string>
@@ -1995,6 +1997,7 @@
     <string name="agent_git_note">Záloha do Gitu se pro tohoto agenta nastavuje ve webovém rozhraní.</string>
     <string name="agent_error_gone">Tento agent už není registrován</string>
     <string name="agent_error_required">Název a URL jsou povinné</string>
+    <string name="agent_error_current_key">Pro změnu URL zadejte aktuální klíč agenta</string>
     <string name="agent_nothing_to_save">Není co uložit</string>
     <string name="agent_saved">Agent uložen</string>
     <string name="agent_error_save">Agenta se nepodařilo uložit</string>

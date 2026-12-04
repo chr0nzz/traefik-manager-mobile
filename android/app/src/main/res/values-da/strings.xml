@@ -1816,6 +1816,8 @@
     <string name="static_ca_placeholder">Let\'s Encrypt-produktion</string>
     <string name="static_api_enabled_body">Traefik Manager læser ruter, services og middlewares fra dette API. Er det slået fra, er de faner tomme.</string>
     <string name="agent_where_the_manager_reaches_this_agent">Hvor manageren når denne agent, f.eks. http://host:8090</string>
+    <string name="agent_current_key">Nuværende agentnøgle</string>
+    <string name="agent_current_key_help">Den nøgle, agenten bruger nu. Nødvendig for at ændre dens URL.</string>
     <string name="agent_listen_port">Lytteport</string>
     <string name="agent_tma_port_on_the_agent_blank">TMA_PORT på agenten. Lad feltet stå tomt for at beholde standarden.</string>
     <string name="agent_rate_limit">Rate limit</string>
@@ -1857,6 +1859,7 @@
     <string name="agent_git_note">Git-backup for denne agent konfigureres i web-UI\'et.</string>
     <string name="agent_error_gone">Den agent er ikke længere registreret</string>
     <string name="agent_error_required">Navn og URL er påkrævet</string>
+    <string name="agent_error_current_key">Indtast agentens nuværende nøgle for at ændre dens URL</string>
     <string name="agent_nothing_to_save">Intet at gemme</string>
     <string name="agent_saved">Agent gemt</string>
     <string name="agent_error_save">Kunne ikke gemme agenten</string>
