@@ -217,8 +217,8 @@ private struct ProviderRouteCard: View {
         HStack(spacing: Spacing.xs) {
             Image(systemName: icon).font(.system(size: 11)).foregroundStyle(Palette.muted)
                 .flipsForRightToLeftLayoutDirection(icon == "arrow.turn.down.right")
-            Text(value).font(.caption.monospaced()).foregroundStyle(color).lineLimit(1)
-            if let extra { Text(extra).font(.caption2.monospaced()).foregroundStyle(Palette.muted) }
+            Text(Bidi.contentOrLtr(value)).font(.caption.monospaced()).foregroundStyle(color).lineLimit(1)
+            if let extra { Text(Bidi.ltr(extra)).font(.caption2.monospaced()).foregroundStyle(Palette.muted) }
         }
     }
 }

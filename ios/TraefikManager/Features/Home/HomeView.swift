@@ -269,6 +269,7 @@ struct ProviderChips: View {
 }
 
 private struct SignalCardView: View {
+    @Environment(\.layoutDirection) private var direction
     let card: SignalCard
     let compact: Bool
 
@@ -305,7 +306,7 @@ private struct SignalCardView: View {
                     }
                 }
             }
-            Text(card.sub)
+            Text(Bidi.list(card.sub, direction: direction))
                 .font(.caption.monospaced())
                 .foregroundStyle(Palette.muted)
                 .lineLimit(1)
@@ -365,6 +366,7 @@ private struct EntrypointsCard: View {
 }
 
 private struct EntrypointRowView: View {
+    @Environment(\.layoutDirection) private var direction
     let row: EntrypointRow
     private let protoWidth: CGFloat = 50
 
@@ -399,13 +401,13 @@ private struct EntrypointRowView: View {
                 }
             }
             HStack(spacing: Spacing.sm) {
-                Text(row.address)
+                Text(Bidi.ltr(row.address))
                     .font(.caption2.monospaced())
                     .foregroundStyle(Palette.muted)
                 SignalStrip(cells: row.cells, cellSize: 4)
             }
             .padding(.leading, protoWidth + Spacing.sm)
-            Text(row.facts)
+            Text(Bidi.list(row.facts, direction: direction))
                 .font(.caption2.monospaced())
                 .foregroundStyle(Palette.muted)
                 .lineLimit(1)

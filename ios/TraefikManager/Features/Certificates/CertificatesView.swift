@@ -265,7 +265,7 @@ private struct CertCard: View {
             if !cert.extraDomains.isEmpty {
                 let shown = expanded ? cert.extraDomains : Array(cert.extraDomains.prefix(2))
                 ForEach(shown, id: \.self) { domain in
-                    Text(domain).font(.caption2.monospaced()).foregroundStyle(Palette.muted)
+                    Text(Bidi.contentOrLtr(domain)).font(.caption2.monospaced()).foregroundStyle(Palette.muted)
                 }
                 if cert.extraDomains.count > 2 {
                     Button(expanded ? String(localized: "Show less") : String(localized: "+\(cert.extraDomains.count - 2) more", locale: NumberFormat.locale)) {
