@@ -41,6 +41,7 @@ data class StaticConfigUiState(
     val traefik38: Boolean = false,
 ) {
     val headerStrategy: HeaderStrategy get() = HeaderStrategy.forVersion(traefikVersion)
+    val supportsGlobalAlias: Boolean get() = HeaderStrategy.supportsGlobal(traefikVersion)
     val entrypoints: List<Pair<String, JsonObject>> get() = StaticEntries.entrypoints(parsed)
     val resolvers: List<Pair<String, JsonObject>> get() = StaticEntries.resolvers(parsed)
     val plugins: List<Triple<String, String, Boolean>> get() = StaticEntries.plugins(parsed)

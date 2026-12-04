@@ -884,6 +884,9 @@
         <item quantity="many">недоступно %1$d из %2$d серверов</item>
     </plurals>
     <string name="static_option_keep_default">Оставить (по умолчанию)</string>
+    <string name="static_option_use_global_default">Использовать глобальное значение по умолчанию (%1$s)</string>
+    <string name="static_option_alias_keep">Оставить - разрешить заголовки-псевдонимы</string>
+    <string name="static_global_alias_help">Значение по умолчанию для всех точек входа, включая внутренние. Точка входа с собственным значением его переопределяет.</string>
     <string name="static_option_alias_delete">Удалить - убирать заголовки-псевдонимы</string>
     <string name="static_option_alias_reject">Отклонить: 400 для заголовков-псевдонимов</string>
     <string name="static_option_underscore_delete">Удалить - убирать заголовки с подчёркиванием</string>
@@ -2381,6 +2384,9 @@
     <string name="routes_form_backend_timeouts">Тайм-ауты бэкенда (необязательно)</string>
     <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Закрывает соединение с бэкендом, если в течение этого времени нет ни чтения, ни записи.</string>
     <string name="routes_form_cert_names">Имена в сертификате бэкенда</string>
+    <string name="routes_router_timeouts">Тайм-ауты роутера</string>
+    <string name="routes_backend_timeouts">Тайм-ауты бэкенда</string>
+    <string name="routes_timeouts_value">чтение %1$s, запись %2$s</string>
     <string name="routes_form_cert_names_help">Traefik 3.8+. По одному в строке. Сертификат бэкенда должен содержать одно из них. Значение с двоеточием сопоставляется как URI.</string>
     <string name="services_form_stream_body">Передавать тело запроса зеркалам потоком (Traefik 3.8+)</string>
     <string name="static_reuse_key">Повторно использовать закрытый ключ при продлении</string>

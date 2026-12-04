@@ -109,6 +109,47 @@ final class PluginStaticTests: XCTestCase {
         XCTAssertEqual(HeaderStrategy.allCases.filter(\.editable), [.alias, .underscore])
     }
 
+    func testGlobalFieldNeedsTraefik3717() {
+        for version in ["3.7.17", "v3.7.18", "3.8.0-rc.1", "4.0.0"] { XCTAssertTrue(HeaderStrategy.supportsGlobal(version), version) }
+        for version in ["3.7.16", "3.6.25", "2.11.61", "master", "3.7", ""] { XCTAssertFalse(HeaderStrategy.supportsGlobal(version), version) }
+        XCTAssertFalse(HeaderStrategy.supportsGlobal(nil))
+    }
+
+    func testSystemFormSendsTheGlobalStrategyOnlyWhenShown() throws {
+        let root = try JSONDecoder().decode(JSONObject.self, from: Data(#"{"global":{"aliasHeadersStrategy":"reject"}}"#.utf8))
+        let form = SystemForm.read(root)
+        XCTAssertEqual(form.globalAliasHeaders, "reject")
+        XCTAssertEqual(form.data(showGlobalAlias: true)["global_alias_headers"], .string("reject"))
+        XCTAssertNil(form.data(showGlobalAlias: false)["global_alias_headers"])
+        XCTAssertEqual(SystemForm.read(nil).data(showGlobalAlias: true)["global_alias_headers"], .string(""))
+    }
+
+    func testSystemFormSendsThePluginEngineAndTheGlobalStrategyTogether() throws {
+        let root = try JSONDecoder().decode(JSONObject.self, from: Data(#"{"global":{"aliasHeadersStrategy":"keep"}}"#.utf8))
+        var form = SystemForm.read(root)
+        form.pluginRuntime = "v2"
+        let body = form.data(send38: true, showGlobalAlias: true)
+        XCTAssertEqual(body["plugin_runtime"], .string("v2"))
+        XCTAssertEqual(body["global_alias_headers"], .string("keep"))
+        XCTAssertNil(form.data()["plugin_runtime"])
+        XCTAssertNil(form.data()["global_alias_headers"])
+    }
+
+    func testEntrypointOffersKeepAndTheInheritedLabelWhenAGlobalValueIsSet() {
+        XCTAssertEqual(HeaderStrategy.alias.options(globalValue: "", current: "").map(\.value), ["", "delete", "reject"])
+        XCTAssertEqual(HeaderStrategy.alias.options(globalValue: "delete", current: "").map(\.value), ["", "keep", "delete", "reject"])
+        XCTAssertEqual(HeaderStrategy.alias.options(globalValue: "", current: "keep").map(\.value), ["", "keep", "delete", "reject"])
+        XCTAssertEqual(HeaderStrategy.underscore.options(globalValue: "", current: "keep").map(\.value), ["", "keep", "delete", "reject"])
+        XCTAssertEqual(HeaderStrategy.underscore.options(globalValue: "delete", current: "").map(\.value), ["", "delete", "reject"])
+        XCTAssertNotEqual(HeaderStrategy.alias.options(globalValue: "delete", current: "")[0], HeaderStrategy.alias.options(globalValue: "", current: "")[0])
+    }
+
+    func testAnExplicitKeepIsReadAndSentBack() throws {
+        let form = try entrypoint(#"{"aliasHeadersStrategy":"keep"}"#)
+        XCTAssertEqual(form.headersStrategy, "keep")
+        XCTAssertEqual(form.data(strategy: .alias)["underscore_headers"], .string("keep"))
+    }
+
     func testEachHeaderStrategyOffersItsOwnWordingAndTheSameValues() {
         XCTAssertEqual(HeaderStrategy.alias.options.map(\.value), ["", "delete", "reject"])
         XCTAssertEqual(HeaderStrategy.underscore.options.map(\.value), ["", "delete", "reject"])

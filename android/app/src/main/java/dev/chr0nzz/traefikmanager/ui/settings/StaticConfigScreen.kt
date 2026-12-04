@@ -117,6 +117,7 @@ fun StaticConfigScreen(
         is StaticEditing.Entrypoint -> EntrypointSheet(
             initial = open.form,
             headerStrategy = state.headerStrategy,
+            globalAliasHeaders = state.system.globalAliasHeaders,
             adding = open.adding,
             busy = state.busy,
             error = formError?.asString(),
@@ -195,9 +196,18 @@ fun StaticConfigScreen(
         StaticEditing.System -> SystemSheet(
             initial = state.system,
             show38 = state.system.shows38(state.traefik38),
+            showGlobalAlias = state.supportsGlobalAlias,
             busy = state.busy,
             error = formError?.asString(),
-            onSave = { form -> stage(StaticSections.SYSTEM, "set", "", "", form.data(state.system.shows38(state.traefik38))) },
+            onSave = { form ->
+                stage(
+                    StaticSections.SYSTEM,
+                    "set",
+                    "",
+                    "",
+                    form.data(send38 = state.system.shows38(state.traefik38), showGlobalAlias = state.supportsGlobalAlias),
+                )
+            },
             onDismiss = { editing = null; formError = null },
         )
         null -> Unit

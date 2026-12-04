@@ -13,6 +13,7 @@ import dev.chr0nzz.traefikmanager.data.store.decodeScopes
 import dev.chr0nzz.traefikmanager.data.store.encodeScopes
 import org.junit.Assert.assertEquals
 import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -267,6 +268,56 @@ class StaticSectionFormTest {
         assertEquals(true, form.sendUsage)
         assertEquals(true, form.stInsecure)
         assertEquals("/certs/ca.pem", form.stRootCAs)
+    }
+
+    private fun labelsOf(options: List<Pair<String, dev.chr0nzz.traefikmanager.data.model.UiText>>) = options.map { it.first }
+
+    @Test
+    fun `the global field needs Traefik 3_7_17`() {
+        listOf("3.7.17", "v3.7.18", "3.8.0-rc.1", "4.0.0").forEach { assertTrue(it, HeaderStrategy.supportsGlobal(it)) }
+        listOf("3.7.16", "3.6.25", "2.11.61", "master", "3.7", "").forEach { assertFalse(it, HeaderStrategy.supportsGlobal(it)) }
+        assertFalse(HeaderStrategy.supportsGlobal(null))
+    }
+
+    @Test
+    fun `the system form sends the global strategy only when shown`() {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement("""{"global": {"aliasHeadersStrategy": "reject"}}""") as kotlinx.serialization.json.JsonObject
+        val form = SystemForm.read(root)
+        assertEquals("reject", form.globalAliasHeaders)
+        assertEquals(JsonPrimitive("reject"), form.data(showGlobalAlias = true)["global_alias_headers"])
+        assertFalse(form.data(showGlobalAlias = false).containsKey("global_alias_headers"))
+        assertEquals(
+            JsonPrimitive(""),
+            SystemForm.read(null).data(showGlobalAlias = true)["global_alias_headers"],
+        )
+    }
+
+    @Test
+    fun `the system form sends the plugin engine and the global strategy together`() {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(
+            """{"global": {"aliasHeadersStrategy": "keep"}, "experimental": {"plugins": {}}}""",
+        ) as kotlinx.serialization.json.JsonObject
+        val body = SystemForm.read(root).copy(pluginRuntime = "v2").data(send38 = true, showGlobalAlias = true)
+        assertEquals(JsonPrimitive("v2"), body["plugin_runtime"])
+        assertEquals(JsonPrimitive("keep"), body["global_alias_headers"])
+        assertEquals(listOf("", "keep", "delete", "reject"), labelsOf(HeaderStrategy.ALIAS.options("", "keep")))
+    }
+
+    @Test
+    fun `an entry point offers Keep and the inherited label when a global value is set`() {
+        assertEquals(listOf("", "delete", "reject"), labelsOf(HeaderStrategy.ALIAS.options("", "")))
+        assertEquals(listOf("", "keep", "delete", "reject"), labelsOf(HeaderStrategy.ALIAS.options("delete", "")))
+        assertEquals(listOf("", "keep", "delete", "reject"), labelsOf(HeaderStrategy.ALIAS.options("", "keep")))
+        assertEquals(listOf("", "keep", "delete", "reject"), labelsOf(HeaderStrategy.UNDERSCORE.options("", "keep")))
+        assertEquals(listOf("", "delete", "reject"), labelsOf(HeaderStrategy.UNDERSCORE.options("delete", "")))
+        assertTrue(HeaderStrategy.ALIAS.options("delete", "")[0] != HeaderStrategy.ALIAS.options("", "")[0])
+    }
+
+    @Test
+    fun `an explicit keep is read and sent back`() {
+        val form = entrypoint("""{"aliasHeadersStrategy": "keep"}""")
+        assertEquals("keep", form.headersStrategy)
+        assertEquals(JsonPrimitive("keep"), form.data(HeaderStrategy.ALIAS)["underscore_headers"])
     }
 
     @Test

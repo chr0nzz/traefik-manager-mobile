@@ -27,9 +27,9 @@ enum StatusFilter: String, CaseIterable, Identifiable {
 /// Routes list with search and filters. Port of `RoutesScreen` / `RoutesViewModel`.
 struct RoutesView: View {
     @Environment(AppModel.self) private var app
-    @State private var query = ""
-    @State private var protocolFilter: ProtocolFilter = .all
-    @State private var statusFilter: StatusFilter = .all
+    @Kept("routes.query") private var query = ""
+    @Kept("routes.protocol") private var protocolFilter: ProtocolFilter = .all
+    @Kept("routes.status") private var statusFilter: StatusFilter = .all
     @State private var message: String?
     @State private var columns = 1
     @State private var opened: String? = DebugLaunch.route
@@ -286,9 +286,9 @@ struct RouteCard: View {
         HStack(spacing: Spacing.xs) {
             Image(systemName: icon).font(.system(size: 11)).foregroundStyle(Palette.muted)
                 .flipsForRightToLeftLayoutDirection(icon == "arrow.turn.down.right")
-            Text(value).font(.caption.monospaced()).foregroundStyle(color).lineLimit(1)
+            Text(Bidi.contentOrLtr(value)).font(.caption.monospaced()).foregroundStyle(color).lineLimit(1)
             if let extra {
-                Text(extra).font(.caption2.monospaced()).foregroundStyle(Palette.muted)
+                Text(Bidi.ltr(extra)).font(.caption2.monospaced()).foregroundStyle(Palette.muted)
             }
         }
     }

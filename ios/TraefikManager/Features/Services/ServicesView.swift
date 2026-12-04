@@ -27,10 +27,10 @@ enum ServiceStatusFilter: CaseIterable, Identifiable {
 /// Services with health, backends and providers. Port of `ServicesScreen`.
 struct ServicesView: View {
     @Environment(AppModel.self) private var app
-    @State private var query = ""
-    @State private var status: ServiceStatusFilter = .all
-    @State private var proto: ServiceProtocol?
-    @State private var provider: String?
+    @Kept("services.query") private var query = ""
+    @Kept("services.status") private var status: ServiceStatusFilter = .all
+    @Kept("services.protocol") private var proto: ServiceProtocol? = nil
+    @Kept("services.provider") private var provider: String? = nil
     @State private var creating = DebugLaunch.form == "new-svc"
     @State private var message: String?
     @State private var columns = 1
@@ -230,9 +230,9 @@ struct ServiceCard: View {
             } else if let first = row.servers.first {
                 HStack(spacing: Spacing.xs) {
                     Image(systemName: "arrow.turn.down.right").font(.system(size: 11)).foregroundStyle(Palette.muted).flipsForRightToLeftLayoutDirection(true)
-                    Text(first.target).font(.caption.monospaced()).foregroundStyle(Palette.green).lineLimit(1)
+                    Text(Bidi.contentOrLtr(first.target)).font(.caption.monospaced()).foregroundStyle(Palette.green).lineLimit(1)
                     if row.servers.count > 1 {
-                        Text(verbatim: "+\(row.servers.count - 1)").font(.caption2.monospaced()).foregroundStyle(Palette.muted)
+                        Text(verbatim: Bidi.ltr("+\(row.servers.count - 1)")).font(.caption2.monospaced()).foregroundStyle(Palette.muted)
                     }
                 }
             }

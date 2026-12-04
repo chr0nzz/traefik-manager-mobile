@@ -1112,6 +1112,9 @@ private val DEMO_STATIC = """
     api:
       dashboard: true
 
+    global:
+      aliasHeadersStrategy: delete
+
     entryPoints:
       web:
         address: ":80"
@@ -1144,6 +1147,7 @@ private val DEMO_STATIC = """
 
 private val DEMO_STATIC_PARSED = buildJsonObject {
     put("api", buildJsonObject { put("dashboard", true) })
+    put("global", buildJsonObject { put("aliasHeadersStrategy", "delete") })
     put(
         "entryPoints",
         buildJsonObject {

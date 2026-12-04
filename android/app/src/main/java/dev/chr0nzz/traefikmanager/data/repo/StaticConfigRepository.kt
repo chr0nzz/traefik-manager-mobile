@@ -10,6 +10,7 @@ import dev.chr0nzz.traefikmanager.data.model.StaticConfigResponse
 import dev.chr0nzz.traefikmanager.data.model.StaticSaveRequest
 import dev.chr0nzz.traefikmanager.data.model.StaticSectionRequest
 import dev.chr0nzz.traefikmanager.data.model.StaticSectionResponse
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.serialization.json.Json
@@ -63,9 +64,12 @@ class StaticConfigRepository @Inject constructor(
         try {
             apiProvider.api().restartTraefik()
         } catch (exception: HttpException) {
-            if (exception.code() !in setOf(502, 504)) {
-                failHttp(message(exception), R.string.error_the_restart_failed, exception.code())
+            val message = message(exception)
+            if (!RestartDrop.proxyReply(exception.code(), message)) {
+                failHttp(message, R.string.error_the_restart_failed, exception.code())
             }
+        } catch (exception: IOException) {
+            if (!RestartDrop.dropped(exception)) throw exception
         }
     }
 

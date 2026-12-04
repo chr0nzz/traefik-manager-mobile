@@ -838,6 +838,9 @@
         <item quantity="other">%1$d von %2$d Servern ausgefallen</item>
     </plurals>
     <string name="static_option_keep_default">Behalten (Standard)</string>
+    <string name="static_option_use_global_default">Globalen Standardwert verwenden (%1$s)</string>
+    <string name="static_option_alias_keep">Behalten - Alias-Header zulassen</string>
+    <string name="static_global_alias_help">Der Standardwert für jeden Entrypoint, auch die internen. Ein Entrypoint mit eigenem Wert überschreibt ihn.</string>
     <string name="static_option_alias_delete">Löschen - Alias-Header herausfiltern</string>
     <string name="static_option_alias_reject">Ablehnen - 400 bei Alias-Headern</string>
     <string name="static_option_underscore_delete">Löschen - Header mit Unterstrich herausfiltern</string>
@@ -2213,6 +2216,9 @@
     <string name="routes_form_backend_timeouts">Backend-Timeouts (optional)</string>
     <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Schließt die Backend-Verbindung, wenn so lange nichts gelesen oder geschrieben wird.</string>
     <string name="routes_form_cert_names">Backend-Zertifikatsnamen</string>
+    <string name="routes_router_timeouts">Router-Timeouts</string>
+    <string name="routes_backend_timeouts">Backend-Timeouts</string>
+    <string name="routes_timeouts_value">Lesen %1$s, Schreiben %2$s</string>
     <string name="routes_form_cert_names_help">Traefik 3.8+. Einer pro Zeile. Das Backend-Zertifikat muss einen davon enthalten. Ein Wert mit Doppelpunkt wird als URI abgeglichen.</string>
     <string name="services_form_stream_body">Request-Body an die Mirrors streamen (Traefik 3.8+)</string>
     <string name="static_reuse_key">Privaten Schlüssel bei Erneuerung wiederverwenden</string>

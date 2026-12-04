@@ -61,8 +61,32 @@ enum class HeaderStrategy(val key: String) {
             ),
         )
 
+    fun options(globalValue: String, current: String): List<Pair<String, UiText>> {
+        val inherited = this == ALIAS && globalValue.isNotEmpty()
+        return buildList {
+            add(
+                "" to if (inherited) {
+                    UiText.of(R.string.static_option_use_global_default, globalValue)
+                } else {
+                    UiText.of(R.string.static_option_keep_default)
+                },
+            )
+            if (inherited || current == "keep") add("keep" to UiText.of(R.string.static_option_alias_keep))
+            addAll(options.drop(1))
+        }
+    }
+
     companion object {
+        const val GLOBAL_KEY = "aliasHeadersStrategy"
+
         private val semver = Regex("""(\d+)\.(\d+)\.(\d+)""")
+
+        fun supportsGlobal(version: String?): Boolean {
+            val parts = semver.find(version.orEmpty())?.groupValues?.drop(1)?.map { it.toIntOrNull() ?: return false }
+                ?: return false
+            val (major, minor, patch) = parts
+            return major > 3 || (major == 3 && (minor > 7 || (minor == 7 && patch >= 17)))
+        }
 
         fun forVersion(version: String?): HeaderStrategy {
             val parts = semver.find(version.orEmpty())?.groupValues?.drop(1)?.map { it.toIntOrNull() ?: return UNKNOWN }
@@ -433,6 +457,7 @@ data class ObservabilityForm(
 data class SystemForm(
     val checkNewVersion: Boolean = true,
     val sendUsage: Boolean = false,
+    val globalAliasHeaders: String = "",
     val ruleSyntax: String = "",
     val stInsecure: Boolean = false,
     val stRootCAs: String = "",
@@ -444,10 +469,11 @@ data class SystemForm(
 ) {
     fun shows38(supported: Boolean): Boolean = supported || pluginRuntime.isNotEmpty()
 
-    fun data(send38: Boolean = false): JsonObject = buildJsonObject {
+    fun data(send38: Boolean = false, showGlobalAlias: Boolean = false): JsonObject = buildJsonObject {
         if (send38) put("plugin_runtime", JsonPrimitive(pluginRuntime))
         put("check_new_version", JsonPrimitive(checkNewVersion))
         put("send_usage", JsonPrimitive(sendUsage))
+        if (showGlobalAlias) put("global_alias_headers", JsonPrimitive(globalAliasHeaders))
         put("rule_syntax", JsonPrimitive(ruleSyntax))
         put("st_insecure", JsonPrimitive(stInsecure))
         put("st_root_cas", JsonPrimitive(stRootCAs))
@@ -465,6 +491,7 @@ data class SystemForm(
             return SystemForm(
                 checkNewVersion = global.bool("checkNewVersion", true),
                 sendUsage = global.bool("sendAnonymousUsage", false),
+                globalAliasHeaders = global.str(HeaderStrategy.GLOBAL_KEY),
                 ruleSyntax = root.obj("core").str("defaultRuleSyntax"),
                 stInsecure = transport.bool("insecureSkipVerify"),
                 stRootCAs = transport.lines("rootCAs"),

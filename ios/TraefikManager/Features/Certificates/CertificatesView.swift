@@ -24,8 +24,8 @@ struct CertificatesView: View {
     @State private var loading = true
     @State private var loadError: String?
     @State private var serverError: String?
-    @State private var query = ""
-    @State private var filter: CertFilter = .all
+    @Kept("certificates.query") private var query = ""
+    @Kept("certificates.filter") private var filter: CertFilter = .all
     @State private var pendingRemoval: [CertRow] = []
     @State private var confirming = false
     @State private var removing = false
@@ -265,7 +265,7 @@ private struct CertCard: View {
             if !cert.extraDomains.isEmpty {
                 let shown = expanded ? cert.extraDomains : Array(cert.extraDomains.prefix(2))
                 ForEach(shown, id: \.self) { domain in
-                    Text(domain).font(.caption2.monospaced()).foregroundStyle(Palette.muted)
+                    Text(Bidi.contentOrLtr(domain)).font(.caption2.monospaced()).foregroundStyle(Palette.muted)
                 }
                 if cert.extraDomains.count > 2 {
                     Button(expanded ? String(localized: "Show less") : String(localized: "+\(cert.extraDomains.count - 2) more", locale: NumberFormat.locale)) {
