@@ -1854,6 +1854,12 @@
     <string name="auth_oidc_note_down">Zapnuto, ale neodpovídá, takže stále platí přihlášení heslem</string>
     <string name="auth_oidc_note">Jednotné přihlášení (SSO) pro přihlášení v prohlížeči</string>
     <string name="auth_read_only_note">Zde jen pro čtení. Hesla, dvoufázové ověření a OIDC se mění ve webovém rozhraní.</string>
+    <string name="confirm_title">Potvrďte, že jste to vy</string>
+    <string name="confirm_body">Zadejte heslo pro potvrzení této akce.</string>
+    <string name="confirm_body_otp">Zadejte heslo a dvoufázový kód pro potvrzení této akce.</string>
+    <string name="confirm_otp">Dvoufázový kód</string>
+    <string name="confirm_password">Heslo</string>
+    <string name="confirm_action">Potvrdit</string>
     <string name="auth_sessions_title">Relace prohlížeče</string>
     <string name="auth_sessions_body">Odhlásí všechny prohlížeče přihlášené do webového rozhraní. API klíče budou fungovat dál.</string>
     <string name="auth_keys_title">API klíče %1$d</string>

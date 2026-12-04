@@ -107,13 +107,13 @@ protocol TMService: Sendable {
     func saveSettings(_ body: JSONObject) async throws -> SaveSettingsResponse
     func testConnection(url: String, user: String, password: String) async throws -> TestConnectionResult
     func agentConfigs() async throws -> [AgentConfig]
-    func createAgent(name: String, url: String) async throws -> AgentMutationResponse
+    func createAgent(name: String, url: String, confirmation: Confirmation?) async throws -> AgentMutationResponse
     func updateAgent(_ id: String, changes: JSONObject) async throws -> OkResponse
-    func deleteAgent(_ id: String) async throws -> OkResponse
-    func rotateAgentKey(_ id: String) async throws -> AgentMutationResponse
+    func deleteAgent(_ id: String, confirmation: Confirmation?) async throws -> OkResponse
+    func rotateAgentKey(_ id: String, confirmation: Confirmation?) async throws -> AgentMutationResponse
 
     // Auth
-    func generateApiKey(deviceName: String) async throws -> GenerateKeyResponse
+    func generateApiKey(deviceName: String, confirmation: Confirmation?) async throws -> GenerateKeyResponse
     func revokeApiKey(preview: String) async throws -> OkResponse
     func revokeSessions() async throws -> OkResponse
 
@@ -452,24 +452,34 @@ struct LiveService: TMService {
         return response.agents
     }
 
-    func createAgent(name: String, url: String) async throws -> AgentMutationResponse {
+    func createAgent(name: String, url: String, confirmation: Confirmation?) async throws -> AgentMutationResponse {
         var trimmed = url.trimmed
         while trimmed.hasSuffix("/") { trimmed.removeLast() }
-        return try await hub.post("api/agents", body: CreateAgentRequest(name: name.trimmed, url: trimmed))
+        let request = CreateAgentRequest(name: name.trimmed, url: trimmed, confirmPassword: confirmation?.password, confirmOtp: confirmation?.otp)
+        return try await hub.post("api/agents", body: request)
     }
 
     func updateAgent(_ id: String, changes: JSONObject) async throws -> OkResponse {
         try await hub.put("api/agents/\(APIClient.segment(id))", body: changes)
     }
 
-    func deleteAgent(_ id: String) async throws -> OkResponse { try await hub.delete("api/agents/\(APIClient.segment(id))") }
+    func deleteAgent(_ id: String, confirmation: Confirmation?) async throws -> OkResponse {
+        let path = "api/agents/\(APIClient.segment(id))"
+        guard let confirmation else { return try await hub.delete(path) }
+        return try await hub.delete(path, body: confirmation)
+    }
 
-    func rotateAgentKey(_ id: String) async throws -> AgentMutationResponse { try await hub.post("api/agents/\(APIClient.segment(id))/rotate-key") }
+    func rotateAgentKey(_ id: String, confirmation: Confirmation?) async throws -> AgentMutationResponse {
+        let path = "api/agents/\(APIClient.segment(id))/rotate-key"
+        guard let confirmation else { return try await hub.post(path) }
+        return try await hub.post(path, body: confirmation)
+    }
 
     // MARK: Auth
 
-    func generateApiKey(deviceName: String) async throws -> GenerateKeyResponse {
-        try await hub.post("api/auth/apikey/generate", body: GenerateKeyRequest(deviceName: String(deviceName.trimmed.prefix(50))))
+    func generateApiKey(deviceName: String, confirmation: Confirmation?) async throws -> GenerateKeyResponse {
+        let request = GenerateKeyRequest(deviceName: String(deviceName.trimmed.prefix(50)), confirmPassword: confirmation?.password, confirmOtp: confirmation?.otp)
+        return try await hub.post("api/auth/apikey/generate", body: request)
     }
 
     func revokeApiKey(preview: String) async throws -> OkResponse { try await hub.post("api/auth/apikey/revoke", body: RevokeKeyRequest(preview: preview)) }

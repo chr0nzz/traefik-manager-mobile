@@ -6,7 +6,11 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
 import dev.chr0nzz.traefikmanager.data.model.ApiKeyEntry
+import dev.chr0nzz.traefikmanager.data.model.ConfirmAction
+import dev.chr0nzz.traefikmanager.data.model.ConfirmRefusal
+import dev.chr0nzz.traefikmanager.data.model.Confirmation
 import dev.chr0nzz.traefikmanager.data.model.GenerateKeyRequest
+import dev.chr0nzz.traefikmanager.data.model.confirmed
 import dev.chr0nzz.traefikmanager.data.model.RevokeKeyRequest
 import javax.inject.Inject
 import kotlinx.coroutines.async
@@ -39,6 +43,7 @@ data class AuthSettingsUiState(
     val issuedKey: String? = null,
     val message: UiText? = null,
     val error: UiText? = null,
+    val confirmPrompt: ConfirmPrompt? = null,
 )
 
 @HiltViewModel
@@ -49,6 +54,8 @@ class AuthSettingsViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(AuthSettingsUiState())
     val state: StateFlow<AuthSettingsUiState> = _state.asStateFlow()
+
+    private val gate = ConfirmGate<Unit>()
 
     init {
         load()
@@ -66,6 +73,7 @@ class AuthSettingsViewModel @Inject constructor(
                 }
             }.fold(
                 onSuccess = { (keyStatus, settings) ->
+                    gate.capability = keyStatus.confirm
                     val status = settings?.let { raw ->
                         AuthStatus(
                             authEnabled = raw.flag("auth_enabled"),
@@ -87,6 +95,7 @@ class AuthSettingsViewModel @Inject constructor(
                     }
                 },
                 onFailure = { throwable ->
+                    gate.capability = null
                     _state.update {
                         it.copy(loading = false, error = UiText.failure(throwable, R.string.auth_error_load))
                     }
@@ -95,10 +104,34 @@ class AuthSettingsViewModel @Inject constructor(
         }
     }
 
-    fun generateKey(deviceName: String) = run(R.string.auth_key_created, R.string.auth_error_create) {
-        val response = apiProvider.api().generateApiKey(GenerateKeyRequest(deviceName.trim().take(50)))
-        if (!response.ok || response.key == null) error(response.error.orEmpty())
-        _state.update { it.copy(issuedKey = response.key) }
+    fun generateKey(deviceName: String) {
+        val block: suspend (Confirmation?) -> Unit = { confirmation ->
+            val request = GenerateKeyRequest(
+                deviceName = deviceName.trim().take(50),
+                confirmPassword = confirmation?.password,
+                confirmOtp = confirmation?.otp,
+            )
+            val response = confirmed(R.string.auth_error_create) { apiProvider.api().generateApiKey(request) }
+            if (!response.ok || response.key == null) error(response.error.orEmpty())
+            _state.update { it.copy(issuedKey = response.key) }
+        }
+        val prompt = gate.start(ConfirmAction.APIKEY_CREATE, block)
+        if (prompt != null) {
+            _state.update { it.copy(confirmPrompt = prompt) }
+        } else {
+            run(R.string.auth_key_created, R.string.auth_error_create) { block(null) }
+        }
+    }
+
+    fun confirm(password: String, code: String) {
+        val (block, confirmation) = gate.take(password, code) ?: return
+        _state.update { it.copy(confirmPrompt = null) }
+        run(R.string.auth_key_created, R.string.auth_error_create) { block(confirmation) }
+    }
+
+    fun cancelConfirm() {
+        gate.clear()
+        _state.update { it.copy(confirmPrompt = null) }
     }
 
     fun revokeKey(entry: ApiKeyEntry) = run(R.string.auth_key_revoked, R.string.auth_error_revoke) {
@@ -120,11 +153,19 @@ class AuthSettingsViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { block() }.fold(
                 onSuccess = {
+                    gate.clear()
                     _state.update { it.copy(busy = false, message = UiText.of(success)) }
                     load()
                 },
                 onFailure = { throwable ->
-                    _state.update { it.copy(busy = false, message = UiText.failure(throwable, failure)) }
+                    val prompt = (throwable as? ConfirmRefusal)?.let(gate::refused)
+                    _state.update {
+                        if (prompt != null) {
+                            it.copy(busy = false, confirmPrompt = prompt)
+                        } else {
+                            it.copy(busy = false, message = UiText.failure(throwable, failure))
+                        }
+                    }
                 },
             )
         }

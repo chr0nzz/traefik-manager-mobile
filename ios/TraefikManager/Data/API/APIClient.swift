@@ -16,6 +16,7 @@ enum APIError: LocalizedError, Equatable {
     case server(String)
     /// 409 from a delete: the object is still referenced. `routers` / `parents` name the users, `external` the routers from other providers.
     case inUse(message: String?, routers: [String], parents: [String], external: [String] = [])
+    case confirm(code: String, message: String, capability: ConfirmCapability?)
 
     var errorDescription: String? {
         switch self {
@@ -31,6 +32,8 @@ enum APIError: LocalizedError, Equatable {
             message
         case let .inUse(message, _, _, _):
             message ?? String(localized: "Still in use")
+        case let .confirm(_, message, _):
+            message
         }
     }
 }
@@ -72,6 +75,10 @@ struct APIClient: Sendable {
 
     func delete<T: Decodable>(_ path: String, query: [URLQueryItem] = []) async throws -> T {
         try await send(.delete, path, query: query, body: Optional<Empty>.none)
+    }
+
+    func delete<T: Decodable, B: Encodable>(_ path: String, body: B?) async throws -> T {
+        try await send(.delete, path, query: [], body: body)
     }
 
     /// POSTs `application/x-www-form-urlencoded` fields, used by the legacy `/save` and `/delete` endpoints.
@@ -140,7 +147,7 @@ struct APIClient: Sendable {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(for: request)
+            (data, response) = try await session.data(for: request, delegate: RefuseRedirects.shared)
         } catch let error as URLError {
             if error.code == .networkConnectionLost { throw APIError.connectionLost(error.localizedDescription) }
             throw APIError.unreachable(error.localizedDescription)
@@ -156,9 +163,21 @@ struct APIClient: Sendable {
                     external: object?["externalUsers"] as? [String] ?? []
                 )
             }
+            if let refusal = Self.confirmRefusal(in: data, status: http.statusCode) { throw refusal }
             throw APIError.http(status: http.statusCode, message: Self.errorMessage(in: data))
         }
         return data
+    }
+
+    static func confirmRefusal(in data: Data, status: Int) -> APIError? {
+        guard let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let code = object["code"] as? String, ConfirmCode.all.contains(code) else { return nil }
+        var capability: ConfirmCapability?
+        if let confirm = object["confirm"], let raw = try? JSONSerialization.data(withJSONObject: confirm) {
+            capability = try? decoder.decode(ConfirmCapability.self, from: raw)
+        }
+        let message = errorMessage(in: data) ?? String(localized: "Server error \(status)", locale: NumberFormat.locale)
+        return .confirm(code: code, message: message, capability: capability)
     }
 
     static func errorMessage(in data: Data) -> String? {
@@ -203,5 +222,19 @@ extension APIError {
         case .http(502, nil), .http(504, nil), .connectionLost: true
         default: false
         }
+    }
+}
+
+final class RefuseRedirects: NSObject, URLSessionTaskDelegate, Sendable {
+    static let shared = RefuseRedirects()
+
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping @Sendable (URLRequest?) -> Void
+    ) {
+        completionHandler(nil)
     }
 }

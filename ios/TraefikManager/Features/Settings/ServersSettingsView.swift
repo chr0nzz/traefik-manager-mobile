@@ -31,6 +31,8 @@ struct ServersSettingsView: View {
     @State private var compose: ComposeSnippet?
     @State private var configuring: String?
     @State private var message: String?
+    @State private var confirmPrompt: ConfirmPrompt?
+    @State private var gate = ConfirmGate()
 
     private var agents: [ServerEntry] { app.servers.filter { !$0.isHost } }
 
@@ -90,6 +92,7 @@ struct ServersSettingsView: View {
         } message: { _ in
             Text("The old key stops working immediately and every request to this server fails until you update its compose file and recreate the container. Health checks will keep looking green, because they are unauthenticated.")
         }
+        .confirmIdentity($confirmPrompt, onConfirm: confirm, onCancel: { gate.clear() })
         .shellSheet(item: $issued) { key in
             NavigationStack { KeySheet(title: key.rotated ? String(localized: "New key for \(key.agentName)", locale: NumberFormat.locale) : String(localized: "Key for \(key.agentName)", locale: NumberFormat.locale),
                                        body: key.rotated ? String(localized: "Save this key - it will not be shown again. The agent stops working until you update it.")
@@ -154,7 +157,9 @@ struct ServersSettingsView: View {
     private func load() async {
         guard let service = app.hostService else { return }
         async let fetched = try? service.agentConfigs()
+        async let status = try? gate.load(from: service)
         await app.refresh()
+        _ = await status
         configs = await fetched ?? configs
         loading = false
     }
@@ -165,7 +170,15 @@ struct ServersSettingsView: View {
         Task {
             do {
                 message = try await block(service)
+                gate.clear()
+            } catch let APIError.confirm(code, text, capability) {
+                if let prompt = gate.refused(code: code, message: text, capability: capability) {
+                    confirmPrompt = prompt
+                } else {
+                    message = text
+                }
             } catch {
+                gate.clear()
                 message = error.localizedDescription.ifEmpty(String(localized: "That did not work"))
             }
             busy = false
@@ -173,11 +186,25 @@ struct ServersSettingsView: View {
         }
     }
 
+    private func guarded(_ action: String, _ block: @escaping (TMService, Confirmation?) async throws -> String) {
+        let run: (Confirmation?) -> Void = { confirmation in mutate { try await block($0, confirmation) } }
+        if let prompt = gate.start(action, run) {
+            confirmPrompt = prompt
+        } else {
+            run(nil)
+        }
+    }
+
+    private func confirm(_ password: String, _ code: String) {
+        guard let taken = gate.take(password: password, code: code) else { return }
+        taken.run(taken.confirmation)
+    }
+
     private func add() {
         let name = newName.trimmed
         let url = newURL
-        mutate { service in
-            let response = try await service.createAgent(name: name, url: url)
+        guarded(ConfirmAction.agentCreate) { service, confirmation in
+            let response = try await service.createAgent(name: name, url: url, confirmation: confirmation)
             guard response.ok else { throw APIError.server(response.error ?? String(localized: "Could not add the server")) }
             if let key = response.rawKey { issued = IssuedKey(agentName: name, key: key, rotated: false) }
             return String(localized: "Added \(name)", locale: NumberFormat.locale)
@@ -196,8 +223,8 @@ struct ServersSettingsView: View {
 
     private func remove(_ entry: ServerEntry) {
         guard let id = entry.agentId else { return }
-        mutate { service in
-            let response = try await service.deleteAgent(id)
+        guarded(ConfirmAction.agentDelete) { service, confirmation in
+            let response = try await service.deleteAgent(id, confirmation: confirmation)
             guard response.worked else { throw APIError.server(response.error ?? String(localized: "Could not remove the server")) }
             if app.activeAgentId == id { await app.switchServer(to: nil) }
             return String(localized: "Removed \(entry.name)", locale: NumberFormat.locale)
@@ -206,8 +233,8 @@ struct ServersSettingsView: View {
 
     private func rotate(_ entry: ServerEntry) {
         guard let id = entry.agentId else { return }
-        mutate { service in
-            let response = try await service.rotateAgentKey(id)
+        guarded(ConfirmAction.agentRotateKey) { service, confirmation in
+            let response = try await service.rotateAgentKey(id, confirmation: confirmation)
             guard response.ok, let key = response.rawKey else {
                 throw APIError.server(response.error ?? String(localized: "Could not rotate the key"))
             }

@@ -1,6 +1,7 @@
 package dev.chr0nzz.traefikmanager.data.api
 
 import dev.chr0nzz.traefikmanager.data.model.MirrorChild
+import dev.chr0nzz.traefikmanager.data.model.Confirmation
 import dev.chr0nzz.traefikmanager.data.model.MirroringService
 import dev.chr0nzz.traefikmanager.data.model.Agent
 import dev.chr0nzz.traefikmanager.data.model.AgentHealth
@@ -149,8 +150,6 @@ class DemoApi : TmApi {
     override suspend fun changePassword(body: ChangePasswordRequest) = AuthActionResponse(success = true)
 
     override suspend fun otpStatus() = OtpStatus(otpEnabled = false)
-
-    override suspend fun disableOtp() = AuthActionResponse(success = true)
 
     override suspend fun generateApiKey(body: GenerateKeyRequest) =
         GenerateKeyResponse(ok = true, key = "demo-key-not-a-real-secret-000000000000000")
@@ -775,6 +774,11 @@ class DemoApi : TmApi {
         settle()
         return OkResponse(ok = true)
     }
+
+    override suspend fun deleteAgentConfirmed(agentId: String, body: Confirmation): OkResponse = deleteAgent(agentId)
+
+    override suspend fun rotateAgentKeyConfirmed(agentId: String, body: Confirmation): AgentMutationResponse =
+        rotateAgentKey(agentId)
 
     override suspend fun rotateAgentKey(agentId: String): AgentMutationResponse {
         settle()

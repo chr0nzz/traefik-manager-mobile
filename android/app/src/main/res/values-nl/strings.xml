@@ -1717,6 +1717,12 @@
     <string name="auth_oidc_note_down">Ingeschakeld maar reageert niet, dus de wachtwoordlogin blijft gelden</string>
     <string name="auth_oidc_note">Single sign-on voor de browserlogin</string>
     <string name="auth_read_only_note">Hier alleen-lezen. Wachtwoorden, tweefactor en OIDC wijzig je in de web-UI.</string>
+    <string name="confirm_title">Bevestig dat jij het bent</string>
+    <string name="confirm_body">Voer je wachtwoord in om deze actie te bevestigen.</string>
+    <string name="confirm_body_otp">Voer je wachtwoord en tweestapscode in om deze actie te bevestigen.</string>
+    <string name="confirm_otp">Tweestapscode</string>
+    <string name="confirm_password">Wachtwoord</string>
+    <string name="confirm_action">Bevestigen</string>
     <string name="auth_sessions_title">Browsersessies</string>
     <string name="auth_sessions_body">Logt elke browser uit die in de web-UI is ingelogd. API-sleutels blijven werken.</string>
     <string name="auth_keys_title">API-sleutels %1$d</string>

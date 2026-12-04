@@ -1813,6 +1813,12 @@
     <string name="auth_oidc_note_down">Ativado, mas sem responder, então o login por senha continua valendo</string>
     <string name="auth_oidc_note">Login único para o acesso pelo navegador</string>
     <string name="auth_read_only_note">Somente leitura aqui. Senhas, dois fatores e OIDC são alterados na interface web.</string>
+    <string name="confirm_title">Confirme que é você</string>
+    <string name="confirm_body">Digite sua senha para confirmar esta ação.</string>
+    <string name="confirm_body_otp">Digite sua senha e o código de dois fatores para confirmar esta ação.</string>
+    <string name="confirm_otp">Código de dois fatores</string>
+    <string name="confirm_password">Senha</string>
+    <string name="confirm_action">Confirmar</string>
     <string name="auth_sessions_title">Sessões do navegador</string>
     <string name="auth_sessions_body">Desconecta todos os navegadores conectados à interface web. As chaves de API continuam funcionando.</string>
     <string name="auth_keys_title">Chaves de API %1$d</string>

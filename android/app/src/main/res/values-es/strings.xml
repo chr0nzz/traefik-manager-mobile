@@ -1813,6 +1813,12 @@
     <string name="auth_oidc_note_down">Activado pero sin responder, así que se sigue aplicando el inicio de sesión con contraseña</string>
     <string name="auth_oidc_note">Inicio de sesión único para el acceso desde el navegador</string>
     <string name="auth_read_only_note">Aquí es de solo lectura. Las contraseñas, el doble factor y OIDC se cambian en la interfaz web.</string>
+    <string name="confirm_title">Confirma que eres tú</string>
+    <string name="confirm_body">Introduce tu contraseña para confirmar esta acción.</string>
+    <string name="confirm_body_otp">Introduce tu contraseña y el código de dos factores para confirmar esta acción.</string>
+    <string name="confirm_otp">Código de dos factores</string>
+    <string name="confirm_password">Contraseña</string>
+    <string name="confirm_action">Confirmar</string>
     <string name="auth_sessions_title">Sesiones del navegador</string>
     <string name="auth_sessions_body">Cierra la sesión de todos los navegadores conectados a la interfaz web. Las claves de API siguen funcionando.</string>
     <string name="auth_keys_title">Claves de API %1$d</string>
