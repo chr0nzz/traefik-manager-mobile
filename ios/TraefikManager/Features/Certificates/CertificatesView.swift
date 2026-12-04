@@ -24,8 +24,8 @@ struct CertificatesView: View {
     @State private var loading = true
     @State private var loadError: String?
     @State private var serverError: String?
-    @State private var query = ""
-    @State private var filter: CertFilter = .all
+    @Kept("certificates.query") private var query = ""
+    @Kept("certificates.filter") private var filter: CertFilter = .all
     @State private var pendingRemoval: [CertRow] = []
     @State private var confirming = false
     @State private var removing = false

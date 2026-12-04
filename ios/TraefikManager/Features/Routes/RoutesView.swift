@@ -27,9 +27,9 @@ enum StatusFilter: String, CaseIterable, Identifiable {
 /// Routes list with search and filters. Port of `RoutesScreen` / `RoutesViewModel`.
 struct RoutesView: View {
     @Environment(AppModel.self) private var app
-    @State private var query = ""
-    @State private var protocolFilter: ProtocolFilter = .all
-    @State private var statusFilter: StatusFilter = .all
+    @Kept("routes.query") private var query = ""
+    @Kept("routes.protocol") private var protocolFilter: ProtocolFilter = .all
+    @Kept("routes.status") private var statusFilter: StatusFilter = .all
     @State private var message: String?
     @State private var columns = 1
     @State private var opened: String? = DebugLaunch.route

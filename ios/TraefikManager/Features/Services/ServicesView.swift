@@ -27,10 +27,10 @@ enum ServiceStatusFilter: CaseIterable, Identifiable {
 /// Services with health, backends and providers. Port of `ServicesScreen`.
 struct ServicesView: View {
     @Environment(AppModel.self) private var app
-    @State private var query = ""
-    @State private var status: ServiceStatusFilter = .all
-    @State private var proto: ServiceProtocol?
-    @State private var provider: String?
+    @Kept("services.query") private var query = ""
+    @Kept("services.status") private var status: ServiceStatusFilter = .all
+    @Kept("services.protocol") private var proto: ServiceProtocol? = nil
+    @Kept("services.provider") private var provider: String? = nil
     @State private var creating = DebugLaunch.form == "new-svc"
     @State private var message: String?
     @State private var columns = 1

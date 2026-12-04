@@ -5,15 +5,22 @@ struct ProviderView: View {
     @Environment(AppModel.self) private var app
     let page: Destination
 
+    init(page: Destination) {
+        self.page = page
+        _query = Kept(wrappedValue: "", "provider.\(page.id).query")
+        _protocolFilter = Kept(wrappedValue: .all, "provider.\(page.id).protocol")
+        _statusFilter = Kept(wrappedValue: .all, "provider.\(page.id).status")
+    }
+
     @State private var routes: [ProviderRoute] = []
     @State private var middlewares: [ProviderMiddleware] = []
     @State private var reachable = true
     @State private var loading = true
     @State private var error: String?
     @State private var columns = 1
-    @State private var query = ""
-    @State private var protocolFilter: ProtocolFilter = .all
-    @State private var statusFilter: StatusFilter = .all
+    @Kept private var query: String
+    @Kept private var protocolFilter: ProtocolFilter
+    @Kept private var statusFilter: StatusFilter
     @State private var selected: ProviderRoute?
     @State private var serviceEnvelope: ServiceEnvelope?
     @State private var message: String?

@@ -19,6 +19,7 @@ final class AppModel {
             services.reset()
             notifications.reset(for: activeAgentId)
             listCounts = [:]
+            kept = [:]
             Task { [geo] in await geo.reset() }
         }
     }
@@ -35,6 +36,8 @@ final class AppModel {
     let notifications = NotificationsStore()
 
     private(set) var listCounts: [Destination: Int] = [:]
+
+    var kept: [String: Any] = [:]
 
     private(set) var activeAgentId: String? {
         didSet { UserDefaults.standard.set(activeAgentId, forKey: PreferenceKey.activeAgent) }
