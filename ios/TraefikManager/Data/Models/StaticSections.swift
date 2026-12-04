@@ -56,6 +56,22 @@ enum HeaderStrategy: CaseIterable, Hashable {
         return patch >= 6 ? .underscore : .unsupported
     }
 
+    static let globalKey = "aliasHeadersStrategy"
+
+    static func supportsGlobal(_ version: String?) -> Bool {
+        guard let match = (version ?? "").firstMatch(of: /(\d+)\.(\d+)\.(\d+)/),
+              let major = Int(match.1), let minor = Int(match.2), let patch = Int(match.3) else { return false }
+        return major > 3 || (major == 3 && (minor > 7 || (minor == 7 && patch >= 17)))
+    }
+
+    func options(globalValue: String, current: String) -> [StaticOption] {
+        let inherited = self == .alias && !globalValue.isEmpty
+        var list = options
+        if inherited { list[0] = StaticOption(value: "", label: String(localized: "Use the global default (\(globalValue))")) }
+        if inherited || current == "keep" { list.insert(StaticOption(value: "keep", label: String(localized: "Keep - allow aliased headers")), at: 1) }
+        return list
+    }
+
     var options: [StaticOption] {
         [
             StaticOption(value: "", label: String(localized: "Keep (default)")),
@@ -405,6 +421,7 @@ struct ObservabilityForm: Hashable {
 struct SystemForm: Hashable {
     var checkNewVersion = true
     var sendUsage = false
+    var globalAliasHeaders = ""
     var ruleSyntax = ""
     var stInsecure = false
     var stRootCAs = ""
@@ -416,18 +433,12 @@ struct SystemForm: Hashable {
 
     func shows38(_ supported: Bool) -> Bool { supported || !pluginRuntime.isEmpty }
 
-    func data(send38: Bool) -> JSONObject {
-        var body = data
-        if send38 { body["plugin_runtime"] = .string(pluginRuntime) }
-        return body
-    }
-
     static var pluginRuntimeOptions: [StaticOption] {
         [StaticOption(value: "", label: "Yaegi v1"), StaticOption(value: "v2", label: "Yaegi v2")]
     }
 
-    var data: JSONObject {
-        [
+    func data(send38: Bool = false, showGlobalAlias: Bool = false) -> JSONObject {
+        var data: JSONObject = [
             "check_new_version": .bool(checkNewVersion),
             "send_usage": .bool(sendUsage),
             "rule_syntax": .string(ruleSyntax),
@@ -438,6 +449,9 @@ struct SystemForm: Hashable {
             "st_resp_header": .string(stRespHeader.trimmed),
             "st_idle_conn": .string(stIdleConn.trimmed),
         ]
+        if send38 { data["plugin_runtime"] = .string(pluginRuntime) }
+        if showGlobalAlias { data["global_alias_headers"] = .string(globalAliasHeaders) }
+        return data
     }
 
     static func read(_ root: JSONObject?) -> SystemForm {
@@ -447,6 +461,7 @@ struct SystemForm: Hashable {
         return SystemForm(
             checkNewVersion: global.bool("checkNewVersion", true),
             sendUsage: global.bool("sendAnonymousUsage", false),
+            globalAliasHeaders: global.str(HeaderStrategy.globalKey),
             ruleSyntax: root.obj("core").str("defaultRuleSyntax"),
             stInsecure: transport.bool("insecureSkipVerify"),
             stRootCAs: transport.lines("rootCAs"),

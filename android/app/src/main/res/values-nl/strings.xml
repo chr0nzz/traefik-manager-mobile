@@ -839,6 +839,9 @@
         <item quantity="other">%1$d van %2$d servers onbereikbaar</item>
     </plurals>
     <string name="static_option_keep_default">Behouden (standaard)</string>
+    <string name="static_option_use_global_default">De globale standaardwaarde gebruiken (%1$s)</string>
+    <string name="static_option_alias_keep">Behouden - aliasheaders toestaan</string>
+    <string name="static_global_alias_help">De standaard voor elk entrypoint, ook de interne. Een entrypoint met een eigen waarde overschrijft deze.</string>
     <string name="static_option_alias_delete">Verwijderen - aliasheaders weghalen</string>
     <string name="static_option_alias_reject">Afwijzen - 400 bij alias-headers</string>
     <string name="static_option_underscore_delete">Verwijderen - headers met underscore weghalen</string>

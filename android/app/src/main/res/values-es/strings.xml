@@ -882,6 +882,9 @@
         <item quantity="other">%1$d de %2$d servidores caídos</item>
     </plurals>
     <string name="static_option_keep_default">Conservar (predeterminado)</string>
+    <string name="static_option_use_global_default">Usar el valor global predeterminado (%1$s)</string>
+    <string name="static_option_alias_keep">Conservar - permite las cabeceras con alias</string>
+    <string name="static_global_alias_help">El valor predeterminado para todos los entrypoints, incluidos los internos. Un entrypoint con su propio valor lo reemplaza.</string>
     <string name="static_option_alias_delete">Eliminar - quita las cabeceras con alias</string>
     <string name="static_option_alias_reject">Rechazar - 400 en cabeceras con alias</string>
     <string name="static_option_underscore_delete">Eliminar - quita las cabeceras con guion bajo</string>

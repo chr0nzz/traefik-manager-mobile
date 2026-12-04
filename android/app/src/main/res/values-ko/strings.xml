@@ -1838,6 +1838,9 @@
         <item quantity="other">서버 %2$d개 중 %1$d개 다운</item>
     </plurals>
     <string name="static_option_keep_default">유지(기본값)</string>
+    <string name="static_option_use_global_default">전역 기본값 사용(%1$s)</string>
+    <string name="static_option_alias_keep">유지 - 별칭 헤더 허용</string>
+    <string name="static_global_alias_help">내부 엔트리포인트를 포함한 모든 엔트리포인트의 기본값입니다. 자체 값이 있는 엔트리포인트는 이 값을 재정의합니다.</string>
     <string name="static_option_alias_delete">삭제 - 별칭 헤더 제거</string>
     <string name="static_option_alias_reject">거부 - 별칭 헤더에 400 반환</string>
     <string name="static_option_underscore_delete">삭제 - 밑줄 헤더 제거</string>

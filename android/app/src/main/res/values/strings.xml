@@ -2531,6 +2531,9 @@
     </plurals>
     <!-- Choice: leave headers as they are -->
     <string name="static_option_keep_default">Keep (default)</string>
+    <string name="static_option_use_global_default">Use the global default (%1$s)</string>
+    <string name="static_option_alias_keep">Keep - allow aliased headers</string>
+    <string name="static_global_alias_help">The default for every entrypoint, including the internal ones. An entrypoint with its own value overrides it.</string>
     <string name="static_option_alias_delete">Delete - strip aliased headers</string>
     <!-- 400 is the HTTP status the request is answered with -->
     <string name="static_option_alias_reject">Reject - 400 on aliased headers</string>

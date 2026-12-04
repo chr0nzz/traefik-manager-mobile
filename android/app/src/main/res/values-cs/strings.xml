@@ -883,6 +883,9 @@
         <item quantity="other">nedostupné servery: %1$d z %2$d</item>
     </plurals>
     <string name="static_option_keep_default">Ponechat (výchozí)</string>
+    <string name="static_option_use_global_default">Použít globální výchozí hodnotu (%1$s)</string>
+    <string name="static_option_alias_keep">Ponechat: povolit aliasované hlavičky</string>
+    <string name="static_global_alias_help">Výchozí hodnota pro všechny vstupní body včetně interních. Vstupní bod s vlastní hodnotou ji přepíše.</string>
     <string name="static_option_alias_delete">Smazat: odstranit aliasované hlavičky</string>
     <string name="static_option_alias_reject">Odmítnout: 400 u aliasovaných hlaviček</string>
     <string name="static_option_underscore_delete">Smazat: odstranit hlavičky s podtržítkem</string>

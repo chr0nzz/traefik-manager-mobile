@@ -886,6 +886,9 @@
         <item quantity="other">%1$d sur %2$d serveurs indisponibles</item>
     </plurals>
     <string name="static_option_keep_default">Conserver (par défaut)</string>
+    <string name="static_option_use_global_default">Utiliser la valeur globale par défaut (%1$s)</string>
+    <string name="static_option_alias_keep">Conserver - autoriser les en-têtes avec alias</string>
+    <string name="static_global_alias_help">La valeur par défaut pour tous les points d’entrée, y compris les internes. Un point d’entrée avec sa propre valeur la remplace.</string>
     <string name="static_option_alias_delete">Supprimer - retirer les en-têtes avec alias</string>
     <string name="static_option_alias_reject">Refuser : erreur 400 pour les en-têtes avec alias</string>
     <string name="static_option_underscore_delete">Supprimer - retirer les en-têtes contenant un trait de soulignement</string>
