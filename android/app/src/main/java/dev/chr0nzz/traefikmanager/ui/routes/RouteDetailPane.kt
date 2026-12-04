@@ -249,6 +249,9 @@ fun RouteDetailPane(
             DetailRow(stringResource(R.string.common_label_entry_points), route.entryPointNames.joinToString(", ").ifEmpty { none })
             DetailRow(stringResource(R.string.common_label_service), route.serviceName.ifEmpty { none }, mono = true)
             route.priority?.let { DetailRow(stringResource(R.string.common_label_priority), it.toString()) }
+            dev.chr0nzz.traefikmanager.data.model.Traefik38.timeouts(route.routerReadTimeout, route.routerWriteTimeout)?.let { (read, write) ->
+                DetailRow(stringResource(R.string.routes_router_timeouts), stringResource(R.string.routes_timeouts_value, read, write), mono = true)
+            }
             if (route.configFile.isNotEmpty()) DetailRow(stringResource(R.string.common_label_config_file), route.configFile, mono = true, last = true)
         }
 
@@ -311,6 +314,9 @@ fun RouteDetailPane(
                 )
             }
             route.passHostHeader?.let { DetailRow(stringResource(R.string.common_label_pass_host_header), it.toString()) }
+            dev.chr0nzz.traefikmanager.data.model.Traefik38.timeouts(route.backendReadTimeout, route.backendWriteTimeout)?.let { (read, write) ->
+                DetailRow(stringResource(R.string.routes_backend_timeouts), stringResource(R.string.routes_timeouts_value, read, write), mono = true)
+            }
             val servers = route.servers.ifEmpty { listOf(route.target) }
             servers.forEachIndexed { index, server ->
                 DetailRow(

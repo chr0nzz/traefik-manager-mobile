@@ -11,6 +11,15 @@ final class Traefik38Tests: XCTestCase {
         XCTAssertFalse(Traefik38.supported(traefik: "3.7.20", manager: "1.16.0"))
     }
 
+    func testDetailTimeouts() {
+        XCTAssertNil(Traefik38.timeouts(nil, nil))
+        XCTAssertNil(Traefik38.timeouts("", " "))
+        XCTAssertEqual(Traefik38.timeouts("30s", "0s")?.read, "30s")
+        XCTAssertEqual(Traefik38.timeouts("30s", "0s")?.write, "0s")
+        XCTAssertEqual(Traefik38.timeouts(nil, "60s")?.read, "-")
+        XCTAssertEqual(Traefik38.timeouts("5s", "")?.write, "-")
+    }
+
     func testRouteFields() throws {
         var form = RouteForm()
         form.name = "a"
