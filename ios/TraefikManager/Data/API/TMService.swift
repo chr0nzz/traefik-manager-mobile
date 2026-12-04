@@ -351,7 +351,7 @@ struct LiveService: TMService {
     func deleteCerts(_ certs: [CertRef]) async throws -> CertDeleteResponse {
         do {
             return try await client.post("api/certs/delete", body: CertDeleteRequest(server: agentId ?? "", certs: certs))
-        } catch APIError.http(502, _), APIError.http(504, _), APIError.unreachable {
+        } catch APIError.http(502, _), APIError.http(504, _), APIError.unreachable, APIError.connectionLost {
             throw APIError.server(String(localized: "Lost the connection while Traefik restarted. Pull to refresh to check."))
         }
     }
@@ -396,11 +396,10 @@ struct LiveService: TMService {
         }
     }
 
-    /// 502/504 are expected while Traefik goes down for the restart.
     func restartTraefik() async throws {
         do {
             let _: OkResponse = try await client.post("api/static/restart")
-        } catch APIError.http(502, _), APIError.http(504, _) {
+        } catch let error as APIError where error.lostDuringRestart {
         }
     }
 
