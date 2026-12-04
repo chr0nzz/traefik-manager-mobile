@@ -1,10 +1,58 @@
 import SwiftUI
 import UIKit
 
-/// Loads small remote images (route icons), sending the API key when the image lives on the
-/// Traefik Manager host, like `IconAuthInterceptor`. Results are cached in memory.
+enum IconAuth {
+    static func key(for url: URL, auth: Connection?) -> String? {
+        guard let auth, let key = auth.apiKey, !key.isEmpty else { return nil }
+        let base = auth.baseURL
+        guard let scheme = url.scheme?.lowercased(), scheme == base.scheme?.lowercased(),
+              let host = url.host()?.lowercased(), !host.isEmpty, host == base.host()?.lowercased(),
+              let urlPort = port(of: url), urlPort == port(of: base)
+        else { return nil }
+        return key
+    }
+
+    static func request(for url: URL, auth: Connection?) -> URLRequest {
+        var request = URLRequest(url: url, timeoutInterval: 15)
+        if let key = key(for: url, auth: auth) {
+            request.setValue(key, forHTTPHeaderField: "X-Api-Key")
+            request.setValue("fetch", forHTTPHeaderField: "X-Requested-With")
+        }
+        return request
+    }
+
+    private static func port(of url: URL) -> Int? {
+        if let port = url.port { return port }
+        switch url.scheme?.lowercased() {
+        case "https": return 443
+        case "http": return 80
+        default: return nil
+        }
+    }
+}
+
+final class RefuseKeyedIconRedirects: NSObject, URLSessionTaskDelegate, Sendable {
+    static let shared = RefuseKeyedIconRedirects()
+
+    func urlSession(
+        _ session: URLSession,
+        task: URLSessionTask,
+        willPerformHTTPRedirection response: HTTPURLResponse,
+        newRequest request: URLRequest,
+        completionHandler: @escaping @Sendable (URLRequest?) -> Void
+    ) {
+        completionHandler(nil)
+    }
+}
+
 actor ImageLoader {
     static let shared = ImageLoader()
+
+    private let session: URLSession
+
+    init(session: URLSession = .shared) {
+        self.session = session
+    }
 
     private let cache = NSCache<NSURL, UIImage>()
     private var failed = Set<URL>()
@@ -14,14 +62,12 @@ actor ImageLoader {
         if let cached = cache.object(forKey: url as NSURL) { return cached }
         if failed.contains(url) { return nil }
         if let task = inFlight[url] { return await task.value }
+        let session = self.session
         let task = Task<UIImage?, Never> {
-            var request = URLRequest(url: url, timeoutInterval: 15)
-            if let auth, let key = auth.apiKey, !key.isEmpty,
-               url.host()?.caseInsensitiveCompare(auth.baseURL.host() ?? "") == .orderedSame {
-                request.setValue(key, forHTTPHeaderField: "X-Api-Key")
-                request.setValue("fetch", forHTTPHeaderField: "X-Requested-With")
-            }
-            guard let (data, response) = try? await URLSession.shared.data(for: request),
+            let request = IconAuth.request(for: url, auth: auth)
+            let keyed = request.value(forHTTPHeaderField: "X-Api-Key") != nil
+            guard let (data, response) = try? await session.data(
+                      for: request, delegate: keyed ? RefuseKeyedIconRedirects.shared : nil),
                   (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true
             else { return nil }
             return UIImage(data: data)
