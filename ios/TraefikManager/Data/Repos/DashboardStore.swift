@@ -25,7 +25,7 @@ final class DashboardStore {
     /// Fills `raw` from the on-disk snapshot when nothing is loaded yet. Demo mode never caches.
     func restore(cacheKey: String?) {
         guard raw == nil, let cacheKey else { return }
-        raw = SnapshotStore.read(RawDashboard.self, name: "dashboard", key: cacheKey)
+        raw = SnapshotStore.read(RawDashboard.self, name: "dashboard", key: cacheKey)?.forDisk
     }
 
     /// Coalesces concurrent refreshes into one fetch, like the Android in-flight `Deferred`.
@@ -69,6 +69,44 @@ final class DashboardStore {
             return
         }
         raw = fetched
-        if let cacheKey { SnapshotStore.write(fetched, name: "dashboard", key: cacheKey) }
+        if let cacheKey { SnapshotStore.write(fetched.forDisk, name: "dashboard", key: cacheKey) }
+    }
+}
+
+extension RawDashboard {
+    var forDisk: RawDashboard {
+        var copy = self
+        copy.routers = routers.map(\.forDisk)
+        copy.services = services.map(\.forDisk)
+        copy.middlewares = middlewares.map(\.forDisk)
+        copy.routeHealth = routeHealth?.mapValues { health in
+            var stripped = health
+            stripped.downServers = health.downServers.map(URLUserInfo.strip)
+            stripped.error = health.error.map(URLUserInfo.strip)
+            return stripped
+        }
+        return copy
+    }
+}
+
+extension ProtoEnvelope {
+    var forDisk: ProtoEnvelope {
+        ProtoEnvelope(
+            http: http.map(\.forDisk),
+            tcp: tcp.map(\.forDisk),
+            udp: udp.map(\.forDisk),
+            reachable: reachable
+        )
+    }
+}
+
+extension TraefikObject {
+    var forDisk: TraefikObject {
+        var copy = self
+        copy.plugin = nil
+        if let serverStatus {
+            copy.serverStatus = Dictionary(serverStatus.map { (URLUserInfo.strip($0.key), $0.value) }, uniquingKeysWith: { first, _ in first })
+        }
+        return copy
     }
 }

@@ -6,6 +6,38 @@ struct RoutesSnapshot: Codable, Sendable {
     var middlewares: [MiddlewareDef]
     var configErrors: [ConfigError]
     var services = ServicesByProtocol()
+
+    var forDisk: RoutesSnapshot {
+        var copy = self
+        copy.routes = routes.map(\.forDisk)
+        copy.middlewares = middlewares.map { middleware in
+            var stripped = middleware
+            stripped.yaml = ""
+            return stripped
+        }
+        copy.configErrors = []
+        return copy
+    }
+}
+
+enum URLUserInfo {
+    static func strip(_ url: String) -> String {
+        url.replacingOccurrences(of: #"([A-Za-z][A-Za-z0-9+.-]*://)[^/?#\s]*@"#, with: "$1", options: .regularExpression)
+    }
+}
+
+extension Route {
+    var forDisk: Route {
+        var copy = self
+        copy.target = URLUserInfo.strip(target)
+        copy.servers = servers.map(URLUserInfo.strip)
+        copy.compositeChildren = compositeChildren.map { child in
+            var stripped = child
+            stripped.url = URLUserInfo.strip(child.url)
+            return stripped
+        }
+        return copy
+    }
 }
 
 /// Shared route list for the active server, port of `RoutesRepository` + the list half of `RoutesViewModel`.
@@ -13,6 +45,7 @@ struct RoutesSnapshot: Codable, Sendable {
 @Observable
 final class RoutesStore {
     private(set) var snapshot: RoutesSnapshot?
+    private(set) var live = false
     private(set) var health: [String: RouteHealth] = [:]
     private(set) var loading = false
     private(set) var error: String?
@@ -25,9 +58,12 @@ final class RoutesStore {
 
     var routes: [Route] { snapshot?.routes ?? [] }
 
+    var liveMiddlewares: [MiddlewareDef]? { live ? snapshot?.middlewares : nil }
+
     func reset() {
         generation += 1
         snapshot = nil
+        live = false
         health = [:]
         error = nil
         loading = false
@@ -49,7 +85,8 @@ final class RoutesStore {
 
     func restore(cacheKey: String?) {
         guard snapshot == nil, let cacheKey else { return }
-        snapshot = SnapshotStore.read(RoutesSnapshot.self, name: "routes", key: cacheKey)
+        snapshot = SnapshotStore.read(RoutesSnapshot.self, name: "routes", key: cacheKey)?.forDisk
+        live = false
     }
 
     func load(service: TMService, cacheKey: String?) async {
@@ -61,7 +98,8 @@ final class RoutesStore {
             let fetched = try await Self.fetch(service: service)
             guard generation == started else { return }
             snapshot = fetched
-            if let cacheKey { SnapshotStore.write(fetched, name: "routes", key: cacheKey) }
+            live = true
+            if let cacheKey { SnapshotStore.write(fetched.forDisk, name: "routes", key: cacheKey) }
         } catch {
             guard generation == started else { return }
             if case let APIError.decoding(detail) = error {

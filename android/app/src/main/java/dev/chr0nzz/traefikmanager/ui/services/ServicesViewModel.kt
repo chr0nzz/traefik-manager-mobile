@@ -108,8 +108,6 @@ class ServicesViewModel @Inject constructor(
                 it.copy(
                     loading = false,
                     services = ServiceRows.from(cached),
-                    raw = rawByName(cached),
-                    authorable = true,
                     reachable = cached.reachable,
                 )
             }
@@ -130,6 +128,7 @@ class ServicesViewModel @Inject constructor(
     }
 
     fun startEdit(row: ServiceRow) {
+        if (!_state.value.authorable) return
         _state.update {
             it.copy(editing = ServiceDraft.of(row.name, it.raw[row.shortName]), editError = null)
         }
