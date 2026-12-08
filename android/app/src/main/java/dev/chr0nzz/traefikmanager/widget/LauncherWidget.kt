@@ -151,7 +151,7 @@ private fun Icon(icon: String, name: String, size: Int) {
         } else {
             Text(
                 text = RouteIcons.monogram(name),
-                style = TextStyle(color = P.muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = Mono),
+                style = TextStyle(color = P.mono, fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = Mono),
             )
         }
     }
