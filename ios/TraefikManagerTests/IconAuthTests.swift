@@ -11,12 +11,29 @@ final class IconAuthTests: XCTestCase {
         XCTAssertEqual(key("https://tm.example/api/dashboard/icon/a", base: "https://tm.example"), "secret")
         XCTAssertEqual(key("https://TM.example:443/x.png", base: "https://tm.example/"), "secret")
         XCTAssertEqual(key("http://tm.example/x.png", base: "HTTP://tm.example:80"), "secret")
-        XCTAssertEqual(key("https://tm.example:5955/x.png", base: "https://tm.example:5955/sub/"), "secret")
+        XCTAssertEqual(key("https://tm.example:5955/sub/x.png", base: "https://tm.example:5955/sub/"), "secret")
         XCTAssertNil(key("http://tm.example/x.png", base: "https://tm.example"))
         XCTAssertNil(key("https://tm.example:8443/x.png", base: "https://tm.example"))
         XCTAssertNil(key("https://tm.example/x.png", base: "https://tm.example:5955"))
         XCTAssertNil(key("https://tm.example.evil.test/x.png", base: "https://tm.example"))
         XCTAssertNil(key("https://other.example/x.png", base: "https://tm.example"))
+    }
+
+    func testKeyOnlyUnderServerBasePath() {
+        XCTAssertEqual(key("https://h.example/tm/api/dashboard/icon/a", base: "https://h.example/tm"), "secret")
+        XCTAssertEqual(key("https://h.example/tm/x.png", base: "https://h.example/tm/"), "secret")
+        XCTAssertEqual(key("https://h.example/tm", base: "https://h.example/tm/"), "secret")
+        XCTAssertEqual(key("https://h.example/a/b/x.png", base: "https://h.example/a/b"), "secret")
+        XCTAssertEqual(key("https://h.example/any/x.png", base: "https://h.example/"), "secret")
+        XCTAssertNil(key("https://h.example/other/x.png", base: "https://h.example/tm"))
+        XCTAssertNil(key("https://h.example/tmx/x.png", base: "https://h.example/tm"))
+        XCTAssertNil(key("https://h.example/x.png", base: "https://h.example/tm/"))
+        XCTAssertNil(key("https://h.example/a/x.png", base: "https://h.example/a/b"))
+        XCTAssertNil(key("https://h.example/tm/../other/x.png", base: "https://h.example/tm"))
+        XCTAssertNil(key("https://h.example/tm/%2e%2e/other/x.png", base: "https://h.example/tm"))
+        XCTAssertNil(key("https://h.example/tm/..%2Fother/x.png", base: "https://h.example/tm"))
+        XCTAssertNil(key("https://h.example/tm/..%5Cother/x.png", base: "https://h.example/tm"))
+        XCTAssertNil(key("https://h.example/TM/x.png", base: "https://h.example/tm"))
     }
 
     func testNoKeyWithoutConnectionOrKey() {

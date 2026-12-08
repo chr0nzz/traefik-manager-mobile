@@ -7,7 +7,8 @@ enum IconAuth {
         let base = auth.baseURL
         guard let scheme = url.scheme?.lowercased(), scheme == base.scheme?.lowercased(),
               let host = url.host()?.lowercased(), !host.isEmpty, host == base.host()?.lowercased(),
-              let urlPort = port(of: url), urlPort == port(of: base)
+              let urlPort = port(of: url), urlPort == port(of: base),
+              underBasePath(url, base: base)
         else { return nil }
         return key
     }
@@ -19,6 +20,21 @@ enum IconAuth {
             request.setValue("fetch", forHTTPHeaderField: "X-Requested-With")
         }
         return request
+    }
+
+    private static func segments(_ url: URL) -> [String]? {
+        guard let path = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedPath else { return nil }
+        return path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
+    }
+
+    private static func underBasePath(_ url: URL, base: URL) -> Bool {
+        guard let path = segments(url), let prefix = segments(base) else { return false }
+        let unsafe = path.contains { segment in
+            guard let decoded = segment.removingPercentEncoding else { return true }
+            return decoded == "." || decoded == ".." || decoded.contains("/") || decoded.contains("\\")
+        }
+        guard !unsafe, path.count >= prefix.count else { return false }
+        return Array(path.prefix(prefix.count)) == prefix
     }
 
     private static func port(of url: URL) -> Int? {

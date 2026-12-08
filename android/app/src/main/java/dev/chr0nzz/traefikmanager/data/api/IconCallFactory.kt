@@ -40,7 +40,17 @@ class IconCallFactory(
             val same = url.scheme == base.scheme &&
                 url.host.equals(base.host, ignoreCase = true) &&
                 url.port == base.port
-            return if (same) key else null
+            return if (same && underBasePath(url, base)) key else null
+        }
+
+        private fun segments(url: HttpUrl): List<String> =
+            url.encodedPathSegments.filter { it.isNotEmpty() }
+
+        private fun underBasePath(url: HttpUrl, base: HttpUrl): Boolean {
+            if (url.pathSegments.any { it == "." || it == ".." || it.contains('/') || it.contains('\\') }) return false
+            val prefix = segments(base)
+            val path = segments(url)
+            return path.size >= prefix.size && path.subList(0, prefix.size) == prefix
         }
     }
 }
