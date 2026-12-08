@@ -314,14 +314,14 @@ private fun RoutesListPane(
                                     route = route,
                                     selected = route.id == selectedId,
                                     onClick = { onSelect(route) },
-                                    iconUrl = if (state.icons.enabled) {
-                                        dev.chr0nzz.traefikmanager.data.model.RouteIcons.urlFor(
+                                    iconUrls = if (state.icons.enabled) {
+                                        dev.chr0nzz.traefikmanager.data.model.RouteIcons.urlsFor(
                                             route = route,
                                             config = state.icons.config,
                                             baseUrl = state.icons.baseUrl,
                                         )
                                     } else {
-                                        null
+                                        emptyList()
                                     },
                                     health = state.health[route.id],
                                     modifier = cardModifier,

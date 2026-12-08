@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.routes
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,10 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,9 +23,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import androidx.compose.ui.unit.sp
 import dev.chr0nzz.traefikmanager.data.model.Route
 import dev.chr0nzz.traefikmanager.data.model.RouteHealth
+import dev.chr0nzz.traefikmanager.ui.components.AppIcon
 import dev.chr0nzz.traefikmanager.ui.components.CardDivider
 import dev.chr0nzz.traefikmanager.ui.components.TmCard
 import dev.chr0nzz.traefikmanager.ui.components.ValueRow
@@ -52,7 +50,7 @@ fun RouteCard(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    iconUrl: String? = null,
+    iconUrls: List<String> = emptyList(),
     health: RouteHealth? = null,
 ) {
     val palette = LocalTmPalette.current
@@ -67,7 +65,7 @@ fun RouteCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(TmSpacing.sm),
         ) {
-            RouteLeading(status = status, iconUrl = iconUrl)
+            RouteLeading(status = status, name = route.name, iconUrls = iconUrls)
             if (route.protocol != "http") {
                 Text(
                     text = route.protocol.uppercase(),
@@ -131,24 +129,21 @@ fun RouteCard(
 }
 
 @Composable
-private fun RouteLeading(status: TmStatus, iconUrl: String?) {
-    if (iconUrl == null) {
-        dev.chr0nzz.traefikmanager.ui.components.StatusDot(status)
-        return
-    }
-    var failed by remember(iconUrl) { mutableStateOf(false) }
-    if (failed) {
+private fun RouteLeading(status: TmStatus, name: String, iconUrls: List<String>) {
+    if (iconUrls.isEmpty()) {
         dev.chr0nzz.traefikmanager.ui.components.StatusDot(status)
         return
     }
     Box(modifier = Modifier.size(22.dp)) {
-        AsyncImage(
-            model = iconUrl,
-            contentDescription = null,
-            onError = { failed = true },
+        AppIcon(
+            urls = iconUrls,
+            name = name,
+            monoSize = 8.sp,
             modifier = Modifier
                 .size(20.dp)
-                .clip(RoundedCornerShape(4.dp)),
+                .clip(RoundedCornerShape(4.dp))
+                .background(LocalTmPalette.current.bg),
+            imageModifier = Modifier.size(20.dp),
         )
         dev.chr0nzz.traefikmanager.ui.components.StatusDot(
             status = status,
