@@ -36,6 +36,20 @@ final class IconAuthTests: XCTestCase {
         XCTAssertNil(key("https://h.example/TM/x.png", base: "https://h.example/tm"))
     }
 
+    func testKeyedRequestSkipsLocalCache() {
+        let auth = Connection(baseURL: URL(string: "https://tm.example")!, apiKey: "secret", demo: false)
+        XCTAssertEqual(IconAuth.request(for: URL(string: "https://tm.example/i.png")!, auth: auth).cachePolicy,
+                       .reloadIgnoringLocalCacheData)
+        XCTAssertEqual(IconAuth.request(for: URL(string: "https://cdn.example/i.png")!, auth: auth).cachePolicy,
+                       .useProtocolCachePolicy)
+    }
+
+    func testKeyedSessionHasNoURLCache() {
+        let config = ImageLoader.keyedConfiguration()
+        XCTAssertNil(config.urlCache)
+        XCTAssertEqual(config.requestCachePolicy, .reloadIgnoringLocalCacheData)
+    }
+
     func testNoKeyWithoutConnectionOrKey() {
         let url = URL(string: "https://tm.example/x.png")!
         XCTAssertNil(IconAuth.key(for: url, auth: nil))
@@ -52,8 +66,9 @@ final class IconAuthTests: XCTestCase {
     }
 }
 
-final class IconStubProtocol: URLProtocol {
+class IconStubProtocol: URLProtocol {
     nonisolated(unsafe) static var seen: [(url: URL, key: String?)] = []
+    nonisolated(unsafe) static var keyedSessionURLs: [URL] = []
     nonisolated(unsafe) static var png = Data()
 
     override class func canInit(with request: URLRequest) -> Bool { true }
@@ -61,8 +76,9 @@ final class IconStubProtocol: URLProtocol {
 
     override func startLoading() {
         let url = request.url!
-        Self.seen.append((url, request.value(forHTTPHeaderField: "X-Api-Key")))
-        if let target = Self.redirect(for: url) {
+        IconStubProtocol.seen.append((url, request.value(forHTTPHeaderField: "X-Api-Key")))
+        if type(of: self) == KeyedIconStubProtocol.self { IconStubProtocol.keyedSessionURLs.append(url) }
+        if let target = IconStubProtocol.redirect(for: url) {
             let response = HTTPURLResponse(url: url, statusCode: 302, httpVersion: "HTTP/1.1",
                                            headerFields: ["Location": target.absoluteString])!
             var next = URLRequest(url: target)
@@ -76,7 +92,7 @@ final class IconStubProtocol: URLProtocol {
         let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
                                        headerFields: ["Content-Type": "image/png"])!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: Self.png)
+        client?.urlProtocol(self, didLoad: IconStubProtocol.png)
         client?.urlProtocolDidFinishLoading(self)
     }
 
@@ -91,6 +107,8 @@ final class IconStubProtocol: URLProtocol {
     }
 }
 
+final class KeyedIconStubProtocol: IconStubProtocol {}
+
 final class IconLoaderRedirectTests: XCTestCase {
     private var loader: ImageLoader!
     private let auth = Connection(baseURL: URL(string: "https://tm.example.com")!, apiKey: "secret", demo: false)
@@ -98,13 +116,35 @@ final class IconLoaderRedirectTests: XCTestCase {
     override func setUp() {
         super.setUp()
         IconStubProtocol.seen = []
+        IconStubProtocol.keyedSessionURLs = []
         IconStubProtocol.png = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).pngData { ctx in
             UIColor.red.setFill()
             ctx.fill(CGRect(x: 0, y: 0, width: 2, height: 2))
         }
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [IconStubProtocol.self]
-        loader = ImageLoader(session: URLSession(configuration: config))
+        let keyed = ImageLoader.keyedConfiguration()
+        keyed.protocolClasses = [KeyedIconStubProtocol.self]
+        loader = ImageLoader(session: URLSession(configuration: config), keyedSession: URLSession(configuration: keyed))
+    }
+
+    func testKeyedIconUsesKeyedSessionOnly() async {
+        _ = await loader.image(for: URL(string: "https://tm.example.com/i.png")!, auth: auth)
+        _ = await loader.image(for: URL(string: "https://cdn.example.org/final.png")!, auth: auth)
+        XCTAssertEqual(IconStubProtocol.keyedSessionURLs.map(\.absoluteString), ["https://tm.example.com/i.png"])
+    }
+
+    func testConnectionChangeClearsMemoryCache() async {
+        let url = URL(string: "https://tm.example.com/i.png")!
+        let other = Connection(baseURL: URL(string: "https://tm.example.com")!, apiKey: "other", demo: false)
+        let first = await loader.image(for: url, auth: auth)
+        let second = await loader.image(for: url, auth: auth)
+        XCTAssertNotNil(first)
+        XCTAssertNotNil(second)
+        XCTAssertEqual(IconStubProtocol.seen.count, 1)
+        let switched = await loader.image(for: url, auth: other)
+        XCTAssertNotNil(switched)
+        XCTAssertEqual(IconStubProtocol.seen.map(\.key), ["secret", "other"])
     }
 
     func testKeyedIconDoesNotFollowRedirect() async {
