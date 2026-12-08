@@ -41,10 +41,10 @@ final class KeptTests: XCTestCase {
         XCTAssertEqual(second.kept["probe.query"] as? String, "web")
     }
 
-    func testAServerChangeClearsKeptValues() {
+    func testAServerChangeClearsKeptValues() async {
         let app = AppModel()
         app.kept["routes.query"] = "web"
-        app.disconnect()
+        await app.disconnect()
         XCTAssertTrue(app.kept.isEmpty)
     }
 }

@@ -145,6 +145,7 @@ final class IconLoaderRedirectTests: XCTestCase {
         XCTAssertNotNil(first)
         XCTAssertNotNil(second)
         XCTAssertEqual(IconStubProtocol.seen.count, 1)
+        await loader.adopt(other)
         let switched = await loader.image(for: url, auth: other)
         XCTAssertNotNil(switched)
         XCTAssertEqual(IconStubProtocol.seen.map(\.key), ["secret", "other"])

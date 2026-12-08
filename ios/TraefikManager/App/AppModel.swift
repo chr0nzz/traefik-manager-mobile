@@ -179,6 +179,7 @@ final class AppModel {
     func connect(baseURL: URL, apiKey: String?) async {
         connectionStore.save(baseURL: baseURL, apiKey: apiKey)
         activeAgentId = nil
+        await ImageLoader.shared.adopt(connectionStore.load())
         connection = connectionStore.load()
         generation += 1
         await refresh()
@@ -188,13 +189,15 @@ final class AppModel {
     func enterDemo() async {
         connectionStore.enterDemo()
         activeAgentId = nil
+        await ImageLoader.shared.adopt(connectionStore.load())
         connection = connectionStore.load()
         generation += 1
         await refresh()
         await WidgetPublisher.publish(connection: connection, minimumGap: 0)
     }
 
-    func disconnect() {
+    func disconnect() async {
+        await ImageLoader.shared.clear()
         connectionStore.clear()
         SnapshotStore.clear()
         WidgetPublisher.clear()
