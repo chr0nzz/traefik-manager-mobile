@@ -2,8 +2,10 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="datastore/connection.preferences_pb" />
+        <exclude domain="file" path="snapshots/" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="datastore/connection.preferences_pb" />
+        <exclude domain="file" path="snapshots/" />
     </device-transfer>
 </data-extraction-rules>
