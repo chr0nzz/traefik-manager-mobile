@@ -179,6 +179,17 @@ class SvgIconTest {
         assertTrue(result.toString(), result is ErrorResult && result.throwable is SvgRefused)
     }
 
+    private fun assertDecodedOrBudget(result: ImageResult) {
+        val budget = result is ErrorResult && result.throwable is SvgRefused && result.throwable.message.orEmpty().contains("render")
+        assertTrue(result.toString(), result is SuccessResult || budget)
+    }
+
+    private fun decodes(body: String) {
+        server.enqueue(svg(doc(body)))
+        val result = load(server.url("/ok.svg").toString())
+        assertTrue(result.toString(), result is SuccessResult)
+    }
+
     @Test
     fun `a normal icon with gradients, uses and a small embedded png decodes`() {
         server.enqueue(
@@ -208,8 +219,8 @@ class SvgIconTest {
     }
 
     @Test
-    fun `too many use elements are refused`() {
-        assertRefused(refused("""<rect id="a" width="1" height="1"/>""" + """<use href="#a"/>""".repeat(501)))
+    fun `many use elements decode or stop at the budget`() {
+        assertDecodedOrBudget(refused("""<rect id="a" width="1" height="1"/>""" + """<use href="#a"/>""".repeat(501)))
     }
 
     @Test
@@ -235,8 +246,8 @@ class SvgIconTest {
     }
 
     @Test
-    fun `tiny pattern tiles are refused`() {
-        assertRefused(
+    fun `tiny pattern tiles decode or stop at the budget`() {
+        assertDecodedOrBudget(
             refused(
                 """<defs><pattern id="p" width="0.01" height="0.01"><rect width="1" height="1"/></pattern></defs>""" +
                     """<rect width="48" height="48" fill="url(#p)"/>""",
@@ -245,8 +256,8 @@ class SvgIconTest {
     }
 
     @Test
-    fun `user space patterns are refused`() {
-        assertRefused(
+    fun `user space patterns decode or stop at the budget`() {
+        assertDecodedOrBudget(
             refused(
                 """<defs><pattern id="p" patternUnits="userSpaceOnUse" width="1" height="1"><rect width="1" height="1"/></pattern></defs>""" +
                     """<rect width="48" height="48" fill="url(#p)"/>""",
@@ -270,8 +281,8 @@ class SvgIconTest {
     }
 
     @Test
-    fun `markers are refused`() {
-        assertRefused(
+    fun `markers decode or stop at the budget`() {
+        assertDecodedOrBudget(
             refused(
                 """<defs><marker id="m"><circle r="1"/></marker></defs>""" +
                     """<path d="M0 0L1 1L2 2" stroke="#000" marker-mid="url(#m)"/>""",
@@ -280,7 +291,7 @@ class SvgIconTest {
     }
 
     @Test
-    fun `a style reference to a pattern is refused`() {
+    fun `a style reference to its own pattern stops`() {
         assertRefused(
             refused(
                 """<style>.x{fill:url(#p)}</style><defs><pattern id="p" width="1" height="1"><rect class="x" width="1" height="1"/></pattern></defs>""" +
@@ -412,8 +423,8 @@ class SvgIconTest {
     }
 
     @Test
-    fun `css pseudo classes are refused`() {
-        assertRefused(refused("<style>" + "rect:last-child{fill:#000}".repeat(10) + "</style>" + """<rect width="1" height="1"/>"""))
+    fun `css pseudo classes decode or stop at the budget`() {
+        assertDecodedOrBudget(refused("<style>" + "rect:last-child{fill:#000}".repeat(10) + "</style>" + """<rect width="1" height="1"/>"""))
     }
 
     @Test
@@ -448,10 +459,62 @@ class SvgIconTest {
     }
 
     @Test
-    fun `a css import is refused and never fetched`() {
+    fun `a css import is never fetched`() {
         server.enqueue(svg(doc("""<style>@import url(${other.url("/a.css")});</style><rect width="48" height="48"/>""")))
-        assertRefused(load(server.url("/import.svg").toString()))
+        assertTrue(load(server.url("/import.svg").toString()) is SuccessResult)
         assertEquals(0, other.requestCount)
+    }
+
+    @Test(timeout = 120_000)
+    fun `a path with a number after close is refused`() {
+        assertRefused(refused("""<path d="M0 0z1"/>"""))
+        assertRefused(refused("""<path d="M0 0 L4 4 Z , 2"/>"""))
+        assertRefused(refused("""<path d="M0 0z,,a"/>"""))
+    }
+
+    @Test
+    fun `junk after an invalid path letter loads`() {
+        decodes("""<path d="M0 0h4v4z x 1 2 z3"/><path d="M0 0h4v4zM8 8h4v4Z"/>""")
+    }
+
+    @Test
+    fun `an icon with a media block loads`() {
+        decodes("<style>.a{fill:#000}@media (prefers-color-scheme: dark){.a{fill:#fff}}@keyframes k{0%,100%{opacity:1}}</style>" + """<rect class="a" width="48" height="48"/>""")
+    }
+
+    @Test
+    fun `a complex selector inside a media block is refused`() {
+        assertRefused(refused("<style>@media screen{q g g rect{fill:#000}}</style>" + """<rect width="48" height="48"/>"""))
+    }
+
+    @Test
+    fun `an icon with one combinator loads`() {
+        decodes("<style>.a *{fill:#000} svg>rect{stroke:#fff} :root{color:#000}</style>" + """<g class="a"><rect width="48" height="48"/></g>""")
+    }
+
+    @Test
+    fun `a css referenced filter loads`() {
+        decodes("""<style>.a{filter:url(#f)}</style><defs><filter id="f"><feGaussianBlur stdDeviation="1"/></filter></defs><rect class="a" width="48" height="48"/>""")
+    }
+
+    @Test
+    fun `a css reference to a clip path is refused`() {
+        assertRefused(refused("""<style>.a{clip-path:url(#c)}</style><defs><clipPath id="c"><rect width="4" height="4"/></clipPath></defs><rect class="a" width="48" height="48"/>"""))
+    }
+
+    @Test
+    fun `a clip path on a group containing its own clip path loads`() {
+        decodes("""<g id="g" clip-path="url(#c)"><clipPath id="c"><rect width="40" height="40"/></clipPath><rect width="48" height="48"/></g>""")
+    }
+
+    @Test
+    fun `real icons load`() {
+        listOf("ca-node-icon", "gatekeeper-favicon", "kurrent-favicon", "homarr-kitchenowl", "homarr-pulse").forEach { name ->
+            val body = javaClass.getResourceAsStream("/icons/$name.svg")!!.use { it.readBytes() }
+            server.enqueue(MockResponse().setHeader("Content-Type", "image/svg+xml").setBody(Buffer().write(body)))
+            val result = load(server.url("/$name.svg").toString())
+            assertTrue("$name: $result", result is SuccessResult)
+        }
     }
 
     @Test

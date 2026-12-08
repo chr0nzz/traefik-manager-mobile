@@ -18,25 +18,28 @@ class SvgRefused(reason: String) : IOException("svg refused: $reason")
 
 object SvgGuard {
 
-    const val MAX_USES = 500
     const val MAX_REFS = 5_000
     const val MAX_DEPTH = 32
     const val MAX_NESTING = 128
     const val MAX_EXPANDED = 250_000L
     const val MAX_PIXELS = 4096L * 4096L
     const val PIXELS_PER_ELEMENT = 4096L
-    const val MIN_PATTERN_TILE = 0.5
     const val MAX_STYLE_CHARS = 65_536
     const val MAX_SELECTORS = 256
     const val MAX_CLIP_WEIGHT = 256L
+    const val MAX_AT_RULE_DEPTH = 4
 
     private val cssComment = Regex("""/\*[\s\S]*?(\*/|$)""")
     private val cssBlock = Regex("""\{[^{}]*\}""")
-    private val cssCombinator = Regex("""[>+~@:]|\S\s+\S""")
+    private val cssSpacedCombinator = Regex("""\s*([>+~])\s*""")
+    private val cssSpace = Regex("""\s+""")
+    private val PATH_CHARS = "mzlhvcsqtae".let { it + it.uppercase() } + "0123456789+-., \t\n\r"
+    private const val PATH_SPACE = " \t\n\r"
+    private val paintProps = setOf("fill", "stroke")
     private val urlRef = Regex("""url\(\s*['"]?#([^)'"\s]+)""")
     private val gradients = setOf("linearGradient", "radialGradient")
 
-    private class Open(val id: String?, val name: String, val start: Long, val urls: List<String>)
+    private class Open(val id: String?, val name: String, val start: Long, val paint: List<String>)
 
     @OptIn(ExperimentalCoilApi::class)
     val parser = Svg.Parser { source -> SvgBudget(Svg.Parser.DEFAULT.parse(Buffer().write(check(read(source))))) }
@@ -77,7 +80,6 @@ object SvgGuard {
         val kinds = HashMap<String, String>()
         val fromStyle = HashSet<String>()
         var elements = 0L
-        var uses = 0
         var refs = 0
 
         fun count() {
@@ -98,12 +100,10 @@ object SvgGuard {
                         if (open.size >= MAX_NESTING) throw SvgRefused("nested too deep")
                         if (open.any { it.name == "style" }) throw SvgRefused("element inside style")
                         val name = xml.name
-                        if (name == "marker") throw SvgRefused("marker")
-                        if (name == "use" && ++uses > MAX_USES) throw SvgRefused("too many use elements")
-                        if (name == "pattern") checkPattern(xml)
                         var id: String? = null
                         val hrefs = ArrayList<String>()
                         val urls = ArrayList<String>()
+                        val paint = ArrayList<String>()
                         var extra = 0L
                         for (i in 0 until xml.attributeCount) {
                             val attr = xml.getAttributeName(i)
@@ -114,16 +114,19 @@ object SvgGuard {
                                 if (href.startsWith("#")) hrefs.add(href.substring(1))
                                 if (href.startsWith("data:")) extra += dataWeight(href)
                             }
+                            if (attr == "d") checkPath(value)
                             urlRef.findAll(value).forEach { urls.add(it.groupValues[1]) }
+                            if (attr in paintProps) urlRef.findAll(value).forEach { paint.add(it.groupValues[1]) }
+                            if (attr == "style") paint.addAll(stylePaint(value))
                         }
                         val start = elements
                         elements += 1 + extra
                         if (id != null) {
                             kinds.putIfAbsent(id, name)
                             val inherited = inheritedCounts.getOrPut(id) { HashMap() }
-                            open.forEach { o -> o.urls.forEach { target -> count(); inherited.merge(target, 1, Int::plus) } }
+                            open.forEach { o -> o.paint.forEach { target -> count(); inherited.merge(target, 1, Int::plus) } }
                         }
-                        open.add(Open(id, name, start, urls))
+                        open.add(Open(id, name, start, paint))
                         hrefs.forEach(::ref)
                         urls.forEach(::ref)
                     }
@@ -132,7 +135,7 @@ object SvgGuard {
                         if (o.name == "style") {
                             if (style.isEmpty()) throw SvgRefused("empty style")
                             val css = style.toString().replace(cssComment, "")
-                            selectors += checkCss(css)
+                            selectors += checkCss(unwrapAtRules(css, 0))
                             if (selectors > MAX_SELECTORS) throw SvgRefused("too many css selectors")
                             urlRef.findAll(css).forEach {
                                 fromStyle.add(it.groupValues[1])
@@ -160,7 +163,7 @@ object SvgGuard {
 
         fromStyle.forEach { target ->
             val kind = kinds[target]
-            if (kind != null && kind !in gradients) throw SvgRefused("style reference to $kind")
+            if (kind == "clipPath") throw SvgRefused("style reference to clipPath")
         }
 
         val weights = HashMap<String, Pair<Long, Int>>()
@@ -204,22 +207,67 @@ object SvgGuard {
         val selectors = css.replace(cssBlock, ",")
         if (selectors.contains('{') || selectors.contains('}')) throw SvgRefused("nested css")
         return selectors.split(',').map { it.trim() }.filter { it.isNotEmpty() }.onEach { selector ->
-            if (cssCombinator.containsMatchIn(selector)) throw SvgRefused("complex css selector")
+            if (selector.contains('(') || selector.contains('@')) throw SvgRefused("complex css selector")
+            val joined = selector.replace(cssSpacedCombinator, "$1")
+            val combinators = joined.count { it in ">+~" } + cssSpace.findAll(joined).count()
+            if (combinators >= 2) throw SvgRefused("complex css selector")
         }.size
     }
 
-    private fun attr(xml: XmlPullParser, name: String): String? =
-        (0 until xml.attributeCount).firstOrNull { xml.getAttributeName(it) == name }?.let { xml.getAttributeValue(it) }
-
-    private fun checkPattern(xml: XmlPullParser) {
-        if (attr(xml, "patternTransform") != null) throw SvgRefused("pattern transform")
-        val units = attr(xml, "patternUnits")?.trim()
-        if (units != null && units != "objectBoundingBox") throw SvgRefused("pattern units")
-        listOf("width", "height").forEach { side ->
-            val raw = attr(xml, side) ?: return@forEach
-            val value = raw.trim().toDoubleOrNull()
-            if (value == null || value.isInfinite() || !(value >= MIN_PATTERN_TILE)) throw SvgRefused("pattern tile size")
+    private fun unwrapAtRules(css: String, depth: Int): String {
+        if (depth > MAX_AT_RULE_DEPTH) throw SvgRefused("nested css")
+        val out = StringBuilder()
+        var i = 0
+        while (i < css.length) {
+            if (css[i] != '@') {
+                out.append(css[i])
+                i++
+                continue
+            }
+            val semi = css.indexOf(';', i).let { if (it < 0) css.length else it }
+            val open = css.indexOf('{', i).let { if (it < 0) css.length else it }
+            out.append(',')
+            if (semi < open) {
+                i = semi + 1
+                continue
+            }
+            var level = 0
+            var end = open
+            while (end < css.length) {
+                if (css[end] == '{') level++
+                if (css[end] == '}' && --level == 0) break
+                end++
+            }
+            if (css.regionMatches(i, "@media", 0, 6, ignoreCase = true) && open < css.length) {
+                out.append(unwrapAtRules(css.substring(open + 1, minOf(end, css.length)), depth + 1)).append(',')
+            }
+            i = end + 1
         }
+        return out.toString()
+    }
+
+    private fun stylePaint(style: String): List<String> =
+        style.split(';').flatMap { declaration ->
+            val prop = declaration.substringBefore(':', "").trim().lowercase()
+            if (prop in paintProps) urlRef.findAll(declaration.substringAfter(':')).map { it.groupValues[1] }.toList() else emptyList()
+        }
+
+    private fun checkPath(d: String) {
+        val text = d.trim { it <= ' ' }
+        if (!text.startsWith("M") && !text.startsWith("m")) return
+        val end = text.indexOfFirst { it !in PATH_CHARS }.let { if (it < 0) text.length else it }
+        for (i in 0 until end) {
+            if (text[i] != 'z' && text[i] != 'Z') continue
+            var next = skipSpace(text, i + 1)
+            if (next < text.length && text[next] == ',') next = skipSpace(text, next + 1)
+            if (next < text.length && text[next] !in 'a'..'z' && text[next] !in 'A'..'Z') throw SvgRefused("path data after close")
+        }
+    }
+
+    private fun skipSpace(text: String, from: Int): Int {
+        var i = from
+        while (i < text.length && text[i] in PATH_SPACE) i++
+        return i
     }
 
     private fun dataWeight(href: String): Long {
