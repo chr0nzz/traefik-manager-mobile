@@ -6,6 +6,7 @@ import coil3.ImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
+import coil3.size.Precision
 import coil3.toBitmap
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
@@ -108,6 +109,8 @@ class LauncherWidgetSource @Inject constructor(
             imageLoader.execute(
                 ImageRequest.Builder(context)
                     .data(url)
+                    .size(WIDGET_ICON_PX)
+                    .precision(Precision.INEXACT)
                     .allowHardware(false)
                     .build(),
             )
@@ -117,10 +120,10 @@ class LauncherWidgetSource @Inject constructor(
             (image as? coil3.BitmapImage)?.bitmap ?: image.toBitmap(image.width, image.height)
         }.getOrNull() ?: return@withContext ""
         val longest = maxOf(full.width, full.height).coerceAtLeast(1)
-        val bitmap = if (longest <= 192) {
+        val bitmap = if (longest <= WIDGET_ICON_PX) {
             full
         } else {
-            val scale = 192f / longest
+            val scale = WIDGET_ICON_PX.toFloat() / longest
             Bitmap.createScaledBitmap(
                 full,
                 (full.width * scale).toInt().coerceAtLeast(1),
@@ -132,5 +135,9 @@ class LauncherWidgetSource @Inject constructor(
             file.outputStream().use { out -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, out) }
             file.absolutePath
         }.getOrDefault("")
+    }
+
+    companion object {
+        const val WIDGET_ICON_PX = 192
     }
 }
