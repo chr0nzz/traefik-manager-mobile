@@ -269,8 +269,8 @@ enum WidgetPublisher {
         return await withTaskGroup(of: (Int, WidgetLauncherApp).self) { group in
             for (index, app) in apps.enumerated() {
                 group.addTask {
-                    let iconURL = connection.demo ? nil : RouteIcons.url(for: app.route, config: config, baseURL: connection.baseURL)
-                    let icon = await iconURL.asyncMap { await ImageLoader.shared.image(for: $0, auth: connection) }?.flatMap(thumbnail)
+                    let iconURLs = connection.demo ? [] : RouteIcons.urls(for: app.route, config: config, baseURL: connection.baseURL)
+                    let icon = await ImageLoader.shared.image(for: iconURLs, auth: connection).flatMap(thumbnail)
                     return (index, WidgetLauncherApp(id: app.id, name: app.name, url: app.url ?? "", icon: icon))
                 }
             }
@@ -299,12 +299,5 @@ enum WidgetPublisher {
         case .disabled: .idle
         case .unknown: .unknown
         }
-    }
-}
-
-private extension Optional {
-    func asyncMap<T>(_ transform: (Wrapped) async -> T) async -> T? {
-        guard let value = self else { return nil }
-        return await transform(value)
     }
 }

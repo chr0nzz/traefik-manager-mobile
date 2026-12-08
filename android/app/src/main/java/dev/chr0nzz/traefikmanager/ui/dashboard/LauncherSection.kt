@@ -32,17 +32,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import androidx.compose.ui.unit.sp
 import dev.chr0nzz.traefikmanager.data.model.DashboardConfig
 import dev.chr0nzz.traefikmanager.data.model.LauncherApp
 import dev.chr0nzz.traefikmanager.data.model.LauncherGroup
 import dev.chr0nzz.traefikmanager.data.model.RouteIcons
+import dev.chr0nzz.traefikmanager.ui.components.AppIcon
 import dev.chr0nzz.traefikmanager.ui.components.CardDivider
 import dev.chr0nzz.traefikmanager.ui.components.TmCard
 import dev.chr0nzz.traefikmanager.ui.theme.LocalTmPalette
@@ -311,7 +311,7 @@ private fun Plate(
     modifier: Modifier = Modifier,
 ) {
     val palette = LocalTmPalette.current
-    val icon = RouteIcons.urlFor(app.route, config, baseUrl)
+    val icons = RouteIcons.urlsFor(app.route, config, baseUrl)
     Box(modifier = modifier) {
         Box(
             modifier = Modifier
@@ -320,20 +320,12 @@ private fun Plate(
                 .background(palette.bg),
             contentAlignment = Alignment.Center,
         ) {
-            if (icon != null) {
-                AsyncImage(
-                    model = icon,
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size((size - 8).dp),
-                )
-            } else {
-                Text(
-                    text = app.name.take(1).uppercase(),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = palette.muted,
-                )
-            }
+            AppIcon(
+                urls = icons,
+                name = app.name,
+                monoSize = (size * 0.3f).toInt().sp,
+                imageModifier = Modifier.size((size - 8).dp),
+            )
         }
         Box(
             modifier = Modifier

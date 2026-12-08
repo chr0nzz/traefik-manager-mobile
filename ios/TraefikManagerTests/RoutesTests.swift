@@ -296,10 +296,10 @@ final class RouteRowIconTests: XCTestCase {
 
     func testRowURLMatchesLauncherWhenEnabled() {
         let context = RouteIconContext(enabled: true, config: DashboardConfig())
-        XCTAssertEqual(RouteIcons.rowURL(for: route, context: context, connection: live)?.absoluteString,
+        XCTAssertEqual(RouteIcons.rowURLs(for: route, context: context, connection: live).first?.absoluteString,
                        "https://tm.example.com/api/dashboard/icon/grafana")
-        XCTAssertEqual(RouteIcons.rowURL(for: route, context: context, connection: live),
-                       RouteIcons.url(for: route, config: context.config, baseURL: live.baseURL))
+        XCTAssertEqual(RouteIcons.rowURLs(for: route, context: context, connection: live),
+                       RouteIcons.urls(for: route, config: context.config, baseURL: live.baseURL))
     }
 
     func testRowURLHonoursOverride() {
@@ -309,15 +309,15 @@ final class RouteRowIconTests: XCTestCase {
         override.iconUrl = "https://cdn.example.org/g.png"
         config.routeOverrides[route.id] = override
         let context = RouteIconContext(enabled: true, config: config)
-        XCTAssertEqual(RouteIcons.rowURL(for: route, context: context, connection: live)?.absoluteString, "https://cdn.example.org/g.png")
+        XCTAssertEqual(RouteIcons.rowURLs(for: route, context: context, connection: live).first?.absoluteString, "https://cdn.example.org/g.png")
     }
 
     func testNoRowURLWhenDisabledDemoOrDisconnected() {
         let enabled = RouteIconContext(enabled: true, config: DashboardConfig())
-        XCTAssertNil(RouteIcons.rowURL(for: route, context: RouteIconContext(), connection: live))
-        XCTAssertNil(RouteIcons.rowURL(for: route, context: enabled, connection: nil))
+        XCTAssertEqual(RouteIcons.rowURLs(for: route, context: RouteIconContext(), connection: live), [])
+        XCTAssertEqual(RouteIcons.rowURLs(for: route, context: enabled, connection: nil), [])
         let demo = Connection(baseURL: ConnectionStore.demoBaseURL, apiKey: nil, demo: true)
-        XCTAssertNil(RouteIcons.rowURL(for: route, context: enabled, connection: demo))
+        XCTAssertEqual(RouteIcons.rowURLs(for: route, context: enabled, connection: demo), [])
     }
 
     @MainActor

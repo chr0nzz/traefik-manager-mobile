@@ -52,9 +52,10 @@ object RouteIcons {
         return base
             .replace(PORT, "")
             .replace(TRAILING, "")
-            .lowercase()
-            .replace(ILLEGAL, "")
+            .let(::clean)
     }
+
+    fun clean(slug: String): String = slug.lowercase().replace(ILLEGAL, "")
 
     fun urlFor(route: Route, config: DashboardConfig, baseUrl: String): String? {
         val root = baseUrl.trimEnd('/')
@@ -66,11 +67,40 @@ object RouteIcons {
 
         val slug = when {
             override != null && override.iconType == "slug" && override.iconSlug.isNotEmpty() ->
-                override.iconSlug
+                clean(override.iconSlug)
             route.name.equals(config.tmRouteName, ignoreCase = true) ->
                 return "$root/static/icons/icon.png"
             else -> slugFor(route)
         }
         return if (slug.isEmpty()) null else "$root/api/dashboard/icon/$slug"
+    }
+
+    fun shorterSlugs(slug: String): List<String> {
+        val out = mutableListOf<String>()
+        var current = slug
+        while (current.isNotEmpty()) {
+            val parts = current.split('-')
+            val shorter = if (parts.size > 2) parts.dropLast(1).joinToString("-") else parts[0]
+            if (shorter.isEmpty() || shorter == current) break
+            out += shorter
+            current = shorter
+        }
+        return out
+    }
+
+    fun urlsFor(route: Route, config: DashboardConfig, baseUrl: String): List<String> {
+        val root = baseUrl.trimEnd('/')
+        val out = mutableListOf<String>()
+        urlFor(route, config, baseUrl)?.let { out += it }
+        for (shorter in shorterSlugs(slugFor(route))) {
+            val next = "$root/api/dashboard/icon/$shorter"
+            if (next !in out) out += next
+        }
+        return out
+    }
+
+    fun monogram(name: String): String {
+        val kept = name.filter { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' }
+        return kept.take(2).uppercase().ifEmpty { "?" }
     }
 }

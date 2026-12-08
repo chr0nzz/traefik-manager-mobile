@@ -64,6 +64,10 @@ internal object P {
     val purple = pick { it.purple }
     val teal = pick { it.teal }
     val orange = pick { it.orange }
+    val mono = dayNight(
+        day = TmLightPalette.muted.copy(alpha = 0.7f),
+        night = TmDarkPalette.muted.copy(alpha = 0.7f),
+    )
     val idle = dayNight(
         day = TmLightPalette.muted.copy(alpha = 0.35f),
         night = TmDarkPalette.muted.copy(alpha = 0.35f),
