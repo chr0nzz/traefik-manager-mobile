@@ -76,22 +76,37 @@ final class DashboardStore {
 extension RawDashboard {
     var forDisk: RawDashboard {
         var copy = self
-        copy.middlewares = middlewares.map { envelope in
-            ProtoEnvelope(
-                http: envelope.http.map(\.withoutPlugin),
-                tcp: envelope.tcp.map(\.withoutPlugin),
-                udp: envelope.udp.map(\.withoutPlugin),
-                reachable: envelope.reachable
-            )
+        copy.routers = routers.map(\.forDisk)
+        copy.services = services.map(\.forDisk)
+        copy.middlewares = middlewares.map(\.forDisk)
+        copy.routeHealth = routeHealth?.mapValues { health in
+            var stripped = health
+            stripped.downServers = health.downServers.map(URLUserInfo.strip)
+            stripped.error = health.error.map(URLUserInfo.strip)
+            return stripped
         }
         return copy
     }
 }
 
+extension ProtoEnvelope {
+    var forDisk: ProtoEnvelope {
+        ProtoEnvelope(
+            http: http.map(\.forDisk),
+            tcp: tcp.map(\.forDisk),
+            udp: udp.map(\.forDisk),
+            reachable: reachable
+        )
+    }
+}
+
 extension TraefikObject {
-    var withoutPlugin: TraefikObject {
+    var forDisk: TraefikObject {
         var copy = self
         copy.plugin = nil
+        if let serverStatus {
+            copy.serverStatus = Dictionary(serverStatus.map { (URLUserInfo.strip($0.key), $0.value) }, uniquingKeysWith: { first, _ in first })
+        }
         return copy
     }
 }

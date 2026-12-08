@@ -22,7 +22,7 @@ struct RoutesSnapshot: Codable, Sendable {
 
 enum URLUserInfo {
     static func strip(_ url: String) -> String {
-        url.replacingOccurrences(of: #"^([A-Za-z][A-Za-z0-9+.-]*://)[^/?#]*@"#, with: "$1", options: .regularExpression)
+        url.replacingOccurrences(of: #"([A-Za-z][A-Za-z0-9+.-]*://)[^/?#\s]*@"#, with: "$1", options: .regularExpression)
     }
 }
 

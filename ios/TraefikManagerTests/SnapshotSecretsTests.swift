@@ -69,6 +69,8 @@ final class SnapshotSecretsTests: XCTestCase {
         SecretsStubProtocol.replies = [
             "/api/routes": routesBody,
             "/api/traefik/middlewares": #"{"http":[{"name":"plug@file","provider":"file","status":"enabled","plugin":{"demo":{"apiKey":"PLUGINKEYSECRET"}}}]}"#,
+            "/api/traefik/services": #"{"http":[{"name":"app@file","provider":"file","status":"enabled","serverStatus":{"http://admin:BACKENDPASSSECRET@10.0.0.5:80":"UP"}}]}"#,
+            "/api/routes/health": #"{"routes":{"routes.yml::app":{"state":"degraded","error":"GET http://admin:BACKENDPASSSECRET@10.0.0.5:80 refused","down_servers":["http://admin:BACKENDPASSSECRET@10.0.0.5:80"]}}}"#,
         ]
         SnapshotStore.claim(base)
     }
@@ -91,13 +93,18 @@ final class SnapshotSecretsTests: XCTestCase {
         }
     }
 
-    func testSavedDashboardSnapshotHoldsNoPluginConfig() async {
+    func testSavedDashboardSnapshotHoldsNoPluginConfigOrBackendCredentials() async {
         let dashboard = DashboardStore()
         await dashboard.refresh(service: service(), cacheKey: key)
         XCTAssertNotNil(dashboard.raw?.middlewares?.http.first?.plugin)
+        XCTAssertTrue(dashboard.raw?.services?.http.first?.serverStatus?.keys.first?.contains("BACKENDPASSSECRET") == true)
+        XCTAssertEqual(dashboard.raw?.routeHealth?["routes.yml::app"]?.downServers.count, 1)
         let saved = savedText()
         XCTAssertTrue(saved.contains("plug@file"))
+        XCTAssertTrue(saved.contains("app@file"))
+        XCTAssertTrue(saved.contains("10.0.0.5:80"))
         XCTAssertFalse(saved.contains("PLUGINKEYSECRET"))
+        XCTAssertFalse(saved.contains("BACKENDPASSSECRET"))
     }
 
     func testRestoredRoutesAreNotLiveAndOfferNoYaml() async {
@@ -170,5 +177,6 @@ final class SnapshotSecretsTests: XCTestCase {
         XCTAssertEqual(URLUserInfo.strip("http://admin:p@ss@10.0.0.5:80/x"), "http://10.0.0.5:80/x")
         XCTAssertEqual(URLUserInfo.strip("https://h/?a=b@c"), "https://h/?a=b@c")
         XCTAssertEqual(URLUserInfo.strip("10.0.0.5:80"), "10.0.0.5:80")
+        XCTAssertEqual(URLUserInfo.strip("dial http://u:p@h:80 failed"), "dial http://h:80 failed")
     }
 }
