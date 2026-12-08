@@ -171,12 +171,10 @@ struct AppPlate: View {
     var config: DashboardConfig?
 
     var body: some View {
-        let url = app.connection.flatMap { RouteIcons.url(for: item.route, config: config ?? app.launcher.config, baseURL: $0.baseURL) }
+        let urls = app.connection.map { RouteIcons.urls(for: item.route, config: config ?? app.launcher.config, baseURL: $0.baseURL) } ?? []
         ZStack(alignment: .bottomTrailing) {
-            RemoteImage(url: url) {
-                Text(item.name.prefix(1).uppercased())
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Palette.muted)
+            RemoteImage(urls: urls) {
+                Monogram(name: item.name, size: (size * 0.3).rounded())
             }
             .padding(4)
             .frame(width: size, height: size)

@@ -151,7 +151,7 @@ struct RoutesView: View {
                 }
                 if columns > 1 {
                     CardRows(visible, id: \.listKey, columns: columns) { route in
-                        Button { opened = route.id } label: { RouteCard(route: route, health: store.health[route.id], iconURL: iconURL(route)) }
+                        Button { opened = route.id } label: { RouteCard(route: route, health: store.health[route.id], iconURLs: iconURLs(route)) }
                             .buttonStyle(.plain)
                             .contextMenu {
                                 if route.isFileRoute {
@@ -164,7 +164,7 @@ struct RoutesView: View {
                         // Hidden link behind the card so the row has no disclosure chevron.
                         ZStack {
                             NavigationLink(value: route.id) { EmptyView() }.opacity(0)
-                            RouteCard(route: route, health: store.health[route.id], iconURL: iconURL(route))
+                            RouteCard(route: route, health: store.health[route.id], iconURLs: iconURLs(route))
                         }
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
@@ -184,8 +184,8 @@ struct RoutesView: View {
         }
     }
 
-    private func iconURL(_ route: Route) -> URL? {
-        RouteIcons.rowURL(for: route, context: store.icons, connection: app.connection)
+    private func iconURLs(_ route: Route) -> [URL] {
+        RouteIcons.rowURLs(for: route, context: store.icons, connection: app.connection)
     }
 
     private var filterMenu: some View {
@@ -235,13 +235,13 @@ private extension Route {
 struct RouteCard: View {
     let route: Route
     var health: RouteHealth?
-    var iconURL: URL?
+    var iconURLs: [URL] = []
 
     var body: some View {
         let status = route.status(health: health)
         Card(accent: status == .ok ? nil : status.color, spacing: Spacing.xs) {
             HStack(spacing: Spacing.sm) {
-                RouteLeading(status: status, iconURL: iconURL)
+                RouteLeading(status: status, name: route.name, iconURLs: iconURLs)
                 if route.protocol != "http" {
                     Text(route.protocol.uppercased())
                         .font(.caption2.weight(.bold))
@@ -305,32 +305,40 @@ struct RouteCard: View {
 struct RouteLeading: View {
     @Environment(AppModel.self) private var app
     let status: TMStatus
-    let iconURL: URL?
+    var name = ""
+    let iconURLs: [URL]
 
     @State private var image: UIImage?
 
     var body: some View {
         Group {
-            if let image {
+            if iconURLs.isEmpty {
+                StatusDot(status: status)
+            } else {
                 ZStack(alignment: .bottomTrailing) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 20, height: 20)
-                        .clipShape(RoundedRectangle(cornerRadius: 4))
-                        .frame(width: 22, height: 22, alignment: .topLeading)
-                        .accessibilityHidden(true)
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 4).fill(Palette.bg)
+                        if let image {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFit()
+                                .clipShape(RoundedRectangle(cornerRadius: 4))
+                        } else {
+                            Monogram(name: name, size: 8)
+                        }
+                    }
+                    .frame(width: 20, height: 20)
+                    .frame(width: 22, height: 22, alignment: .topLeading)
+                    .accessibilityHidden(true)
                     StatusDot(status: status, size: 7)
                 }
                 .frame(width: 22, height: 22)
-            } else {
-                StatusDot(status: status)
             }
         }
-        .task(id: iconURL) {
+        .task(id: iconURLs) {
             image = nil
-            guard let iconURL else { return }
-            image = await ImageLoader.shared.image(for: iconURL, auth: app.connection)
+            guard !iconURLs.isEmpty else { return }
+            image = await ImageLoader.shared.image(for: iconURLs, auth: app.connection)
         }
     }
 }

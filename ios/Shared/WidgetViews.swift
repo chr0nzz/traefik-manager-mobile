@@ -319,7 +319,7 @@ struct LauncherWidgetView: View {
                 if let data = app.icon, let image = UIImage(data: data) {
                     Image(uiImage: image).resizable().scaledToFit().padding(5)
                 } else {
-                    Text(String(app.name.prefix(1)).uppercased()).font(.headline).foregroundStyle(Palette.blue)
+                    Monogram(name: app.name, size: 12)
                 }
             }
             .frame(width: 36, height: 36)

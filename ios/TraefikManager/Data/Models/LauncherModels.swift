@@ -312,6 +312,34 @@ enum RouteIcons {
         guard context.enabled, let connection, !connection.demo else { return nil }
         return url(for: route, config: context.config, baseURL: connection.baseURL)
     }
+
+    static func shorterSlugs(_ slug: String) -> [String] {
+        var out: [String] = []
+        var current = slug
+        while !current.isEmpty {
+            let parts = current.split(separator: "-", omittingEmptySubsequences: false)
+            let shorter = parts.count > 2 ? parts.dropLast().joined(separator: "-") : String(parts[0])
+            guard !shorter.isEmpty, shorter != current else { break }
+            out.append(shorter)
+            current = shorter
+        }
+        return out
+    }
+
+    static func urls(for route: Route, config: DashboardConfig, baseURL: URL) -> [URL] {
+        let root = baseURL.absoluteString.hasSuffix("/") ? String(baseURL.absoluteString.dropLast()) : baseURL.absoluteString
+        var out: [URL] = []
+        if let first = url(for: route, config: config, baseURL: baseURL) { out.append(first) }
+        for shorter in shorterSlugs(slug(for: route)) {
+            if let next = URL(string: "\(root)/api/dashboard/icon/\(shorter)"), !out.contains(next) { out.append(next) }
+        }
+        return out
+    }
+
+    static func rowURLs(for route: Route, context: RouteIconContext, connection: Connection?) -> [URL] {
+        guard context.enabled, let connection, !connection.demo else { return [] }
+        return urls(for: route, config: context.config, baseURL: connection.baseURL)
+    }
 }
 
 struct RouteIconContext: Hashable, Sendable {
