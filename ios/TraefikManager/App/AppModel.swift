@@ -198,6 +198,7 @@ final class AppModel {
         connectionStore.clear()
         SnapshotStore.clear()
         WidgetPublisher.clear()
+        Task { await ImageLoader.shared.clear() }
         activeAgentId = nil
         connection = nil
         servers = []

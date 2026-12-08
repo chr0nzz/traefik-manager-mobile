@@ -68,11 +68,21 @@ final class RefuseKeyedIconRedirects: NSObject, URLSessionTaskDelegate, Sendable
 }
 
 actor ImageLoader {
-    static let shared = ImageLoader()
+    static let shared: ImageLoader = {
+        IconDiskCache.clearLegacyURLCache()
+        return ImageLoader(disk: .standard)
+    }()
+
+    private struct Download: Sendable {
+        let data: Data
+        let image: UIImage
+    }
 
     private let session: URLSession
 
     private let keyedSession: URLSession
+
+    private let disk: IconDiskCache?
 
     static func keyedConfiguration() -> URLSessionConfiguration {
         let config = URLSessionConfiguration.ephemeral
@@ -81,48 +91,111 @@ actor ImageLoader {
         return config
     }
 
-    init(session: URLSession = .shared, keyedSession: URLSession = URLSession(configuration: ImageLoader.keyedConfiguration())) {
+    init(
+        session: URLSession = .shared,
+        keyedSession: URLSession = URLSession(configuration: ImageLoader.keyedConfiguration()),
+        disk: IconDiskCache? = nil
+    ) {
         self.session = session
         self.keyedSession = keyedSession
+        self.disk = disk
     }
 
     private let cache = NSCache<NSURL, UIImage>()
     private var failed = Set<URL>()
-    private var inFlight: [URL: Task<UIImage?, Never>] = [:]
+    private var inFlight: [URL: Task<Download?, Never>] = [:]
+    private var refreshing: [URL: Task<Void, Never>] = [:]
     private var owner: Connection?
+    private var adopted = false
     private var generation = 0
 
     private func use(_ auth: Connection?) {
-        guard auth != owner else { return }
+        guard !adopted || auth != owner else { return }
+        let changed = adopted
+        adopted = true
         owner = auth
+        disk?.keepOnly(auth)
+        guard changed else { return }
         generation += 1
         cache.removeAllObjects()
         failed.removeAll()
         inFlight.removeAll()
+        refreshing.removeAll()
+    }
+
+    func clear() {
+        adopted = false
+        owner = nil
+        generation += 1
+        cache.removeAllObjects()
+        failed.removeAll()
+        inFlight.removeAll()
+        refreshing.removeAll()
+        disk?.clear()
     }
 
     func image(for url: URL, auth: Connection?) async -> UIImage? {
         use(auth)
         if let cached = cache.object(forKey: url as NSURL) { return cached }
-        if failed.contains(url) { return nil }
-        if let task = inFlight[url] { return await task.value }
-        let request = IconAuth.request(for: url, auth: auth)
-        let keyed = request.value(forHTTPHeaderField: "X-Api-Key") != nil
-        let session = keyed ? keyedSession : self.session
-        let task = Task<UIImage?, Never> {
-            guard let (data, response) = try? await session.data(
-                      for: request, delegate: keyed ? RefuseKeyedIconRedirects.shared : nil),
-                  (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true
-            else { return nil }
-            return UIImage(data: data)
+        if let entry = disk?.read(url, auth: auth), let image = UIImage(data: entry.data) {
+            cache.setObject(image, forKey: url as NSURL)
+            if entry.stale { refresh(url, auth: auth) }
+            return image
         }
+        if failed.contains(url) { return nil }
+        if let task = inFlight[url] { return await task.value?.image }
+        let task = download(url, auth: auth, reload: false)
         let started = generation
         inFlight[url] = task
-        let image = await task.value
-        guard started == generation else { return image }
+        let result = await task.value
+        guard started == generation else { return result?.image }
         inFlight[url] = nil
-        if let image { cache.setObject(image, forKey: url as NSURL) } else { failed.insert(url) }
-        return image
+        if let result {
+            cache.setObject(result.image, forKey: url as NSURL)
+            disk?.write(result.data, for: url, auth: auth)
+        } else {
+            failed.insert(url)
+        }
+        return result?.image
+    }
+
+    private func refresh(_ url: URL, auth: Connection?) {
+        guard refreshing[url] == nil else { return }
+        let started = generation
+        let task = download(url, auth: auth, reload: true)
+        refreshing[url] = Task {
+            let result = await task.value
+            finishRefresh(url, auth: auth, started: started, result: result)
+        }
+    }
+
+    private func finishRefresh(_ url: URL, auth: Connection?, started: Int, result: Download?) {
+        guard started == generation else { return }
+        refreshing[url] = nil
+        guard let result else { return }
+        cache.setObject(result.image, forKey: url as NSURL)
+        disk?.write(result.data, for: url, auth: auth)
+    }
+
+    private func download(_ url: URL, auth: Connection?, reload: Bool) -> Task<Download?, Never> {
+        var request = IconAuth.request(for: url, auth: auth)
+        if reload { request.cachePolicy = .reloadIgnoringLocalCacheData }
+        let keyed = request.value(forHTTPHeaderField: "X-Api-Key") != nil
+        let session = keyed ? keyedSession : self.session
+        return Task {
+            guard let (data, response) = try? await session.data(
+                      for: request, delegate: keyed ? RefuseKeyedIconRedirects.shared : nil),
+                  (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true,
+                  let image = UIImage(data: data)
+            else { return nil }
+            return Download(data: data, image: image)
+        }
+    }
+
+    func refreshesSettled() async {
+        while let task = refreshing.values.first {
+            await task.value
+        }
     }
 }
 
