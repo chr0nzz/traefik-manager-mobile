@@ -14,6 +14,7 @@ import dev.chr0nzz.traefikmanager.data.repo.ServerScope
 import dev.chr0nzz.traefikmanager.data.repo.StaticConfigRepository
 import dev.chr0nzz.traefikmanager.data.store.AppLanguage
 import dev.chr0nzz.traefikmanager.data.store.ConnectionStore
+import dev.chr0nzz.traefikmanager.data.store.SnapshotStore
 import dev.chr0nzz.traefikmanager.data.store.CredentialCipher
 import dev.chr0nzz.traefikmanager.data.store.LegacyCredentialsMigration
 import dev.chr0nzz.traefikmanager.data.store.LegacyStoreReader
@@ -120,7 +121,7 @@ class RestartDropTest {
             LegacyCredentialsMigration(context, connections, preferences, RestartNoLegacyStore, json),
             scope,
         )
-        return StaticConfigRepository(provider, ServerScope(provider, scope))
+        return StaticConfigRepository(provider, ServerScope(provider, scope, SnapshotStore({ tempFolder.newFolder() }, Json)))
     }
 
     private fun reply(code: Int, body: String, type: String = "application/json") =

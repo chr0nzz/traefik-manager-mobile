@@ -45,13 +45,21 @@ class LauncherViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            repository.snapshot.collect { cached ->
+                _state.update { current ->
+                    val next = cached ?: LauncherSnapshot()
+                    current.copy(
+                        loading = current.loading && next.groups.isEmpty(),
+                        snapshot = next.copy(density = next.density.ifEmpty { current.snapshot.density }),
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
             repository.density.collect { value ->
                 _state.update { it.copy(snapshot = it.snapshot.copy(density = value)) }
             }
         }
-    }
-
-    init {
         load()
         viewModelScope.launch { serverScope.generation.drop(1).collect { load() } }
         viewModelScope.launch { routesRepository.changes.drop(1).collect { load() } }
@@ -68,16 +76,8 @@ class LauncherViewModel @Inject constructor(
     private fun load() {
         _state.update { it.copy(loading = it.snapshot.groups.isEmpty()) }
         viewModelScope.launch {
-            runCatching { repository.load() }.fold(
-                onSuccess = { snapshot ->
-                    _state.update { current ->
-                        val density = snapshot.density.takeIf { it.isNotEmpty() }
-                            ?: current.snapshot.density
-                        current.copy(loading = false, snapshot = snapshot.copy(density = density))
-                    }
-                },
-                onFailure = { _state.update { it.copy(loading = false) } },
-            )
+            runCatching { repository.refresh() }
+            _state.update { it.copy(loading = false) }
         }
     }
 

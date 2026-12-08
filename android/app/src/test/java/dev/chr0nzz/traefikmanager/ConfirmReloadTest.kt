@@ -14,6 +14,7 @@ import dev.chr0nzz.traefikmanager.data.repo.ServerSettingsRepository
 import dev.chr0nzz.traefikmanager.data.repo.ServersRepository
 import dev.chr0nzz.traefikmanager.data.store.AppLanguage
 import dev.chr0nzz.traefikmanager.data.store.ConnectionStore
+import dev.chr0nzz.traefikmanager.data.store.SnapshotStore
 import dev.chr0nzz.traefikmanager.data.store.CredentialCipher
 import dev.chr0nzz.traefikmanager.data.store.LegacyCredentialsMigration
 import dev.chr0nzz.traefikmanager.data.store.LegacyStoreReader
@@ -148,7 +149,7 @@ class ConfirmReloadTest {
     @Test
     fun `servers forget the confirmation when a later status has none or fails`() = runBlocking {
         val (provider, preferences) = provider()
-        val serverScope = ServerScope(provider, scope)
+        val serverScope = ServerScope(provider, scope, SnapshotStore({ tempFolder.newFolder() }, Json))
         val viewModel = ServersViewModel(ServersRepository(provider, AgentsRepository(provider), preferences), serverScope)
         viewModel.reloaded(1)
         viewModel.add("edge", "http://edge:8090")
@@ -180,7 +181,7 @@ class ConfirmReloadTest {
     @Test
     fun `api keys forget the confirmation when a later status has none or fails`() = runBlocking {
         val (provider, _) = provider()
-        val serverScope = ServerScope(provider, scope)
+        val serverScope = ServerScope(provider, scope, SnapshotStore({ tempFolder.newFolder() }, Json))
         val settings = ManagerSettingsRepository(provider, ServerSettingsRepository(provider, serverScope, scope))
         val viewModel = AuthSettingsViewModel(provider, settings)
         suspend fun reloaded(reads: Int) {

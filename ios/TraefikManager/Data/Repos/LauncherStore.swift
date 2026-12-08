@@ -3,6 +3,11 @@ import Observation
 
 enum LauncherDensity: String { case list, icons }
 
+struct LauncherCache: Codable, Sendable {
+    var config: DashboardConfig
+    var density: String
+}
+
 /// Dashboard app launcher for the active server. Port of `LauncherRepository` + `LauncherViewModel`.
 @MainActor
 @Observable
@@ -22,19 +27,32 @@ final class LauncherStore {
         config = DashboardConfig()
     }
 
-    /// Builds groups from the shared route list plus the server's dashboard config.
-    func load(service: TMService, routes: [Route]) async {
+    func restore(cacheKey: String?, routes: [Route]) {
+        guard groups.isEmpty, !routes.isEmpty, let cacheKey,
+              let cache = SnapshotStore.read(LauncherCache.self, name: Self.snapshotName, key: cacheKey)
+        else { return }
+        apply(config: cache.config, routes: routes)
+        if let parsed = LauncherDensity(rawValue: cache.density) { density = parsed }
+    }
+
+    func load(service: TMService, cacheKey: String?, routes: @MainActor () async -> [Route]) async {
         let started = generation
-        async let fetchedConfig = (try? service.dashboardConfig()) ?? DashboardConfig()
+        async let fetchedConfig = try? service.dashboardConfig()
         async let prefs = try? service.uiPrefs()
+        let current = await routes()
         let loaded = await fetchedConfig
         let loadedPrefs = await prefs
         guard generation == started else { return }
-        apply(config: loaded, routes: routes)
+        apply(config: loaded ?? config, routes: current)
         if let value = loadedPrefs?.uiPrefs.dashPodDensity, let parsed = LauncherDensity(rawValue: value) {
             density = parsed
         }
+        if let cacheKey, let loaded, !service.isDemo {
+            SnapshotStore.write(LauncherCache(config: loaded, density: density.rawValue), name: Self.snapshotName, key: cacheKey)
+        }
     }
+
+    static let snapshotName = "launcher"
 
     private func apply(config: DashboardConfig, routes: [Route]) {
         self.config = config

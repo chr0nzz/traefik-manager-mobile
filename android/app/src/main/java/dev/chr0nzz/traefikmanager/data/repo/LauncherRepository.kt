@@ -3,6 +3,7 @@ package dev.chr0nzz.traefikmanager.data.repo
 import dev.chr0nzz.traefikmanager.data.model.fail
 import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.CustomGroup
 import dev.chr0nzz.traefikmanager.data.model.DashboardConfig
 import dev.chr0nzz.traefikmanager.data.model.LauncherBuilder
@@ -12,8 +13,20 @@ import dev.chr0nzz.traefikmanager.data.model.UiPrefs
 import dev.chr0nzz.traefikmanager.data.model.UiPrefsRequest
 import javax.inject.Inject
 import javax.inject.Singleton
+import dev.chr0nzz.traefikmanager.data.model.Route
+import dev.chr0nzz.traefikmanager.data.store.SnapshotStore
+import dev.chr0nzz.traefikmanager.di.ApplicationScope
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterIsInstance
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 
 data class LauncherSnapshot(
     val groups: List<LauncherGroup> = emptyList(),
@@ -23,33 +36,109 @@ data class LauncherSnapshot(
     val density: String = "list",
 )
 
+@Serializable
+data class LauncherCache(
+    val config: DashboardConfig = DashboardConfig(),
+    val density: String = "",
+)
+
 @Singleton
 class LauncherRepository @Inject constructor(
     private val apiProvider: ApiProvider,
     private val routesRepository: RoutesRepository,
+    private val snapshots: SnapshotStore,
+    serverScope: ServerScope,
+    @param:ApplicationScope private val scope: CoroutineScope,
 ) {
 
     private val _density = kotlinx.coroutines.flow.MutableStateFlow("list")
 
     val density: kotlinx.coroutines.flow.StateFlow<String> = _density
 
-    suspend fun load(): LauncherSnapshot = coroutineScope {
+    private val _snapshot = MutableStateFlow<LauncherSnapshot?>(null)
+    val snapshot: StateFlow<LauncherSnapshot?> = _snapshot.asStateFlow()
+
+    private val generation = AtomicInteger(0)
+
+    private val inFlightLock = Any()
+    private var inFlight: Pair<Int, Deferred<LauncherSnapshot>>? = null
+
+    init {
+        scope.launch { restore() }
+        scope.launch {
+            apiProvider.state.filterIsInstance<ApiState.Disconnected>().collect {
+                generation.incrementAndGet()
+                _snapshot.value = null
+            }
+        }
+        serverScope.onServerChanged {
+            generation.incrementAndGet()
+            _snapshot.value = null
+            scope.launch { restore() }
+        }
+    }
+
+    suspend fun restore() {
+        val started = generation.get()
+        val ready = runCatching { apiProvider.ready() }.getOrNull() ?: return
+        if (ready.demo || generation.get() != started) return
+        val key = snapshots.keyFor(ready.baseUrl, ready.agentId)
+        val routes = snapshots.read(RoutesRepository.SNAPSHOT, key, RoutesSnapshot.serializer()) ?: return
+        val cache = snapshots.read(SNAPSHOT, key, LauncherCache.serializer()) ?: return
+        val restored = build(routes.routes, cache.config, ready.baseUrl, cache.density)
+        if (generation.get() != started) return
+        if (_snapshot.compareAndSet(null, restored)) {
+            if (generation.get() != started) {
+                _snapshot.compareAndSet(restored, null)
+                return
+            }
+            if (cache.density.isNotEmpty()) _density.value = cache.density
+        }
+    }
+
+    suspend fun refresh(): LauncherSnapshot {
+        val job = synchronized(inFlightLock) {
+            val current = generation.get()
+            inFlight?.takeIf { it.first == current && it.second.isActive }?.second
+                ?: scope.async { fetch(current) }.also { inFlight = current to it }
+        }
+        return job.await()
+    }
+
+    private suspend fun fetch(started: Int): LauncherSnapshot = coroutineScope {
         val ready = apiProvider.ready()
-        val config = async { runCatching { ready.api.dashboardConfig(ready.agentId) }.getOrDefault(DashboardConfig()) }
-        val routes = async { runCatching { routesRepository.load().routes }.getOrDefault(emptyList()) }
+        val config = async { runCatching { ready.api.dashboardConfig(ready.agentId) }.getOrNull() }
+        val routes = async { routesRepository.load().routes }
         val prefs = async { runCatching { ready.api.uiPrefs() }.getOrNull() }
         val loaded = config.await()
         val all = routes.await()
-        LauncherSnapshot(
-            groups = LauncherBuilder.build(all, loaded, includeHidden = false),
-            config = loaded,
-            baseUrl = ready.baseUrl,
-            hidden = all.filter { loaded.routeOverrides[it.id]?.hidden == true }
-                .map { LauncherBuilder.app(it, loaded) },
-            density = prefs.await()?.uiPrefs?.dashPodDensity.orEmpty()
-                .also { fetched -> if (fetched.isNotEmpty()) _density.value = fetched },
-        )
+        val fetchedDensity = prefs.await()?.uiPrefs?.dashPodDensity.orEmpty()
+        val previous = _snapshot.value
+        val usedConfig = loaded ?: previous?.config ?: DashboardConfig()
+        val result = build(all, usedConfig, ready.baseUrl, fetchedDensity)
+        if (generation.get() == started) {
+            _snapshot.value = result
+            if (fetchedDensity.isNotEmpty()) _density.value = fetchedDensity
+            if (!ready.demo && loaded != null) {
+                snapshots.write(
+                    SNAPSHOT,
+                    snapshots.keyFor(ready.baseUrl, ready.agentId),
+                    LauncherCache(loaded, fetchedDensity.ifEmpty { previous?.density.orEmpty() }),
+                    LauncherCache.serializer(),
+                )
+            }
+        }
+        result
     }
+
+    private fun build(all: List<Route>, config: DashboardConfig, baseUrl: String, density: String) = LauncherSnapshot(
+        groups = LauncherBuilder.build(all, config, includeHidden = false),
+        config = config,
+        baseUrl = baseUrl,
+        hidden = all.filter { config.routeOverrides[it.id]?.hidden == true }
+            .map { LauncherBuilder.app(it, config) },
+        density = density,
+    )
 
     private suspend fun save(config: DashboardConfig) {
         val ready = apiProvider.ready()
@@ -97,5 +186,9 @@ class LauncherRepository @Inject constructor(
     suspend fun setHidden(config: DashboardConfig, routeId: String, hidden: Boolean) {
         val current = config.routeOverrides[routeId] ?: RouteOverride()
         saveOverride(config, routeId, current.copy(hidden = hidden))
+    }
+
+    companion object {
+        const val SNAPSHOT = "launcher"
     }
 }
