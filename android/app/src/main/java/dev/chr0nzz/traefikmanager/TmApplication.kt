@@ -8,9 +8,12 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import dagger.hilt.android.HiltAndroidApp
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
 import dev.chr0nzz.traefikmanager.data.api.ApiState
+import dev.chr0nzz.traefikmanager.data.api.IconCacheReset
 import dev.chr0nzz.traefikmanager.data.api.IconCallFactory
 import dev.chr0nzz.traefikmanager.data.api.IconServer
+import dev.chr0nzz.traefikmanager.di.ApplicationScope
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
 import okhttp3.OkHttpClient
 
 @HiltAndroidApp
@@ -21,6 +24,15 @@ class TmApplication : Application(), SingletonImageLoader.Factory {
 
     @Inject
     lateinit var apiProvider: ApiProvider
+
+    @Inject
+    @field:ApplicationScope
+    lateinit var appScope: CoroutineScope
+
+    override fun onCreate() {
+        super.onCreate()
+        IconCacheReset.watch(appScope, apiProvider.state, { SingletonImageLoader.get(this) })
+    }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader {
         val iconCalls = lazy {
