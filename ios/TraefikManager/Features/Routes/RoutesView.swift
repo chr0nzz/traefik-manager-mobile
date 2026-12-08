@@ -77,6 +77,9 @@ struct RoutesView: View {
                 RouteDetailView(routeId: id, message: $message)
             }
             .task(id: app.generation) { await app.refreshRoutes() }
+            .task(id: app.generation) {
+                if let service = app.service { await store.loadIcons(service: service) }
+            }
             .refreshable { await app.refreshRoutes() }
             .onChange(of: store.certOffer?.id) { if let offer = store.certOffer { offered = offer } }
             .typedConfirm(
@@ -148,7 +151,7 @@ struct RoutesView: View {
                 }
                 if columns > 1 {
                     CardRows(visible, id: \.listKey, columns: columns) { route in
-                        Button { opened = route.id } label: { RouteCard(route: route, health: store.health[route.id]) }
+                        Button { opened = route.id } label: { RouteCard(route: route, health: store.health[route.id], iconURL: iconURL(route)) }
                             .buttonStyle(.plain)
                             .contextMenu {
                                 if route.isFileRoute {
@@ -161,7 +164,7 @@ struct RoutesView: View {
                         // Hidden link behind the card so the row has no disclosure chevron.
                         ZStack {
                             NavigationLink(value: route.id) { EmptyView() }.opacity(0)
-                            RouteCard(route: route, health: store.health[route.id])
+                            RouteCard(route: route, health: store.health[route.id], iconURL: iconURL(route))
                         }
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
@@ -179,6 +182,10 @@ struct RoutesView: View {
             .scrollContentBackground(.hidden)
             .measuringCardColumns($columns)
         }
+    }
+
+    private func iconURL(_ route: Route) -> URL? {
+        RouteIcons.rowURL(for: route, context: store.icons, connection: app.connection)
     }
 
     private var filterMenu: some View {
@@ -228,12 +235,13 @@ private extension Route {
 struct RouteCard: View {
     let route: Route
     var health: RouteHealth?
+    var iconURL: URL?
 
     var body: some View {
         let status = route.status(health: health)
         Card(accent: status == .ok ? nil : status.color, spacing: Spacing.xs) {
             HStack(spacing: Spacing.sm) {
-                StatusDot(status: status)
+                RouteLeading(status: status, iconURL: iconURL)
                 if route.protocol != "http" {
                     Text(route.protocol.uppercased())
                         .font(.caption2.weight(.bold))
@@ -290,6 +298,39 @@ struct RouteCard: View {
             if let extra {
                 Text(Bidi.ltr(extra)).font(.caption2.monospaced()).foregroundStyle(Palette.muted)
             }
+        }
+    }
+}
+
+struct RouteLeading: View {
+    @Environment(AppModel.self) private var app
+    let status: TMStatus
+    let iconURL: URL?
+
+    @State private var image: UIImage?
+
+    var body: some View {
+        Group {
+            if let image {
+                ZStack(alignment: .bottomTrailing) {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 20, height: 20)
+                        .clipShape(RoundedRectangle(cornerRadius: 4))
+                        .frame(width: 22, height: 22, alignment: .topLeading)
+                        .accessibilityHidden(true)
+                    StatusDot(status: status, size: 7)
+                }
+                .frame(width: 22, height: 22)
+            } else {
+                StatusDot(status: status)
+            }
+        }
+        .task(id: iconURL) {
+            image = nil
+            guard let iconURL else { return }
+            image = await ImageLoader.shared.image(for: iconURL, auth: app.connection)
         }
     }
 }

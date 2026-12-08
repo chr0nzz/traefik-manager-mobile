@@ -18,6 +18,7 @@ final class RoutesStore {
     private(set) var error: String?
     /// Bumped after any write so dependent screens (dashboard, launcher) reload.
     private(set) var changes = 0
+    private(set) var icons = RouteIconContext()
     var certOffer: CertOffer?
 
     private var generation = 0
@@ -31,6 +32,19 @@ final class RoutesStore {
         error = nil
         loading = false
         certOffer = nil
+        icons = RouteIconContext()
+    }
+
+    func loadIcons(service: TMService) async {
+        let started = generation
+        let prefs = try? await service.uiPrefs()
+        guard prefs?.uiPrefs.showRouteIcons == true else {
+            if generation == started { icons = RouteIconContext() }
+            return
+        }
+        let config = (try? await service.dashboardConfig()) ?? DashboardConfig()
+        guard generation == started else { return }
+        icons = RouteIconContext(enabled: true, config: config)
     }
 
     func load(service: TMService, cacheKey: String?) async {

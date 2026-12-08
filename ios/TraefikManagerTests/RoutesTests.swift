@@ -284,3 +284,49 @@ final class CertCleanupTests: XCTestCase {
         XCTAssertTrue(CertCleanup.freed(by: ["a.example.com"], certs: certs, usage: nil).isEmpty)
     }
 }
+
+final class RouteRowIconTests: XCTestCase {
+    private let live = Connection(baseURL: URL(string: "https://tm.example.com/")!, apiKey: "k", demo: false)
+
+    private var route: Route {
+        var route = Route(id: "grafana@file", name: "grafana")
+        route.serviceName = "grafana-service@file"
+        return route
+    }
+
+    func testRowURLMatchesLauncherWhenEnabled() {
+        let context = RouteIconContext(enabled: true, config: DashboardConfig())
+        XCTAssertEqual(RouteIcons.rowURL(for: route, context: context, connection: live)?.absoluteString,
+                       "https://tm.example.com/api/dashboard/icon/grafana")
+        XCTAssertEqual(RouteIcons.rowURL(for: route, context: context, connection: live),
+                       RouteIcons.url(for: route, config: context.config, baseURL: live.baseURL))
+    }
+
+    func testRowURLHonoursOverride() {
+        var config = DashboardConfig()
+        var override = RouteOverride()
+        override.iconType = "url"
+        override.iconUrl = "https://cdn.example.org/g.png"
+        config.routeOverrides[route.id] = override
+        let context = RouteIconContext(enabled: true, config: config)
+        XCTAssertEqual(RouteIcons.rowURL(for: route, context: context, connection: live)?.absoluteString, "https://cdn.example.org/g.png")
+    }
+
+    func testNoRowURLWhenDisabledDemoOrDisconnected() {
+        let enabled = RouteIconContext(enabled: true, config: DashboardConfig())
+        XCTAssertNil(RouteIcons.rowURL(for: route, context: RouteIconContext(), connection: live))
+        XCTAssertNil(RouteIcons.rowURL(for: route, context: enabled, connection: nil))
+        let demo = Connection(baseURL: ConnectionStore.demoBaseURL, apiKey: nil, demo: true)
+        XCTAssertNil(RouteIcons.rowURL(for: route, context: enabled, connection: demo))
+    }
+
+    @MainActor
+    func testStoreLoadsIconContextFromPrefs() async {
+        let store = RoutesStore()
+        XCTAssertFalse(store.icons.enabled)
+        await store.loadIcons(service: DemoService())
+        XCTAssertTrue(store.icons.enabled)
+        store.reset()
+        XCTAssertFalse(store.icons.enabled)
+    }
+}

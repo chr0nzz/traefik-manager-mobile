@@ -307,4 +307,14 @@ enum RouteIcons {
         }
         return slug.isEmpty ? nil : URL(string: "\(root)/api/dashboard/icon/\(slug)")
     }
+
+    static func rowURL(for route: Route, context: RouteIconContext, connection: Connection?) -> URL? {
+        guard context.enabled, let connection, !connection.demo else { return nil }
+        return url(for: route, config: context.config, baseURL: connection.baseURL)
+    }
+}
+
+struct RouteIconContext: Hashable, Sendable {
+    var enabled = false
+    var config = DashboardConfig()
 }
