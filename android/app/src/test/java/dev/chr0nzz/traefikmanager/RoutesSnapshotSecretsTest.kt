@@ -11,6 +11,7 @@ import dev.chr0nzz.traefikmanager.data.model.MiddlewareDef
 import dev.chr0nzz.traefikmanager.data.model.Route
 import dev.chr0nzz.traefikmanager.data.repo.DashboardRepository
 import dev.chr0nzz.traefikmanager.data.repo.MiddlewaresRepository
+import dev.chr0nzz.traefikmanager.data.repo.ServicesRepository
 import dev.chr0nzz.traefikmanager.data.repo.NavCountsStore
 import dev.chr0nzz.traefikmanager.data.repo.RoutesRepository
 import dev.chr0nzz.traefikmanager.data.repo.RoutesSnapshot
@@ -24,6 +25,7 @@ import dev.chr0nzz.traefikmanager.data.store.LegacyStoreReader
 import dev.chr0nzz.traefikmanager.data.store.PreferencesStore
 import dev.chr0nzz.traefikmanager.data.store.SnapshotStore
 import dev.chr0nzz.traefikmanager.ui.middlewares.MiddlewaresViewModel
+import dev.chr0nzz.traefikmanager.ui.services.ServicesViewModel
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -81,6 +83,7 @@ class RoutesSnapshotSecretsTest {
     private lateinit var provider: ApiProvider
     private lateinit var snapshots: SnapshotStore
     private lateinit var serverScope: ServerScope
+    @Volatile private var servicesDown = false
 
     private val secrets = listOf(
         "HASHSECRET",
@@ -123,7 +126,11 @@ class RoutesSnapshotSecretsTest {
                 val body = when (request.path.orEmpty().substringBefore('?')) {
                     "/api/routes" -> routesBody
                     "/api/traefik/middlewares" -> "[]"
-                    "/api/traefik/services" -> servicesBody
+                    "/api/traefik/services" -> if (servicesDown) {
+                        return MockResponse().setResponseCode(503).setBody("{}")
+                    } else {
+                        servicesBody
+                    }
                     "/api/routes/health" -> healthBody
                     else -> "{}"
                 }
@@ -187,6 +194,24 @@ class RoutesSnapshotSecretsTest {
         assertTrue(saved.contains("app@file"))
         assertTrue(saved.contains("http://10.0.0.5:80"))
         secrets.forEach { assertFalse("saved file contains $it", saved.contains(it)) }
+    }
+
+    @Test
+    fun `services editor never starts from the cached copy`() = runBlocking {
+        repository()
+        val dashboard = DashboardRepository(provider, snapshots, serverScope, scope)
+        withTimeout(20_000) { dashboard.refresh() }
+        servicesDown = true
+        val viewModel = ServicesViewModel(ServicesRepository(provider, dashboard, serverScope), serverScope)
+        val cached = withTimeout(10_000) { viewModel.state.first { it.services.isNotEmpty() && !it.loading && !it.refreshing } }
+        assertFalse(cached.authorable)
+        assertTrue(cached.raw.isEmpty())
+        viewModel.startEdit(cached.services.first())
+        assertNull(viewModel.state.value.editing)
+        servicesDown = false
+        viewModel.refresh()
+        val live = withTimeout(10_000) { viewModel.state.first { it.authorable } }
+        assertTrue(live.raw.values.first().loadBalancer?.servers?.first()?.url.orEmpty().contains("BACKENDPASSSECRET"))
     }
 
     @Test
