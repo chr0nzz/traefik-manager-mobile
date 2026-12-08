@@ -124,6 +124,37 @@ final class IconFallbackTests: XCTestCase {
         ])
     }
 
+    func testSlugOverrideIsCleanedLikeTheServer() throws {
+        let cases: [(String, String?)] = [
+            ("../api/settings", "apisettings"),
+            ("a/b", "ab"),
+            ("%2e%2e", "2e2e"),
+            ("UPPER_case.png", "uppercasepng"),
+            ("..", nil),
+            ("/", nil),
+            ("?x=1#y", "x1y"),
+        ]
+        for (raw, expected) in cases {
+            var override = RouteOverride()
+            override.iconType = "slug"
+            override.iconSlug = raw
+            var config = DashboardConfig()
+            config.routeOverrides["r"] = override
+            let urls = RouteIcons.urls(for: route("r", "home-lab-app"), config: config, baseURL: base)
+            let wanted = (expected.map { ["https://tm.example.com/api/dashboard/icon/\($0)"] } ?? []) + [
+                "https://tm.example.com/api/dashboard/icon/home",
+            ]
+            XCTAssertEqual(urls.map(\.absoluteString), wanted, raw)
+            for url in urls {
+                XCTAssertEqual(url.host(), "tm.example.com", raw)
+                XCTAssertTrue(url.path().hasPrefix("/api/dashboard/icon/"), raw)
+                XCTAssertNil(url.query(), raw)
+                XCTAssertNil(url.fragment(), raw)
+                XCTAssertEqual(url.pathComponents.count, 5, raw)
+            }
+        }
+    }
+
     func testRowURLsNeedIconsOnAndALiveConnection() {
         let r = route("jellyfin-private@file", "jellyfin-private")
         let on = RouteIconContext(enabled: true, config: DashboardConfig())

@@ -288,7 +288,7 @@ enum RouteIcons {
             with: "",
             options: [.regularExpression, .caseInsensitive]
         )
-        return base.lowercased().replacingOccurrences(of: "[^a-z0-9-]", with: "", options: .regularExpression)
+        return clean(base)
     }
 
     static func url(for route: Route, config: DashboardConfig, baseURL: URL) -> URL? {
@@ -299,7 +299,7 @@ enum RouteIcons {
         }
         let slug: String
         if let override, override.iconType == "slug", !override.iconSlug.isEmpty {
-            slug = override.iconSlug
+            slug = clean(override.iconSlug)
         } else if route.name.caseInsensitiveCompare(config.tmRouteName) == .orderedSame {
             return URL(string: "\(root)/static/icons/icon.png")
         } else {
@@ -308,9 +308,8 @@ enum RouteIcons {
         return slug.isEmpty ? nil : URL(string: "\(root)/api/dashboard/icon/\(slug)")
     }
 
-    static func rowURL(for route: Route, context: RouteIconContext, connection: Connection?) -> URL? {
-        guard context.enabled, let connection, !connection.demo else { return nil }
-        return url(for: route, config: context.config, baseURL: connection.baseURL)
+    static func clean(_ slug: String) -> String {
+        slug.lowercased().replacingOccurrences(of: "[^a-z0-9-]", with: "", options: .regularExpression)
     }
 
     static func shorterSlugs(_ slug: String) -> [String] {

@@ -73,6 +73,37 @@ class IconFallbackTest {
     }
 
     @Test
+    fun `a slug override is cleaned like the server`() {
+        val cases = listOf(
+            "../api/settings" to "apisettings",
+            "a/b" to "ab",
+            "%2e%2e" to "2e2e",
+            "UPPER_case.png" to "uppercasepng",
+            ".." to null,
+            "/" to null,
+            "?x=1#y" to "x1y",
+        )
+        for ((raw, expected) in cases) {
+            val config = DashboardConfig(
+                routeOverrides = mapOf("r" to RouteOverride(iconType = "slug", iconSlug = raw)),
+            )
+            val urls = RouteIcons.urlsFor(route("home-lab-app", "r"), config, base)
+            val wanted = listOfNotNull(expected?.let { "$base/api/dashboard/icon/$it" }) +
+                "$base/api/dashboard/icon/home"
+            assertEquals(raw, wanted, urls)
+            for (url in urls) {
+                val uri = java.net.URI(url)
+                assertEquals(raw, "tm.example.com", uri.host)
+                assertTrue(raw, uri.rawPath.startsWith("/api/dashboard/icon/"))
+                assertEquals(raw, 5, uri.rawPath.split('/').size)
+                assertNull(raw, uri.rawQuery)
+                assertNull(raw, uri.rawFragment)
+                assertEquals(raw, uri.rawPath, uri.normalize().rawPath)
+            }
+        }
+    }
+
+    @Test
     fun `monogram matches the web`() {
         assertEquals("HO", RouteIcons.monogram("Home Assistant"))
         assertEquals("NY", RouteIcons.monogram("ny-backup"))
