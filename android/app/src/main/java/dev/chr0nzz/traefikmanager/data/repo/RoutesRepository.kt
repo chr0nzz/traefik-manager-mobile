@@ -46,6 +46,22 @@ data class RoutesSnapshot(
     val middlewares: List<MiddlewareDef>,
     val configErrors: List<ConfigError>,
     val services: ServicesByProtocol = ServicesByProtocol(),
+) {
+    fun forDisk(): RoutesSnapshot = copy(
+        routes = routes.map { it.forDisk() },
+        middlewares = middlewares.map { MiddlewareDef(name = it.name, type = it.type, configFile = it.configFile) },
+        configErrors = emptyList(),
+    )
+}
+
+private val USER_INFO = Regex("""^([A-Za-z][A-Za-z0-9+.-]*://)[^/?#]*@""")
+
+internal fun withoutUserInfo(url: String): String = url.replaceFirst(USER_INFO, "\$1")
+
+private fun Route.forDisk(): Route = copy(
+    target = withoutUserInfo(target),
+    servers = servers.map(::withoutUserInfo),
+    compositeChildren = compositeChildren.map { it.copy(url = withoutUserInfo(it.url)) },
 )
 
 @Singleton
@@ -63,7 +79,7 @@ class RoutesRepository @Inject constructor(
             SNAPSHOT,
             snapshots.keyFor(ready.baseUrl, ready.agentId),
             RoutesSnapshot.serializer(),
-        )
+        )?.forDisk()
     }
 
     private val _changes = MutableStateFlow(0)
@@ -100,7 +116,7 @@ class RoutesRepository @Inject constructor(
             snapshots.write(
                 SNAPSHOT,
                 snapshots.keyFor(ready.baseUrl, agentId),
-                snapshot,
+                snapshot.forDisk(),
                 RoutesSnapshot.serializer(),
             )
         }

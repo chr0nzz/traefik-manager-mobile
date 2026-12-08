@@ -92,7 +92,7 @@ class SnapshotStore(
         withContext(Dispatchers.IO) {
             lock.withLock {
                 val marker = File(dir, OWNER_FILE)
-                val wanted = baseUrl?.let { slug(it) }.orEmpty()
+                val wanted = FORMAT + baseUrl?.let { slug(it) }.orEmpty()
                 val stored = runCatching { marker.readText() }.getOrNull()
                 if (stored != wanted) {
                     dir.listFiles()?.forEach { if (it.name != OWNER_FILE) it.deleteRecursively() }
@@ -114,6 +114,7 @@ class SnapshotStore(
     companion object {
         const val DIR = "snapshots"
         private const val OWNER_FILE = "owner"
+        private const val FORMAT = "v2:"
         private const val MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000
         private const val MAX_BYTES = 2 * 1024 * 1024
         private const val CLAIM_WAIT_MS = 10_000L
