@@ -64,7 +64,7 @@ struct MiddlewareFormView: View {
         }
         .task {
             guard let service = app.service else { return }
-            await model.load(service: service, editing: name, middlewares: app.routes.snapshot?.middlewares ?? [])
+            await model.load(service: service, editing: name, middlewares: app.routes.liveMiddlewares)
             if name == nil, let template = DebugLaunch.template { model.selectTemplate(template) }
         }
     }

@@ -28,7 +28,7 @@ final class MiddlewareFormModel {
     var isTCP: Bool { form.protocol == .tcp }
     var showConfigFile: Bool { !configFiles.isEmpty || canCreateConfigFile }
 
-    func load(service: TMService, editing name: String?, middlewares: [MiddlewareDef]) async {
+    func load(service: TMService, editing name: String?, middlewares: [MiddlewareDef]?) async {
         loading = name != nil
         async let configs = (try? service.configs()) ?? ConfigsResponse()
         async let supports38 = service.traefik38()
@@ -40,7 +40,13 @@ final class MiddlewareFormModel {
         traefik38 = await supports38
 
         if let name {
-            if let existing = middlewares.first(where: { $0.name == name }) {
+            let known: [MiddlewareDef]
+            if let middlewares {
+                known = middlewares
+            } else {
+                known = (try? await RoutesStore.fetch(service: service))?.middlewares ?? []
+            }
+            if let existing = known.first(where: { $0.name == name }) {
                 let proto = existing.proto
                 yaml = existing.yaml.trimmingTrailingWhitespace
                 form = MiddlewareForm(

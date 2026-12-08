@@ -25,7 +25,7 @@ final class DashboardStore {
     /// Fills `raw` from the on-disk snapshot when nothing is loaded yet. Demo mode never caches.
     func restore(cacheKey: String?) {
         guard raw == nil, let cacheKey else { return }
-        raw = SnapshotStore.read(RawDashboard.self, name: "dashboard", key: cacheKey)
+        raw = SnapshotStore.read(RawDashboard.self, name: "dashboard", key: cacheKey)?.forDisk
     }
 
     /// Coalesces concurrent refreshes into one fetch, like the Android in-flight `Deferred`.
@@ -69,6 +69,29 @@ final class DashboardStore {
             return
         }
         raw = fetched
-        if let cacheKey { SnapshotStore.write(fetched, name: "dashboard", key: cacheKey) }
+        if let cacheKey { SnapshotStore.write(fetched.forDisk, name: "dashboard", key: cacheKey) }
+    }
+}
+
+extension RawDashboard {
+    var forDisk: RawDashboard {
+        var copy = self
+        copy.middlewares = middlewares.map { envelope in
+            ProtoEnvelope(
+                http: envelope.http.map(\.withoutPlugin),
+                tcp: envelope.tcp.map(\.withoutPlugin),
+                udp: envelope.udp.map(\.withoutPlugin),
+                reachable: envelope.reachable
+            )
+        }
+        return copy
+    }
+}
+
+extension TraefikObject {
+    var withoutPlugin: TraefikObject {
+        var copy = self
+        copy.plugin = nil
+        return copy
     }
 }
