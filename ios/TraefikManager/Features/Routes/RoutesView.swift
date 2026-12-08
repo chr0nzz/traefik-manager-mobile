@@ -338,7 +338,9 @@ struct RouteLeading: View {
         .task(id: iconURLs) {
             image = nil
             guard !iconURLs.isEmpty else { return }
-            image = await ImageLoader.shared.image(for: iconURLs, auth: app.connection)
+            let loaded = await ImageLoader.shared.image(for: iconURLs, auth: app.connection)
+            guard !Task.isCancelled else { return }
+            image = loaded
         }
     }
 }

@@ -173,6 +173,7 @@ actor ImageLoader {
 
     func image(for urls: [URL], auth: Connection?) async -> UIImage? {
         for url in urls {
+            guard !Task.isCancelled else { return nil }
             if let image = await image(for: url, auth: auth) { return image }
         }
         return nil
@@ -248,7 +249,9 @@ struct RemoteImage<Placeholder: View>: View {
         .task(id: urls) {
             image = nil
             guard !urls.isEmpty else { return }
-            image = await ImageLoader.shared.image(for: urls, auth: app.connection)
+            let loaded = await ImageLoader.shared.image(for: urls, auth: app.connection)
+            guard !Task.isCancelled else { return }
+            image = loaded
         }
     }
 }

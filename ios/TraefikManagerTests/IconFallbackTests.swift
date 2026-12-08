@@ -4,6 +4,7 @@ import XCTest
 
 class FallbackStubProtocol: URLProtocol {
     nonisolated(unsafe) static var seen: [String] = []
+    nonisolated(unsafe) static var keys: [String: String?] = [:]
     nonisolated(unsafe) static var images: Set<String> = []
     nonisolated(unsafe) static var png = Data()
 
@@ -16,6 +17,7 @@ class FallbackStubProtocol: URLProtocol {
         let url = request.url!
         let text = url.absoluteString
         FallbackStubProtocol.seen.append(text)
+        FallbackStubProtocol.keys[text] = request.value(forHTTPHeaderField: "X-Api-Key")
         if url.host() == "gated.example.net" {
             let target = URL(string: "https://login.example.net/login")!
             let response = HTTPURLResponse(url: url, statusCode: 302, httpVersion: "HTTP/1.1",
@@ -56,6 +58,7 @@ final class IconFallbackTests: XCTestCase {
     override func setUp() {
         super.setUp()
         FallbackStubProtocol.seen = []
+        FallbackStubProtocol.keys = [:]
         FallbackStubProtocol.images = []
         FallbackStubProtocol.png = UIGraphicsImageRenderer(size: CGSize(width: 2, height: 2)).pngData { ctx in
             UIColor.red.setFill()
@@ -164,16 +167,29 @@ final class IconFallbackTests: XCTestCase {
 
     func testGatedCustomIconFallsThroughWithoutRenderingTheLoginPage() async {
         FallbackStubProtocol.images = []
-        let config = try? config(#"{"route_overrides":{"m.yml::machine":{"icon_type":"url","icon_url":"https://gated.example.net/favicon.svg"}}}"#)
-        let urls = RouteIcons.urls(for: route("m.yml::machine", "machine"), config: config ?? DashboardConfig(), baseURL: base)
+        let config = try? config(#"{"route_overrides":{"m.yml::machine-dev":{"icon_type":"url","icon_url":"https://gated.example.net/favicon.svg"}}}"#)
+        let urls = RouteIcons.urls(for: route("m.yml::machine-dev", "machine-dev"), config: config ?? DashboardConfig(), baseURL: base)
         let image = await loader.image(for: urls, auth: auth)
         XCTAssertNil(image)
         XCTAssertEqual(FallbackStubProtocol.seen, [
             "https://gated.example.net/favicon.svg",
             "https://login.example.net/login",
+            "https://tm.example.com/api/dashboard/icon/machine",
         ])
+        XCTAssertEqual(FallbackStubProtocol.keys["https://gated.example.net/favicon.svg"], .some(nil))
+        XCTAssertEqual(FallbackStubProtocol.keys["https://login.example.net/login"], .some(nil))
+        XCTAssertEqual(FallbackStubProtocol.keys["https://tm.example.com/api/dashboard/icon/machine"], .some("secret"))
         let again = await loader.image(for: urls, auth: auth)
         XCTAssertNil(again)
-        XCTAssertEqual(FallbackStubProtocol.seen.count, 2)
+        XCTAssertEqual(FallbackStubProtocol.seen.count, 3)
+    }
+
+    func testGatedCustomIconFallsThroughToTheServerIcon() async {
+        FallbackStubProtocol.images = ["https://tm.example.com/api/dashboard/icon/machine"]
+        let config = try? config(#"{"route_overrides":{"m.yml::machine-dev":{"icon_type":"url","icon_url":"https://gated.example.net/favicon.svg"}}}"#)
+        let urls = RouteIcons.urls(for: route("m.yml::machine-dev", "machine-dev"), config: config ?? DashboardConfig(), baseURL: base)
+        let image = await loader.image(for: urls, auth: auth)
+        XCTAssertNotNil(image)
+        XCTAssertEqual(FallbackStubProtocol.seen.last, "https://tm.example.com/api/dashboard/icon/machine")
     }
 }
