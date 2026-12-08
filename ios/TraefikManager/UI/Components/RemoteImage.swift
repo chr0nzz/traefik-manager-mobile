@@ -202,11 +202,18 @@ actor ImageLoader {
             guard let (data, response) = try? await session.data(
                       for: request, delegate: keyed ? RefuseKeyedIconRedirects.shared : nil),
                   (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true,
-                  response.expectedContentLength <= Int64(limit), data.count <= limit,
-                  let image = UIImage(data: data)
+                  response.expectedContentLength <= Int64(limit), data.count <= limit
             else { return nil }
-            return Download(data: data, image: image)
+            return await Self.decode(data, mimeType: response.mimeType)
         }
+    }
+
+    private static func decode(_ data: Data, mimeType: String?) async -> Download? {
+        if let image = UIImage(data: data) { return Download(data: data, image: image) }
+        guard SVGIcon.looksLikeSVG(data, mimeType: mimeType),
+              let image = await SVGIcon.render(data), let png = image.pngData()
+        else { return nil }
+        return Download(data: png, image: image)
     }
 
     func refreshesSettled() async {
