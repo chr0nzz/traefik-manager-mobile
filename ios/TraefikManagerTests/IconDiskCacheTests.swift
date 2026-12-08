@@ -16,12 +16,12 @@ final class IconDiskCacheTests: XCTestCase {
         }
     }
 
-    private func loader() -> ImageLoader {
+    private func loader(maxIconBytes: Int = 2 * 1024 * 1024) -> ImageLoader {
         let config = URLSessionConfiguration.ephemeral
         config.protocolClasses = [IconStubProtocol.self]
         let keyed = ImageLoader.keyedConfiguration()
         keyed.protocolClasses = [KeyedIconStubProtocol.self]
-        return ImageLoader(session: URLSession(configuration: config), keyedSession: URLSession(configuration: keyed), disk: disk)
+        return ImageLoader(session: URLSession(configuration: config), keyedSession: URLSession(configuration: keyed), disk: disk, maxIconBytes: maxIconBytes)
     }
 
     private func allPaths() -> [String] {
@@ -82,6 +82,7 @@ final class IconDiskCacheTests: XCTestCase {
         let loader = loader()
         _ = await loader.image(for: url, auth: auth)
         XCTAssertTrue(FileManager.default.fileExists(atPath: disk.folder(for: auth).path))
+        await loader.adopt(other)
         _ = await loader.image(for: url, auth: other)
         XCTAssertFalse(FileManager.default.fileExists(atPath: disk.folder(for: auth).path))
         XCTAssertNotNil(disk.read(url, auth: other))
@@ -101,6 +102,42 @@ final class IconDiskCacheTests: XCTestCase {
         XCTAssertNotNil(again)
         XCTAssertEqual(IconStubProtocol.seen.count, 1)
         XCTAssertNotNil(disk.read(url, auth: auth))
+    }
+
+    func testOtherConnectionRefusedUntilAdopted() async {
+        let loader = loader()
+        _ = await loader.image(for: url, auth: auth)
+        let refused = await loader.image(for: url, auth: other)
+        XCTAssertNil(refused)
+        XCTAssertEqual(IconStubProtocol.seen.map(\.key), [auth.apiKey])
+        XCTAssertNil(disk.read(url, auth: other))
+        XCTAssertNotNil(disk.read(url, auth: auth))
+    }
+
+    func testOldConnectionRefusedAfterClear() async {
+        let loader = loader()
+        _ = await loader.image(for: url, auth: auth)
+        await loader.clear()
+        let late = await loader.image(for: url, auth: auth)
+        XCTAssertNil(late)
+        XCTAssertEqual(IconStubProtocol.seen.count, 1)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: root.path))
+    }
+
+    func testOversizedIconRefused() async {
+        let image = await loader(maxIconBytes: 64).image(for: url, auth: auth)
+        XCTAssertNil(image)
+        XCTAssertNil(disk.read(url, auth: auth))
+    }
+
+    func testNonHTTPIconRefused() async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("icon-\(UUID().uuidString).png")
+        try IconStubProtocol.png.write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        let image = await loader().image(for: file, auth: auth)
+        XCTAssertNil(image)
+        XCTAssertTrue(IconStubProtocol.seen.isEmpty)
+        XCTAssertNil(disk.read(file, auth: auth))
     }
 
     func testClearRemovesEverything() async {

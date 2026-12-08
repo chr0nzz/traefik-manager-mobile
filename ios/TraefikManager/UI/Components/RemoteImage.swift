@@ -84,6 +84,8 @@ actor ImageLoader {
 
     private let disk: IconDiskCache?
 
+    private let maxIconBytes: Int
+
     static func keyedConfiguration() -> URLSessionConfiguration {
         let config = URLSessionConfiguration.ephemeral
         config.urlCache = nil
@@ -94,11 +96,13 @@ actor ImageLoader {
     init(
         session: URLSession = .shared,
         keyedSession: URLSession = URLSession(configuration: ImageLoader.keyedConfiguration()),
-        disk: IconDiskCache? = nil
+        disk: IconDiskCache? = nil,
+        maxIconBytes: Int = 2 * 1024 * 1024
     ) {
         self.session = session
         self.keyedSession = keyedSession
         self.disk = disk
+        self.maxIconBytes = maxIconBytes
     }
 
     private let cache = NSCache<NSURL, UIImage>()
@@ -109,33 +113,41 @@ actor ImageLoader {
     private var adopted = false
     private var generation = 0
 
-    private func use(_ auth: Connection?) {
+    private func use(_ auth: Connection?) -> Bool {
+        guard adopted else {
+            adopt(auth)
+            return true
+        }
+        return auth == owner
+    }
+
+    func adopt(_ auth: Connection?) {
         guard !adopted || auth != owner else { return }
         let changed = adopted
         adopted = true
         owner = auth
         disk?.keepOnly(auth)
         guard changed else { return }
-        generation += 1
-        cache.removeAllObjects()
-        failed.removeAll()
-        inFlight.removeAll()
-        refreshing.removeAll()
+        reset()
     }
 
     func clear() {
-        adopted = false
+        adopted = true
         owner = nil
+        reset()
+        disk?.clear()
+    }
+
+    private func reset() {
         generation += 1
         cache.removeAllObjects()
         failed.removeAll()
         inFlight.removeAll()
         refreshing.removeAll()
-        disk?.clear()
     }
 
     func image(for url: URL, auth: Connection?) async -> UIImage? {
-        use(auth)
+        guard use(auth) else { return nil }
         if let cached = cache.object(forKey: url as NSURL) { return cached }
         if let entry = disk?.read(url, auth: auth), let image = UIImage(data: entry.data) {
             cache.setObject(image, forKey: url as NSURL)
@@ -178,6 +190,10 @@ actor ImageLoader {
     }
 
     private func download(_ url: URL, auth: Connection?, reload: Bool) -> Task<Download?, Never> {
+        guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else {
+            return Task { nil }
+        }
+        let limit = maxIconBytes
         var request = IconAuth.request(for: url, auth: auth)
         if reload { request.cachePolicy = .reloadIgnoringLocalCacheData }
         let keyed = request.value(forHTTPHeaderField: "X-Api-Key") != nil
@@ -186,6 +202,7 @@ actor ImageLoader {
             guard let (data, response) = try? await session.data(
                       for: request, delegate: keyed ? RefuseKeyedIconRedirects.shared : nil),
                   (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true,
+                  response.expectedContentLength <= Int64(limit), data.count <= limit,
                   let image = UIImage(data: data)
             else { return nil }
             return Download(data: data, image: image)
