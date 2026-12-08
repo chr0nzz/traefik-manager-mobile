@@ -14,11 +14,13 @@ class IconCallFactory(
 ) : Call.Factory {
 
     private val publicClient = base.newBuilder()
+        .addInterceptor(IconBodyLimit(MAX_ICON_BYTES))
         .followRedirects(true)
         .followSslRedirects(true)
         .build()
 
     private val keyedClient = base.newBuilder()
+        .addInterceptor(IconBodyLimit(MAX_ICON_BYTES))
         .followRedirects(false)
         .followSslRedirects(false)
         .build()
@@ -34,6 +36,8 @@ class IconCallFactory(
     }
 
     companion object {
+        const val MAX_ICON_BYTES = 2L * 1024 * 1024
+
         fun keyFor(url: HttpUrl, server: IconServer?): String? {
             val key = server?.apiKey?.takeIf { it.isNotEmpty() } ?: return null
             val base = server.baseUrl.toHttpUrlOrNull() ?: return null
