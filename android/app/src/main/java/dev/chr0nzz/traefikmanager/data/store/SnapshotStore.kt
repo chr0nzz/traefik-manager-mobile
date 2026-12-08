@@ -5,10 +5,12 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
@@ -31,6 +33,12 @@ class SnapshotStore(
     @Volatile
     private var owner: Owner = Owner.Unknown
 
+    private val claimed = CompletableDeferred<Unit>()
+
+    private suspend fun awaitClaim() {
+        withTimeoutOrNull(CLAIM_WAIT_MS) { claimed.await() }
+    }
+
     private sealed interface Owner {
         data object Unknown : Owner
         data object Nobody : Owner
@@ -39,6 +47,7 @@ class SnapshotStore(
 
     suspend fun <T> read(name: String, server: String, serializer: KSerializer<T>): T? =
         withContext(Dispatchers.IO) {
+            awaitClaim()
             if (!allowed(server)) return@withContext null
             val file = fileFor(name, server)
             if (!file.exists()) return@withContext null
@@ -54,6 +63,7 @@ class SnapshotStore(
 
     suspend fun <T> write(name: String, server: String, value: T, serializer: KSerializer<T>) {
         withContext(Dispatchers.IO) {
+            awaitClaim()
             lock.withLock {
                 if (!allowed(server)) return@withLock
                 runCatching {
@@ -89,13 +99,13 @@ class SnapshotStore(
                     runCatching { marker.writeText(wanted) }
                 }
                 owner = if (baseUrl == null) Owner.Nobody else Owner.Connection(baseUrl)
+                claimed.complete(Unit)
             }
         }
     }
 
     private fun allowed(server: String): Boolean = when (val current = owner) {
-        Owner.Unknown -> true
-        Owner.Nobody -> false
+        Owner.Unknown, Owner.Nobody -> false
         is Owner.Connection -> server.startsWith(current.baseUrl + "|")
     }
 
@@ -106,6 +116,7 @@ class SnapshotStore(
         private const val OWNER_FILE = "owner"
         private const val MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000
         private const val MAX_BYTES = 2 * 1024 * 1024
+        private const val CLAIM_WAIT_MS = 10_000L
 
         fun slug(server: String): String {
             val cleaned = server.ifBlank { "host" }

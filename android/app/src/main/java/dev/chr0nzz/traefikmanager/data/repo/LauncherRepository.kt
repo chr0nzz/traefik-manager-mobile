@@ -3,6 +3,7 @@ package dev.chr0nzz.traefikmanager.data.repo
 import dev.chr0nzz.traefikmanager.data.model.fail
 import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.CustomGroup
 import dev.chr0nzz.traefikmanager.data.model.DashboardConfig
 import dev.chr0nzz.traefikmanager.data.model.LauncherBuilder
@@ -23,6 +24,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -63,6 +65,12 @@ class LauncherRepository @Inject constructor(
 
     init {
         scope.launch { restore() }
+        scope.launch {
+            apiProvider.state.filterIsInstance<ApiState.Disconnected>().collect {
+                generation.incrementAndGet()
+                _snapshot.value = null
+            }
+        }
         serverScope.onServerChanged {
             generation.incrementAndGet()
             _snapshot.value = null

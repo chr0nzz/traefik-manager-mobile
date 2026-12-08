@@ -192,6 +192,7 @@ class LauncherCacheTest {
         assertEquals(listOf("Live fresh"), names(wiring.repository.snapshot.value))
 
         val reread = SnapshotStore({ dir }, json)
+        reread.claim(base(first))
         val key = reread.keyFor(base(first), null)
         val cache = reread.read(LauncherRepository.SNAPSHOT, key, LauncherCache.serializer())
         assertEquals("Live fresh", cache?.config?.routeOverrides?.get("routes.yml::fresh")?.displayName)
@@ -221,6 +222,26 @@ class LauncherCacheTest {
         wiring.repository.restore()
         assertFalse(names(wiring.repository.snapshot.value).contains("Cached cached"))
         assertTrue(cachedFiles().isEmpty())
+    }
+
+    @Test
+    fun `an unclaimed store refuses reads and writes`() = runBlocking {
+        seed(base(first), "cached")
+        val unclaimed = SnapshotStore({ dir }, json)
+        val key = unclaimed.keyFor(base(first), null)
+        val started = System.currentTimeMillis()
+        assertNull(unclaimed.read(LauncherRepository.SNAPSHOT, key, LauncherCache.serializer()))
+        assertTrue(System.currentTimeMillis() - started >= 9_000)
+    }
+
+    @Test
+    fun `disconnecting drops the launcher from memory and disk`() = runBlocking {
+        seed(base(first), "cached")
+        val wiring = wiring { it.save(base(first), "tm-key") }
+        withTimeout(10_000) { wiring.repository.snapshot.first { it != null } }
+        wiring.connections.clear()
+        withTimeout(10_000) { wiring.repository.snapshot.first { it == null } }
+        withTimeout(10_000) { while (cachedFiles().isNotEmpty()) delay(10) }
     }
 
     @Test
