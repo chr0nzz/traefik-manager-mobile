@@ -3,7 +3,7 @@ import WebKit
 import XCTest
 @testable import TraefikManager
 
-final class ProbeSchemeHandler: NSObject, WKURLSchemeHandler {
+final class ProbeSchemeHandler: NSObject, WKURLSchemeHandler, @unchecked Sendable {
     nonisolated(unsafe) var hits: [URL] = []
 
     func webView(_ webView: WKWebView, start urlSchemeTask: WKURLSchemeTask) {
@@ -36,8 +36,24 @@ final class SVGIconTests: XCTestCase {
         XCTAssertTrue(SVGIcon.looksLikeSVG(Data(red.utf8), mimeType: nil))
         XCTAssertTrue(SVGIcon.looksLikeSVG(Data("\u{FEFF}  <?xml version=\"1.0\"?>\n<svg/>".utf8), mimeType: nil))
         XCTAssertTrue(SVGIcon.looksLikeSVG(Data("x".utf8), mimeType: "image/svg+xml"))
-        XCTAssertFalse(SVGIcon.looksLikeSVG(Data("<html><svg/></html>".utf8), mimeType: "text/html"))
+        XCTAssertFalse(SVGIcon.looksLikeSVG(Data("not an icon <svg/>".utf8), mimeType: "text/plain"))
+        XCTAssertFalse(SVGIcon.wellFormed(Data("<html><svg/></html>".utf8)))
         XCTAssertFalse(SVGIcon.looksLikeSVG(Data([0x89, 0x50, 0x4E, 0x47]), mimeType: "image/png"))
+        XCTAssertTrue(SVGIcon.looksLikeSVG(Data("<!-- made by hand -->\n<!DOCTYPE svg>\n<svg/>".utf8), mimeType: "text/plain"))
+        let commented = "<?xml version=\"1.0\"?><!--" + String(repeating: "x", count: 2000) + "-->" + red
+        XCTAssertTrue(SVGIcon.looksLikeSVG(Data(commented.utf8), mimeType: "text/plain"))
+    }
+
+    func testDeadlineEndsHungRender() async {
+        let start = ContinuousClock.now
+        let result = await SVGIcon.withDeadline(.milliseconds(200)) {
+            try? await Task.sleep(for: .seconds(60))
+            return UIImage()
+        }
+        XCTAssertNil(result)
+        XCTAssertLessThan(ContinuousClock.now - start, .seconds(5))
+        let next = await SVGIcon.render(Data(red.utf8))
+        XCTAssertNotNil(next)
     }
 
     func testRendersSVGAtBoundedSize() async throws {

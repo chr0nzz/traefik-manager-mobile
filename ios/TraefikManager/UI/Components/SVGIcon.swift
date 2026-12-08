@@ -6,26 +6,45 @@ enum SVGIcon {
     static let maxBytes = 1024 * 1024
     static let side: CGFloat = 128
     static let timeout: Duration = .seconds(5)
+    static let deadline: Duration = .seconds(10)
 
     private static var previous: Task<UIImage?, Never>?
 
     nonisolated static func looksLikeSVG(_ data: Data, mimeType: String?) -> Bool {
         if mimeType?.lowercased() == "image/svg+xml" { return true }
-        let head = String(decoding: data.prefix(1024), as: UTF8.self)
+        let head = String(decoding: data.prefix(8192), as: UTF8.self)
             .trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "\u{FEFF}")))
             .lowercased()
-        return head.hasPrefix("<svg") || (head.hasPrefix("<?xml") && head.contains("<svg"))
+        return head.hasPrefix("<") && head.contains("<svg")
     }
 
-    static func render(_ data: Data, configure: ((WKWebViewConfiguration) -> Void)? = nil) async -> UIImage? {
+    typealias Configure = @MainActor @Sendable (WKWebViewConfiguration) -> Void
+
+    nonisolated static func render(_ data: Data, configure: Configure? = nil) async -> UIImage? {
         guard !data.isEmpty, data.count <= maxBytes, wellFormed(data) else { return nil }
+        return await queued(data, configure: configure)
+    }
+
+    private static func queued(_ data: Data, configure: Configure?) async -> UIImage? {
         let before = previous
         let task = Task { @MainActor () -> UIImage? in
             _ = await before?.value
-            return await draw(data, configure: configure)
+            return await withDeadline(deadline) { await draw(data, configure: configure) }
         }
         previous = task
         return await task.value
+    }
+
+    static func withDeadline(_ limit: Duration, _ work: @escaping @MainActor () async -> UIImage?) async -> UIImage? {
+        let once = Once()
+        return await withCheckedContinuation { continuation in
+            once.waiter = continuation
+            Task { @MainActor in once.finish(await work()) }
+            Task { @MainActor in
+                guard (try? await Task.sleep(for: limit)) != nil else { return }
+                once.finish(nil)
+            }
+        }
     }
 
     nonisolated static func wellFormed(_ data: Data) -> Bool {
@@ -34,7 +53,7 @@ enum SVGIcon {
         parser.shouldResolveExternalEntities = false
         parser.shouldProcessNamespaces = true
         parser.delegate = check
-        return parser.parse() && check.root == "svg" && !check.doctype
+        return parser.parse() && check.root == "svg" && !check.refused
     }
 
     static func html(for data: Data) -> String {
@@ -49,7 +68,7 @@ enum SVGIcon {
         """
     }
 
-    private static func draw(_ data: Data, configure: ((WKWebViewConfiguration) -> Void)?) async -> UIImage? {
+    private static func draw(_ data: Data, configure: Configure?) async -> UIImage? {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.defaultWebpagePreferences.allowsContentJavaScript = false
@@ -96,6 +115,16 @@ enum SVGIcon {
 }
 
 @MainActor
+private final class Once {
+    var waiter: CheckedContinuation<UIImage?, Never>?
+
+    func finish(_ image: UIImage?) {
+        waiter?.resume(returning: image)
+        waiter = nil
+    }
+}
+
+@MainActor
 private final class LoadGate: NSObject, WKNavigationDelegate {
     private var done: Bool?
     private var waiter: CheckedContinuation<Bool, Never>?
@@ -104,7 +133,7 @@ private final class LoadGate: NSObject, WKNavigationDelegate {
     func finished(within timeout: Duration) async -> Bool {
         if let done { return done }
         let timer = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: timeout)
+            guard (try? await Task.sleep(for: timeout)) != nil else { return }
             self?.settle(false)
         }
         defer { timer.cancel() }
@@ -137,7 +166,7 @@ private final class LoadGate: NSObject, WKNavigationDelegate {
 
 private final class SVGRootCheck: NSObject, XMLParserDelegate {
     var root: String?
-    var doctype = false
+    var refused = false
 
     func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?,
                 qualifiedName qName: String?, attributes attributeDict: [String: String] = [:]) {
@@ -162,7 +191,7 @@ private final class SVGRootCheck: NSObject, XMLParserDelegate {
     }
 
     private func refuse(_ parser: XMLParser) {
-        doctype = true
+        refused = true
         parser.abortParsing()
     }
 }
