@@ -110,6 +110,37 @@ final class SVGIconTests: XCTestCase {
         XCTAssertFalse(SVGIcon.wellFormed(declared("<!ATTLIST svg width CDATA \"10\">")))
     }
 
+    func testTimedOutWorkIsCancelledAndWebViewReleased() async {
+        let holder = SVGRender()
+        weak var released: WKWebView?
+        do {
+            let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+            holder.attach(view)
+            released = view
+        }
+        var cancelled = false
+        let result = await SVGIcon.withDeadline(.milliseconds(100), holder: holder) {
+            do { try await Task.sleep(for: .seconds(30)) } catch { cancelled = true }
+            return nil
+        }
+        XCTAssertNil(result)
+        XCTAssertNil(holder.view)
+        for _ in 0..<100 where released != nil || !cancelled { try? await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertNil(released)
+        XCTAssertTrue(cancelled)
+    }
+
+    func testTimedOutRenderReleasesItsWebView() async {
+        let holder = SVGRender()
+        let result = await SVGIcon.rasterize(Data(red.utf8), deadline: .milliseconds(1), configure: nil, holder: holder)
+        XCTAssertNil(result)
+        XCTAssertNil(holder.view)
+        for _ in 0..<150 where holder.lastView != nil { try? await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertNil(holder.lastView)
+        let next = await SVGIcon.render(Data(red.utf8))
+        XCTAssertNotNil(next)
+    }
+
     func testNoScriptsOrExternalLoads() async {
         let probe = ProbeSchemeHandler()
         let svg = """

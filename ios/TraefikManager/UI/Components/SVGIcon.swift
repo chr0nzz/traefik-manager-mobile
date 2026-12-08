@@ -29,19 +29,29 @@ enum SVGIcon {
         let before = previous
         let task = Task { @MainActor () -> UIImage? in
             _ = await before?.value
-            return await withDeadline(deadline) { await draw(data, configure: configure) }
+            return await rasterize(data, deadline: deadline, configure: configure, holder: SVGRender())
         }
         previous = task
         return await task.value
     }
 
-    static func withDeadline(_ limit: Duration, _ work: @escaping @MainActor () async -> UIImage?) async -> UIImage? {
+    static func rasterize(_ data: Data, deadline: Duration, configure: Configure?, holder: SVGRender) async -> UIImage? {
+        await withDeadline(deadline, holder: holder) { await draw(data, configure: configure, holder: holder) }
+    }
+
+    static func withDeadline(
+        _ limit: Duration,
+        holder: SVGRender? = nil,
+        _ work: @escaping @MainActor () async -> UIImage?
+    ) async -> UIImage? {
         let once = Once()
         return await withCheckedContinuation { continuation in
             once.waiter = continuation
-            Task { @MainActor in once.finish(await work()) }
-            Task { @MainActor in
+            let job = Task { @MainActor in once.finish(await work()) }
+            once.timer = Task { @MainActor in
                 guard (try? await Task.sleep(for: limit)) != nil else { return }
+                job.cancel()
+                holder?.teardown()
                 once.finish(nil)
             }
         }
@@ -68,7 +78,7 @@ enum SVGIcon {
         """
     }
 
-    private static func draw(_ data: Data, configure: Configure?) async -> UIImage? {
+    private static func draw(_ data: Data, configure: Configure?, holder: SVGRender) async -> UIImage? {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.defaultWebpagePreferences.allowsContentJavaScript = false
@@ -76,24 +86,16 @@ enum SVGIcon {
         config.suppressesIncrementalRendering = true
         config.mediaTypesRequiringUserActionForPlayback = .all
         configure?(config)
-        let view = WKWebView(frame: CGRect(x: 0, y: 0, width: side, height: side), configuration: config)
-        view.isOpaque = false
-        view.backgroundColor = .clear
-        view.scrollView.backgroundColor = .clear
-        view.scrollView.isScrollEnabled = false
         let gate = LoadGate()
-        view.navigationDelegate = gate
-        defer {
-            view.stopLoading()
-            view.navigationDelegate = nil
-        }
-        view.loadHTMLString(html(for: data), baseURL: nil)
-        guard await gate.finished(within: timeout) else { return nil }
+        defer { holder.teardown() }
+        holder.open(config: config, side: side, gate: gate)
+        holder.view?.loadHTMLString(html(for: data), baseURL: nil)
+        guard !Task.isCancelled, await gate.finished(within: timeout), !Task.isCancelled else { return nil }
         let snapshot = WKSnapshotConfiguration()
         snapshot.rect = CGRect(x: 0, y: 0, width: side, height: side)
         snapshot.snapshotWidth = NSNumber(value: Double(side))
         snapshot.afterScreenUpdates = true
-        guard let image = try? await view.takeSnapshot(configuration: snapshot), hasInk(image) else { return nil }
+        guard let image = await holder.snapshot(snapshot), hasInk(image) else { return nil }
         return image
     }
 
@@ -115,10 +117,63 @@ enum SVGIcon {
 }
 
 @MainActor
+final class SVGRender {
+    private(set) var view: WKWebView?
+    private(set) weak var lastView: WKWebView?
+    private var gate: LoadGate?
+    private var snapshotWaiter: CheckedContinuation<UIImage?, Never>?
+
+    nonisolated init() {}
+
+    func attach(_ view: WKWebView) {
+        self.view = view
+        lastView = view
+    }
+
+    fileprivate func open(config: WKWebViewConfiguration, side: CGFloat, gate: LoadGate) {
+        let view = WKWebView(frame: CGRect(x: 0, y: 0, width: side, height: side), configuration: config)
+        view.isOpaque = false
+        view.backgroundColor = .clear
+        view.scrollView.backgroundColor = .clear
+        view.scrollView.isScrollEnabled = false
+        view.navigationDelegate = gate
+        self.gate = gate
+        attach(view)
+    }
+
+    func snapshot(_ config: WKSnapshotConfiguration) async -> UIImage? {
+        await withCheckedContinuation { continuation in
+            snapshotWaiter = continuation
+            guard view != nil else { return resolve(nil) }
+            view?.takeSnapshot(with: config) { [weak self] image, _ in
+                Task { @MainActor in self?.resolve(image) }
+            }
+        }
+    }
+
+    private func resolve(_ image: UIImage?) {
+        snapshotWaiter?.resume(returning: image)
+        snapshotWaiter = nil
+    }
+
+    func teardown() {
+        view?.stopLoading()
+        view?.navigationDelegate = nil
+        view = nil
+        gate?.cancel()
+        gate = nil
+        resolve(nil)
+    }
+}
+
+@MainActor
 private final class Once {
     var waiter: CheckedContinuation<UIImage?, Never>?
+    var timer: Task<Void, Never>?
 
     func finish(_ image: UIImage?) {
+        timer?.cancel()
+        timer = nil
         waiter?.resume(returning: image)
         waiter = nil
     }
@@ -139,6 +194,8 @@ private final class LoadGate: NSObject, WKNavigationDelegate {
         defer { timer.cancel() }
         return await withCheckedContinuation { waiter = $0 }
     }
+
+    func cancel() { settle(false) }
 
     private func settle(_ value: Bool) {
         guard done == nil else { return }
