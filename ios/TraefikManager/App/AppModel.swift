@@ -196,11 +196,11 @@ final class AppModel {
         await WidgetPublisher.publish(connection: connection, minimumGap: 0)
     }
 
-    func disconnect() {
+    func disconnect() async {
+        await ImageLoader.shared.clear()
         connectionStore.clear()
         SnapshotStore.clear()
         WidgetPublisher.clear()
-        Task { await ImageLoader.shared.clear() }
         activeAgentId = nil
         connection = nil
         servers = []
