@@ -25,12 +25,13 @@ object IconCacheReset {
     fun watch(
         scope: CoroutineScope,
         states: Flow<ApiState>,
-        loader: ImageLoader,
+        loader: () -> ImageLoader,
         io: CoroutineDispatcher = Dispatchers.IO,
     ): Job = scope.launch {
         changes(states).collect {
-            loader.memoryCache?.clear()
-            withContext(io) { loader.diskCache?.clear() }
+            val images = loader()
+            images.memoryCache?.clear()
+            withContext(io) { images.diskCache?.clear() }
         }
     }
 }

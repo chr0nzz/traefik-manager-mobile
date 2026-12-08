@@ -29,18 +29,21 @@ class TmApplication : Application(), SingletonImageLoader.Factory {
     @field:ApplicationScope
     lateinit var appScope: CoroutineScope
 
+    override fun onCreate() {
+        super.onCreate()
+        IconCacheReset.watch(appScope, apiProvider.state, { SingletonImageLoader.get(this) })
+    }
+
     override fun newImageLoader(context: PlatformContext): ImageLoader {
         val iconCalls = lazy {
             IconCallFactory(okHttpClient) {
                 (apiProvider.state.value as? ApiState.Ready)?.let { IconServer(it.baseUrl, it.apiKey) }
             }
         }
-        val loader = ImageLoader.Builder(context)
+        return ImageLoader.Builder(context)
             .components {
                 add(OkHttpNetworkFetcherFactory(callFactory = { iconCalls.value }))
             }
             .build()
-        IconCacheReset.watch(appScope, apiProvider.state, loader)
-        return loader
     }
 }

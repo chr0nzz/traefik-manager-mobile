@@ -75,7 +75,7 @@ class IconCacheResetTest {
     @Test
     fun `switching server clears memory and disk icon caches`() {
         val states = MutableStateFlow<ApiState>(ApiState.Loading)
-        val job = IconCacheReset.watch(CoroutineScope(Dispatchers.Unconfined), states, loader, Dispatchers.Unconfined)
+        val job = IconCacheReset.watch(CoroutineScope(Dispatchers.Unconfined), states, { loader }, Dispatchers.Unconfined)
         states.value = ready("https://a.example", "secret")
         fill()
         states.value = ready("https://a.example", "secret")
@@ -89,7 +89,7 @@ class IconCacheResetTest {
     fun `first connection keeps existing cache`() {
         fill()
         val states = MutableStateFlow<ApiState>(ApiState.Loading)
-        val job = IconCacheReset.watch(CoroutineScope(Dispatchers.Unconfined), states, loader, Dispatchers.Unconfined)
+        val job = IconCacheReset.watch(CoroutineScope(Dispatchers.Unconfined), states, { loader }, Dispatchers.Unconfined)
         states.value = ready("https://a.example", "secret")
         assertEquals(Pair(true, true), cached())
         job.cancel()
