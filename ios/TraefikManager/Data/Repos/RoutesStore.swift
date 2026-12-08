@@ -33,11 +33,14 @@ final class RoutesStore {
         certOffer = nil
     }
 
+    func restore(cacheKey: String?) {
+        guard snapshot == nil, let cacheKey else { return }
+        snapshot = SnapshotStore.read(RoutesSnapshot.self, name: "routes", key: cacheKey)
+    }
+
     func load(service: TMService, cacheKey: String?) async {
         let started = generation
-        if snapshot == nil, let cacheKey {
-            snapshot = SnapshotStore.read(RoutesSnapshot.self, name: "routes", key: cacheKey)
-        }
+        restore(cacheKey: cacheKey)
         loading = snapshot == nil
         error = nil
         do {

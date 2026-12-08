@@ -57,6 +57,11 @@ final class AppModel {
         #endif
         connection = connectionStore.load()
         activeAgentId = UserDefaults.standard.string(forKey: PreferenceKey.activeAgent)
+        claimSnapshots()
+    }
+
+    private func claimSnapshots() {
+        SnapshotStore.claim(connection.flatMap { $0.demo ? nil : $0.baseURL })
     }
 
     // MARK: - Service
@@ -89,11 +94,44 @@ final class AppModel {
         await services.load(service: service)
     }
 
-    /// Launcher groups come from the route list, so routes refresh first.
+    private var launcherLoad: (generation: Int, task: Task<Void, Never>)?
+
+    func restoreLauncher() {
+        routes.restore(cacheKey: cacheKey)
+        launcher.restore(cacheKey: cacheKey, routes: routes.routes)
+    }
+
+    func prefetchLauncher() {
+        guard service != nil else { return }
+        restoreLauncher()
+        if let running = launcherLoad, running.generation == generation { return }
+        startLauncherLoad()
+    }
+
     func refreshLauncher() async {
-        guard let service else { return }
-        await refreshRoutes()
-        await launcher.load(service: service, routes: routes.routes)
+        guard service != nil else { return }
+        restoreLauncher()
+        if let running = launcherLoad, running.generation == generation {
+            await running.task.value
+            return
+        }
+        await startLauncherLoad().value
+    }
+
+    @discardableResult
+    private func startLauncherLoad() -> Task<Void, Never> {
+        let started = generation
+        let task = Task { [weak self] in
+            guard let self, let service = self.service else { return }
+            await self.launcher.load(service: service, cacheKey: self.cacheKey) { [weak self] in
+                guard let self else { return [] }
+                await self.refreshRoutes()
+                return self.routes.routes
+            }
+            if self.launcherLoad?.generation == started { self.launcherLoad = nil }
+        }
+        launcherLoad = (started, task)
+        return task
     }
 
     func refreshDashboard() async {
@@ -135,6 +173,7 @@ final class AppModel {
 
     func refresh() async {
         guard let hostService else { return }
+        prefetchLauncher()
         async let fetchedSettings = try? hostService.settings()
         async let fetchedServers = ServersRepository.servers(using: hostService)
         let (newSettings, newServers) = await (fetchedSettings, fetchedServers)
@@ -180,6 +219,7 @@ final class AppModel {
         connectionStore.save(baseURL: baseURL, apiKey: apiKey)
         activeAgentId = nil
         connection = connectionStore.load()
+        claimSnapshots()
         generation += 1
         await refresh()
         await WidgetPublisher.publish(connection: connection, minimumGap: 0)
@@ -189,6 +229,7 @@ final class AppModel {
         connectionStore.enterDemo()
         activeAgentId = nil
         connection = connectionStore.load()
+        claimSnapshots()
         generation += 1
         await refresh()
         await WidgetPublisher.publish(connection: connection, minimumGap: 0)
