@@ -6,10 +6,16 @@ import dev.chr0nzz.traefikmanager.data.model.Overview
 import dev.chr0nzz.traefikmanager.data.model.ProtoEnvelope
 import dev.chr0nzz.traefikmanager.data.model.RouteHealth
 import dev.chr0nzz.traefikmanager.data.model.ServiceEnvelope
+import dev.chr0nzz.traefikmanager.data.model.ServiceServer
+import dev.chr0nzz.traefikmanager.data.model.TraefikService
 import dev.chr0nzz.traefikmanager.data.model.TraefikVersion
 import dev.chr0nzz.traefikmanager.data.store.SnapshotStore
 import dev.chr0nzz.traefikmanager.di.ApplicationScope
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -34,7 +40,43 @@ data class RawDashboard(
     val middlewares: ProtoEnvelope? = null,
     val version: TraefikVersion? = null,
     val routeHealth: Map<String, RouteHealth>? = null,
+) {
+    fun forDisk(): RawDashboard = copy(
+        services = services?.let { envelope ->
+            envelope.copy(
+                http = envelope.http.map { it.forDisk() },
+                tcp = envelope.tcp.map { it.forDisk() },
+                udp = envelope.udp.map { it.forDisk() },
+            )
+        },
+        routeHealth = routeHealth?.mapValues { (_, health) ->
+            health.copy(
+                downServers = health.downServers.map(::withoutUserInfo),
+                error = health.error?.let(::withoutUserInfo),
+            )
+        },
+    )
+}
+
+private fun TraefikService.forDisk(): TraefikService = copy(
+    serverStatus = serverStatus?.mapKeys { withoutUserInfo(it.key) },
+    error = error?.scrubbed(),
+    loadBalancer = loadBalancer?.let { balancer ->
+        balancer.copy(
+            servers = balancer.servers.map { server ->
+                ServiceServer(server.url?.let(::withoutUserInfo), server.address?.let(::withoutUserInfo))
+            },
+            healthCheck = null,
+        )
+    },
 )
+
+private fun JsonElement.scrubbed(): JsonElement = when (this) {
+    is JsonPrimitive -> if (isString) JsonPrimitive(withoutUserInfo(content)) else this
+    is JsonArray -> JsonArray(map { it.scrubbed() })
+    is JsonObject -> JsonObject(mapValues { it.value.scrubbed() })
+    else -> this
+}
 
 @Singleton
 class DashboardRepository @Inject constructor(
@@ -68,7 +110,7 @@ class DashboardRepository @Inject constructor(
         val ready = runCatching { apiProvider.ready() }.getOrNull() ?: return
         if (ready.demo) return
         val started = generation.get()
-        val stored = snapshots.read(SNAPSHOT, snapshots.keyFor(ready.baseUrl, ready.agentId), RawDashboard.serializer())
+        val stored = snapshots.read(SNAPSHOT, snapshots.keyFor(ready.baseUrl, ready.agentId), RawDashboard.serializer())?.forDisk()
         if (stored != null && _raw.value == null && generation.get() == started) {
             _raw.value = stored
         }
@@ -111,7 +153,7 @@ class DashboardRepository @Inject constructor(
                 snapshots.write(
                     SNAPSHOT,
                     snapshots.keyFor(ready.baseUrl, ready.agentId),
-                    fetched,
+                    fetched.forDisk(),
                     RawDashboard.serializer(),
                 )
             }

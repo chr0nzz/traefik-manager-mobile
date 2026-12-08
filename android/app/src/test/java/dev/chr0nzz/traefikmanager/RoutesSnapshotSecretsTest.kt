@@ -9,6 +9,7 @@ import dev.chr0nzz.traefikmanager.data.api.ApiFactory
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareDef
 import dev.chr0nzz.traefikmanager.data.model.Route
+import dev.chr0nzz.traefikmanager.data.repo.DashboardRepository
 import dev.chr0nzz.traefikmanager.data.repo.MiddlewaresRepository
 import dev.chr0nzz.traefikmanager.data.repo.NavCountsStore
 import dev.chr0nzz.traefikmanager.data.repo.RoutesRepository
@@ -78,6 +79,8 @@ class RoutesSnapshotSecretsTest {
     private val server = MockWebServer()
     private lateinit var dir: File
     private lateinit var provider: ApiProvider
+    private lateinit var snapshots: SnapshotStore
+    private lateinit var serverScope: ServerScope
 
     private val secrets = listOf(
         "HASHSECRET",
@@ -98,6 +101,19 @@ class RoutesSnapshotSecretsTest {
         "configErrors":[{"file":"bad.yml","error":"line 3: password: PARSEERRORSECRET"}]}
     """.trimIndent()
 
+    private val servicesBody = """
+        {"http":[{"name":"app@file","provider":"file","status":"enabled",
+        "serverStatus":{"http://admin:BACKENDPASSSECRET@10.0.0.5:80":"UP"},
+        "error":["dial http://admin:BACKENDPASSSECRET@10.0.0.5:80 failed"],
+        "loadBalancer":{"servers":[{"url":"http://admin:BACKENDPASSSECRET@10.0.0.5:80"}],
+        "healthCheck":{"path":"/health","headers":{"Authorization":"Bearer AUTHTOKENSECRET"}}}}]}
+    """.trimIndent()
+
+    private val healthBody = """
+        {"routes":{"routes.yml::app":{"state":"degraded","error":"GET http://admin:BACKENDPASSSECRET@10.0.0.5:80 refused",
+        "down_servers":["http://admin:BACKENDPASSSECRET@10.0.0.5:80"]}}}
+    """.trimIndent()
+
     @Before
     fun setUp() {
         Dispatchers.setMain(Dispatchers.Unconfined)
@@ -107,6 +123,8 @@ class RoutesSnapshotSecretsTest {
                 val body = when (request.path.orEmpty().substringBefore('?')) {
                     "/api/routes" -> routesBody
                     "/api/traefik/middlewares" -> "[]"
+                    "/api/traefik/services" -> servicesBody
+                    "/api/routes/health" -> healthBody
                     else -> "{}"
                 }
                 return MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json").setBody(body)
@@ -139,8 +157,8 @@ class RoutesSnapshotSecretsTest {
             LegacyCredentialsMigration(context, connections, preferences, SecretsNoLegacyStore, json),
             scope,
         )
-        val snapshots = SnapshotStore({ dir }, json)
-        val serverScope = ServerScope(provider, scope, snapshots)
+        snapshots = SnapshotStore({ dir }, json)
+        serverScope = ServerScope(provider, scope, snapshots)
         snapshots.claim(provider.ready().baseUrl)
         return RoutesRepository(provider, snapshots, serverScope, NavCountsStore(serverScope))
     }
@@ -156,6 +174,18 @@ class RoutesSnapshotSecretsTest {
         val saved = savedText()
         assertTrue(saved.contains("routes.yml::app"))
         assertTrue(saved.contains("\"auth\""))
+        secrets.forEach { assertFalse("saved file contains $it", saved.contains(it)) }
+    }
+
+    @Test
+    fun `saved dashboard snapshot holds no backend credentials`() = runBlocking {
+        repository()
+        val dashboard = DashboardRepository(provider, snapshots, serverScope, scope)
+        val live = withTimeout(20_000) { dashboard.refresh() }
+        assertTrue(live.services?.http?.first()?.serverStatus.orEmpty().keys.first().contains("BACKENDPASSSECRET"))
+        val saved = savedText()
+        assertTrue(saved.contains("app@file"))
+        assertTrue(saved.contains("http://10.0.0.5:80"))
         secrets.forEach { assertFalse("saved file contains $it", saved.contains(it)) }
     }
 
@@ -215,5 +245,6 @@ class RoutesSnapshotSecretsTest {
         assertEquals("https://h/?a=b@c", withoutUserInfo("https://h/?a=b@c"))
         assertEquals("10.0.0.5:80", withoutUserInfo("10.0.0.5:80"))
         assertEquals("N/A", withoutUserInfo("N/A"))
+        assertEquals("dial http://h:80 failed", withoutUserInfo("dial http://u:p@h:80 failed"))
     }
 }

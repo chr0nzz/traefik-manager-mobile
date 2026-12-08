@@ -54,9 +54,9 @@ data class RoutesSnapshot(
     )
 }
 
-private val USER_INFO = Regex("""^([A-Za-z][A-Za-z0-9+.-]*://)[^/?#]*@""")
+private val USER_INFO = Regex("""([A-Za-z][A-Za-z0-9+.-]*://)[^/?#\s]*@""")
 
-internal fun withoutUserInfo(url: String): String = url.replaceFirst(USER_INFO, "\$1")
+internal fun withoutUserInfo(text: String): String = text.replace(USER_INFO, "\$1")
 
 private fun Route.forDisk(): Route = copy(
     target = withoutUserInfo(target),
