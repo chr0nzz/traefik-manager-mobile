@@ -94,6 +94,22 @@ final class SVGIconTests: XCTestCase {
         XCTAssertTrue(SVGIcon.wellFormed(Data(exported.utf8)))
     }
 
+    private func declared(_ subset: String) -> Data {
+        Data(("<?xml version=\"1.0\"?><!DOCTYPE svg [" + subset + "]>" + red).utf8)
+    }
+
+    func testRefusesUnparsedEntityDeclaration() {
+        XCTAssertFalse(SVGIcon.wellFormed(declared("<!ENTITY pic SYSTEM \"x.png\" NDATA png>")))
+    }
+
+    func testRefusesNotationDeclaration() {
+        XCTAssertFalse(SVGIcon.wellFormed(declared("<!NOTATION png SYSTEM \"image/png\">")))
+    }
+
+    func testRefusesAttributeDeclaration() {
+        XCTAssertFalse(SVGIcon.wellFormed(declared("<!ATTLIST svg width CDATA \"10\">")))
+    }
+
     func testNoScriptsOrExternalLoads() async {
         let probe = ProbeSchemeHandler()
         let svg = """
