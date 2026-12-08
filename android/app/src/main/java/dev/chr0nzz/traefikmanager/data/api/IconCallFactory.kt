@@ -43,13 +43,16 @@ class IconCallFactory(
             return if (same && underBasePath(url, base)) key else null
         }
 
-        private fun segments(url: HttpUrl): List<String> =
-            url.encodedPathSegments.filter { it.isNotEmpty() }
+        private fun segments(url: HttpUrl): List<String>? {
+            val all = url.encodedPathSegments
+            val parts = if (all.lastOrNull() == "") all.dropLast(1) else all
+            return if (parts.any { it.isEmpty() }) null else parts
+        }
 
         private fun underBasePath(url: HttpUrl, base: HttpUrl): Boolean {
             if (url.pathSegments.any { it == "." || it == ".." || it.contains('/') || it.contains('\\') }) return false
-            val prefix = segments(base)
-            val path = segments(url)
+            val prefix = segments(base) ?: return false
+            val path = segments(url) ?: return false
             return path.size >= prefix.size && path.subList(0, prefix.size) == prefix
         }
     }

@@ -67,6 +67,9 @@ class IconCallFactoryTest {
         assertNull(key("https://h.example/tm/..%2Fother/x.png", "https://h.example/tm"))
         assertNull(key("https://h.example/tm/..%5Cother/x.png", "https://h.example/tm"))
         assertNull(key("https://h.example/TM/x.png", "https://h.example/tm"))
+        assertNull(key("https://h.example//tm/x.png", "https://h.example/tm"))
+        assertNull(key("https://h.example/tm//x.png", "https://h.example/tm"))
+        assertEquals("secret", key("https://h.example/x.png", "https://h.example"))
     }
 
     @Test

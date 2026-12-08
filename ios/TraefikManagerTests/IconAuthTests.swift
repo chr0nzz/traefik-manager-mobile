@@ -34,6 +34,9 @@ final class IconAuthTests: XCTestCase {
         XCTAssertNil(key("https://h.example/tm/..%2Fother/x.png", base: "https://h.example/tm"))
         XCTAssertNil(key("https://h.example/tm/..%5Cother/x.png", base: "https://h.example/tm"))
         XCTAssertNil(key("https://h.example/TM/x.png", base: "https://h.example/tm"))
+        XCTAssertNil(key("https://h.example//tm/x.png", base: "https://h.example/tm"))
+        XCTAssertNil(key("https://h.example/tm//x.png", base: "https://h.example/tm"))
+        XCTAssertEqual(key("https://h.example/x.png", base: "https://h.example"), "secret")
     }
 
     func testKeyedRequestSkipsLocalCache() {

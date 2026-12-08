@@ -25,7 +25,12 @@ enum IconAuth {
 
     private static func segments(_ url: URL) -> [String]? {
         guard let path = URLComponents(url: url, resolvingAgainstBaseURL: false)?.percentEncodedPath else { return nil }
-        return path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
+        if path.isEmpty { return [] }
+        var parts = path.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+        guard parts.first == "" else { return nil }
+        parts.removeFirst()
+        if parts.last == "" { parts.removeLast() }
+        return parts.contains("") ? nil : parts
     }
 
     private static func underBasePath(_ url: URL, base: URL) -> Bool {
