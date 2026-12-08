@@ -6,20 +6,40 @@ import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 
 @Singleton
-class SnapshotStore @Inject constructor(
-    @param:ApplicationContext private val context: Context,
+class SnapshotStore(
+    private val root: () -> File,
     private val json: Json,
 ) {
 
-    private val dir: File by lazy { File(context.filesDir, DIR).apply { mkdirs() } }
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        json: Json,
+    ) : this({ File(context.filesDir, DIR) }, json)
+
+    private val dir: File by lazy { root().apply { mkdirs() } }
+
+    private val lock = Mutex()
+
+    @Volatile
+    private var owner: Owner = Owner.Unknown
+
+    private sealed interface Owner {
+        data object Unknown : Owner
+        data object Nobody : Owner
+        data class Connection(val baseUrl: String) : Owner
+    }
 
     suspend fun <T> read(name: String, server: String, serializer: KSerializer<T>): T? =
         withContext(Dispatchers.IO) {
+            if (!allowed(server)) return@withContext null
             val file = fileFor(name, server)
             if (!file.exists()) return@withContext null
             if (System.currentTimeMillis() - file.lastModified() > MAX_AGE_MS) {
@@ -34,15 +54,18 @@ class SnapshotStore @Inject constructor(
 
     suspend fun <T> write(name: String, server: String, value: T, serializer: KSerializer<T>) {
         withContext(Dispatchers.IO) {
-            runCatching {
-                val payload = json.encodeToString(serializer, value)
-                if (payload.length > MAX_BYTES) return@runCatching
-                val file = fileFor(name, server)
-                val tmp = File(file.parentFile, file.name + ".tmp")
-                tmp.writeText(payload)
-                if (!tmp.renameTo(file)) {
-                    file.writeText(payload)
-                    tmp.delete()
+            lock.withLock {
+                if (!allowed(server)) return@withLock
+                runCatching {
+                    val payload = json.encodeToString(serializer, value)
+                    if (payload.length > MAX_BYTES) return@runCatching
+                    val file = fileFor(name, server)
+                    val tmp = File(file.parentFile, file.name + ".tmp")
+                    tmp.writeText(payload)
+                    if (!tmp.renameTo(file)) {
+                        file.writeText(payload)
+                        tmp.delete()
+                    }
                 }
             }
         }
@@ -55,10 +78,32 @@ class SnapshotStore @Inject constructor(
         withContext(Dispatchers.IO) { runCatching { fileFor(name, server).delete() } }
     }
 
+    suspend fun claim(baseUrl: String?) {
+        withContext(Dispatchers.IO) {
+            lock.withLock {
+                val marker = File(dir, OWNER_FILE)
+                val wanted = baseUrl?.let { slug(it) }.orEmpty()
+                val stored = runCatching { marker.readText() }.getOrNull()
+                if (stored != wanted) {
+                    dir.listFiles()?.forEach { if (it.name != OWNER_FILE) it.deleteRecursively() }
+                    runCatching { marker.writeText(wanted) }
+                }
+                owner = if (baseUrl == null) Owner.Nobody else Owner.Connection(baseUrl)
+            }
+        }
+    }
+
+    private fun allowed(server: String): Boolean = when (val current = owner) {
+        Owner.Unknown -> true
+        Owner.Nobody -> false
+        is Owner.Connection -> server.startsWith(current.baseUrl + "|")
+    }
+
     private fun fileFor(name: String, server: String) = File(dir, "$name-${slug(server)}.json")
 
     companion object {
-        private const val DIR = "snapshots"
+        const val DIR = "snapshots"
+        private const val OWNER_FILE = "owner"
         private const val MAX_AGE_MS = 7L * 24 * 60 * 60 * 1000
         private const val MAX_BYTES = 2 * 1024 * 1024
 

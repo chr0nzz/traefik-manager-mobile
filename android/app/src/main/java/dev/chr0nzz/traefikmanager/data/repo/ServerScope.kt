@@ -2,6 +2,7 @@ package dev.chr0nzz.traefikmanager.data.repo
 
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
 import dev.chr0nzz.traefikmanager.data.api.ApiState
+import dev.chr0nzz.traefikmanager.data.store.SnapshotStore
 import dev.chr0nzz.traefikmanager.di.ApplicationScope
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,6 +23,7 @@ import kotlinx.coroutines.launch
 class ServerScope @Inject constructor(
     apiProvider: ApiProvider,
     @param:ApplicationScope private val scope: CoroutineScope,
+    snapshots: SnapshotStore,
 ) {
 
     private val _generation = MutableStateFlow(0)
@@ -42,6 +44,18 @@ class ServerScope @Inject constructor(
 
     init {
         scope.launch {
+            apiProvider.state
+                .mapNotNull { state ->
+                    when (state) {
+                        is ApiState.Ready -> CacheOwner(if (state.demo) null else state.baseUrl)
+                        ApiState.Disconnected -> CacheOwner(null)
+                        ApiState.Loading -> null
+                    }
+                }
+                .distinctUntilChanged()
+                .collect { snapshots.claim(it.baseUrl) }
+        }
+        scope.launch {
             target.filterNotNull().drop(1).collect {
                 synchronized(listeners) { listeners.toList() }.forEach { it() }
                 _generation.value += 1
@@ -53,3 +67,5 @@ class ServerScope @Inject constructor(
         synchronized(listeners) { listeners += block }
     }
 }
+
+private data class CacheOwner(val baseUrl: String?)

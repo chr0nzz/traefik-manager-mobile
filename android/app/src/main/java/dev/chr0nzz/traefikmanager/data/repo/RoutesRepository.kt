@@ -217,7 +217,7 @@ class RoutesRepository @Inject constructor(
         return runCatching { ready.api.tlsOptions(ready.agentId) }.getOrDefault(emptyList())
     }
 
-    private companion object {
+    companion object {
         const val SNAPSHOT = "routes"
     }
 }
