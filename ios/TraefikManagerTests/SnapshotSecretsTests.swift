@@ -114,7 +114,7 @@ final class SnapshotSecretsTests: XCTestCase {
 
     func testPlantedYamlInACachedFileIsStrippedWhenRead() throws {
         let file = directory.appendingPathComponent("routes-\(key).json")
-        let planted = #"{"routes":[{"id":"x","target":"http://a:BACKENDPASSSECRET@h"}],"middlewares":[{"name":"auth","yaml":"HASHSECRET"}],"configErrors":[{"file":"f","error":"PARSEERRORSECRET"}]}"#
+        let planted = #"{"routes":[{"id":"x","target":"http://a:BACKENDPASSSECRET@h"}],"middlewares":[{"name":"auth","yaml":"HASHSECRET"}],"configErrors":[{"file":"f","error":"PARSEERRORSECRET"}],"services":{"http":[],"tcp":[],"udp":[]}}"#
         try Data(planted.utf8).write(to: file)
         let routes = RoutesStore()
         routes.restore(cacheKey: key)
@@ -158,7 +158,8 @@ final class SnapshotSecretsTests: XCTestCase {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try Data(key.utf8).write(to: directory.appendingPathComponent("owner"))
         let old = directory.appendingPathComponent("routes-\(key).json")
-        try Data(#"{"routes":[],"middlewares":[{"name":"auth","yaml":"basicAuth: HASHSECRET"}],"configErrors":[]}"#.utf8).write(to: old)
+        try Data(#"{"routes":[],"middlewares":[{"name":"auth","yaml":"basicAuth: HASHSECRET"}],"configErrors":[],"services":{"http":[],"tcp":[],"udp":[]}}"#.utf8).write(to: old)
+        XCTAssertNotNil(SnapshotStore.read(RoutesSnapshot.self, name: "routes", key: key))
         SnapshotStore.claim(base)
         XCTAssertFalse(FileManager.default.fileExists(atPath: old.path))
         XCTAssertNil(SnapshotStore.read(RoutesSnapshot.self, name: "routes", key: key))
