@@ -52,10 +52,9 @@ object RouteIcons {
         return base
             .replace(PORT, "")
             .replace(TRAILING, "")
-            .let(::clean)
+            .lowercase()
+            .replace(ILLEGAL, "")
     }
-
-    fun clean(slug: String): String = slug.lowercase().replace(ILLEGAL, "")
 
     fun urlFor(route: Route, config: DashboardConfig, baseUrl: String): String? {
         val root = baseUrl.trimEnd('/')
@@ -67,7 +66,7 @@ object RouteIcons {
 
         val slug = when {
             override != null && override.iconType == "slug" && override.iconSlug.isNotEmpty() ->
-                clean(override.iconSlug)
+                override.iconSlug.lowercase().replace(ILLEGAL, "")
             route.name.equals(config.tmRouteName, ignoreCase = true) ->
                 return "$root/static/icons/icon.png"
             else -> slugFor(route)
