@@ -25,7 +25,7 @@ android {
         applicationId = "dev.chr0nzz.traefikmanager"
         minSdk = 33
         targetSdk = 37
-        versionCode = 38
+        versionCode = 39
         versionName = "2.6.1"
     }
 
