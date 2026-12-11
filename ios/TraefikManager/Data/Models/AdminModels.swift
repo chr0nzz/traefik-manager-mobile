@@ -119,6 +119,14 @@ struct AgentConfigsResponse: Decodable, Sendable {
 struct CreateAgentRequest: Encodable {
     var name: String
     var url: String
+    var confirmPassword: String?
+    var confirmOtp: String?
+
+    private enum CodingKeys: String, CodingKey {
+        case name, url
+        case confirmPassword = "confirm_password"
+        case confirmOtp = "confirm_otp"
+    }
 }
 
 struct AgentMutationResponse: Decodable, Sendable {

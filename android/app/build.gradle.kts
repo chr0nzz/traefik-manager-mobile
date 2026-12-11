@@ -25,8 +25,8 @@ android {
         applicationId = "dev.chr0nzz.traefikmanager"
         minSdk = 33
         targetSdk = 37
-        versionCode = 37
-        versionName = "2.6.0"
+        versionCode = 39
+        versionName = "2.6.1"
     }
 
     signingConfigs {
@@ -108,6 +108,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.coil.svg)
+    implementation(libs.androidsvg)
     implementation(libs.material.kolor)
     implementation(libs.glance.appwidget)
     implementation(libs.glance.material3)

@@ -97,4 +97,6 @@ data class AgentMutationResponse(
 data class CreateAgentRequest(
     val name: String,
     val url: String,
+    @SerialName("confirm_password") val confirmPassword: String? = null,
+    @SerialName("confirm_otp") val confirmOtp: String? = null,
 )

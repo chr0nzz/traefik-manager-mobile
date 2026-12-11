@@ -474,6 +474,9 @@ struct DemoService: TMService {
     api:
       dashboard: true
 
+    global:
+      aliasHeadersStrategy: delete
+
     entryPoints:
       web:
         address: ":80"
@@ -519,6 +522,7 @@ struct DemoService: TMService {
 
     static let demoStaticParsed: JSONObject = [
         "api": .object(["dashboard": .bool(true)]),
+        "global": .object(["aliasHeadersStrategy": .string("delete")]),
         "entryPoints": .object([
             "web": .object([
                 "address": .string(":80"),
@@ -658,7 +662,7 @@ struct DemoService: TMService {
         ])]
     }
 
-    func createAgent(name: String, url: String) async throws -> AgentMutationResponse {
+    func createAgent(name: String, url: String, confirmation: Confirmation?) async throws -> AgentMutationResponse {
         await settle()
         return AgentMutationResponse(ok: true, agent: AgentConfig(raw: [
             "id": .string("demo-agent"), "name": .string(name), "url": .string(url),
@@ -677,17 +681,17 @@ struct DemoService: TMService {
         return OkResponse(ok: true)
     }
 
-    func deleteAgent(_ id: String) async throws -> OkResponse {
+    func deleteAgent(_ id: String, confirmation: Confirmation?) async throws -> OkResponse {
         await settle()
         return OkResponse(ok: true)
     }
 
-    func rotateAgentKey(_ id: String) async throws -> AgentMutationResponse {
+    func rotateAgentKey(_ id: String, confirmation: Confirmation?) async throws -> AgentMutationResponse {
         await settle()
         return AgentMutationResponse(ok: true, agent: AgentConfig(raw: ["id": .string(id), "api_key_raw": .string("demo-rotated-key-0000000000000000000000")]))
     }
 
-    func generateApiKey(deviceName: String) async throws -> GenerateKeyResponse {
+    func generateApiKey(deviceName: String, confirmation: Confirmation?) async throws -> GenerateKeyResponse {
         await settle()
         return GenerateKeyResponse(ok: true, key: "tm_demo_not_a_real_key_000000000000")
     }

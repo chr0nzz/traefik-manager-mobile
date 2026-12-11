@@ -853,6 +853,9 @@
         <item quantity="other">%1$d از %2$d سرور از دسترس خارج</item>
     </plurals>
     <string name="static_option_keep_default">نگه داشتن (پیش‌فرض)</string>
+    <string name="static_option_use_global_default">استفاده از پیش‌فرض سراسری (%1$s)</string>
+    <string name="static_option_alias_keep">نگه داشتن - اجازه به هدرهای مستعار</string>
+    <string name="static_global_alias_help">پیش‌فرض برای همه نقاط ورود، از جمله نقاط داخلی. نقطه ورودی که مقدار خودش را دارد بر آن اولویت دارد.</string>
     <string name="static_option_alias_delete">حذف - حذف هدرهای مستعار</string>
     <string name="static_option_alias_reject">رد - 400 برای هدرهای مستعار</string>
     <string name="static_option_underscore_delete">حذف - حذف هدرهای دارای زیرخط</string>
@@ -1755,6 +1758,12 @@
     <string name="auth_oidc_note_down">روشن است ولی پاسخ نمی‌دهد، بنابراین ورود با گذرواژه همچنان اعمال می‌شود</string>
     <string name="auth_oidc_note">ورود یکپارچه برای ورود مرورگر</string>
     <string name="auth_read_only_note">اینجا فقط خواندنی است. گذرواژه‌ها، احراز دومرحله‌ای و OIDC در رابط وب تغییر داده می‌شوند.</string>
+    <string name="confirm_title">تأیید کنید که خودتان هستید</string>
+    <string name="confirm_body">برای تأیید این کار گذرواژه خود را وارد کنید.</string>
+    <string name="confirm_body_otp">برای تأیید این کار گذرواژه و کد دومرحله‌ای خود را وارد کنید.</string>
+    <string name="confirm_otp">کد دومرحله‌ای</string>
+    <string name="confirm_password">گذرواژه</string>
+    <string name="confirm_action">تأیید</string>
     <string name="auth_sessions_title">نشست‌های مرورگر</string>
     <string name="auth_sessions_body">همه مرورگرهایی را که وارد رابط وب شده‌اند خارج می‌کند. کلیدهای API همچنان کار می‌کنند.</string>
     <string name="auth_keys_title">کلیدهای API %1$d</string>
@@ -2207,6 +2216,9 @@
     <string name="routes_form_backend_timeouts">مهلت‌های بک‌اند (اختیاری)</string>
     <string name="routes_form_backend_timeouts_help">Traefik 3.8+. اگر در این مدت چیزی خوانده یا نوشته نشود، اتصال بک‌اند را می‌بندد.</string>
     <string name="routes_form_cert_names">نام‌های گواهی بک‌اند</string>
+    <string name="routes_router_timeouts">مهلت‌های روتر</string>
+    <string name="routes_backend_timeouts">مهلت‌های بک‌اند</string>
+    <string name="routes_timeouts_value">خواندن %1$s، نوشتن %2$s</string>
     <string name="routes_form_cert_names_help">Traefik 3.8+. در هر خط یکی. گواهی بک‌اند باید یکی از آن‌ها را داشته باشد. مقدار دارای دونقطه به‌عنوان URI تطبیق داده می‌شود.</string>
     <string name="services_form_stream_body">استریم بدنه درخواست به آینه‌ها (Traefik 3.8+)</string>
     <string name="static_reuse_key">استفاده مجدد از کلید خصوصی هنگام تمدید</string>

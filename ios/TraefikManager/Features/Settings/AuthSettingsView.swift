@@ -18,6 +18,8 @@ struct AuthSettingsView: View {
     @State private var revokeTarget: ApiKeyEntry?
     @State private var confirmSignOut = false
     @State private var message: String?
+    @State private var confirmPrompt: ConfirmPrompt?
+    @State private var gate = ConfirmGate()
 
     /// Settings flags may arrive as bools or strings like "true"/"1".
     private func flag(_ key: String) -> Bool {
@@ -50,6 +52,7 @@ struct AuthSettingsView: View {
                  ? String(localized: "Anything signed in with this key stops working immediately. If it is the key this app uses, you will have to reconnect.")
                  : String(localized: "Anything signed in with \(key.name) stops working immediately. If it is the key this app uses, you will have to reconnect.", locale: NumberFormat.locale))
         }
+        .confirmIdentity($confirmPrompt, onConfirm: confirm, onCancel: { gate.clear() })
         .shellSheet(item: $issued) { key in
             NavigationStack { KeySheet(title: String(localized: "New API key"), body: String(localized: "Save this key - it will not be shown again."), key: key.key) }
                 .interactiveDismissDisabled()
@@ -145,7 +148,8 @@ struct AuthSettingsView: View {
         error = nil
         async let settings = try? service.settingsRaw()
         do {
-            keys = try await service.apiKeyStatus().keys
+            let status = try await gate.load(from: service)
+            keys = status.keys
         } catch {
             self.error = error.localizedDescription.ifEmpty(String(localized: "Could not read the auth settings"))
         }
@@ -160,6 +164,13 @@ struct AuthSettingsView: View {
             do {
                 try await block(service)
                 message = success
+                gate.clear()
+            } catch let APIError.confirm(code, text, capability) {
+                if let prompt = gate.refused(code: code, message: text, capability: capability) {
+                    confirmPrompt = prompt
+                } else {
+                    message = text
+                }
             } catch {
                 message = error.localizedDescription
             }
@@ -170,12 +181,24 @@ struct AuthSettingsView: View {
 
     private func generate() {
         let name = newKeyName
-        run(String(localized: "API key created")) { service in
-            let response = try await service.generateApiKey(deviceName: name)
-            guard response.ok, let key = response.key else { throw APIError.server(response.error ?? String(localized: "Could not create the key")) }
-            issued = IssuedApiKey(key: key)
-            newKeyName = ""
+        let start: (Confirmation?) -> Void = { confirmation in
+            run(String(localized: "API key created")) { service in
+                let response = try await service.generateApiKey(deviceName: name, confirmation: confirmation)
+                guard response.ok, let key = response.key else { throw APIError.server(response.error ?? String(localized: "Could not create the key")) }
+                issued = IssuedApiKey(key: key)
+                newKeyName = ""
+            }
         }
+        if let prompt = gate.start(ConfirmAction.apikeyCreate, start) {
+            confirmPrompt = prompt
+        } else {
+            start(nil)
+        }
+    }
+
+    private func confirm(_ password: String, _ code: String) {
+        guard let taken = gate.take(password: password, code: code) else { return }
+        taken.run(taken.confirmation)
     }
 
     private func revoke(_ key: ApiKeyEntry) {

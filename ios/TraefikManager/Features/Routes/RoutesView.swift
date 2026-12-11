@@ -27,9 +27,9 @@ enum StatusFilter: String, CaseIterable, Identifiable {
 /// Routes list with search and filters. Port of `RoutesScreen` / `RoutesViewModel`.
 struct RoutesView: View {
     @Environment(AppModel.self) private var app
-    @State private var query = ""
-    @State private var protocolFilter: ProtocolFilter = .all
-    @State private var statusFilter: StatusFilter = .all
+    @Kept("routes.query") private var query = ""
+    @Kept("routes.protocol") private var protocolFilter: ProtocolFilter = .all
+    @Kept("routes.status") private var statusFilter: StatusFilter = .all
     @State private var message: String?
     @State private var columns = 1
     @State private var opened: String? = DebugLaunch.route
@@ -77,6 +77,9 @@ struct RoutesView: View {
                 RouteDetailView(routeId: id, message: $message)
             }
             .task(id: app.generation) { await app.refreshRoutes() }
+            .task(id: app.generation) {
+                if let service = app.service { await store.loadIcons(service: service) }
+            }
             .refreshable { await app.refreshRoutes() }
             .onChange(of: store.certOffer?.id) { if let offer = store.certOffer { offered = offer } }
             .typedConfirm(
@@ -148,7 +151,7 @@ struct RoutesView: View {
                 }
                 if columns > 1 {
                     CardRows(visible, id: \.listKey, columns: columns) { route in
-                        Button { opened = route.id } label: { RouteCard(route: route, health: store.health[route.id]) }
+                        Button { opened = route.id } label: { RouteCard(route: route, health: store.health[route.id], iconURLs: iconURLs(route)) }
                             .buttonStyle(.plain)
                             .contextMenu {
                                 if route.isFileRoute {
@@ -161,7 +164,7 @@ struct RoutesView: View {
                         // Hidden link behind the card so the row has no disclosure chevron.
                         ZStack {
                             NavigationLink(value: route.id) { EmptyView() }.opacity(0)
-                            RouteCard(route: route, health: store.health[route.id])
+                            RouteCard(route: route, health: store.health[route.id], iconURLs: iconURLs(route))
                         }
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
@@ -179,6 +182,10 @@ struct RoutesView: View {
             .scrollContentBackground(.hidden)
             .measuringCardColumns($columns)
         }
+    }
+
+    private func iconURLs(_ route: Route) -> [URL] {
+        RouteIcons.rowURLs(for: route, context: store.icons, connection: app.connection)
     }
 
     private var filterMenu: some View {
@@ -228,12 +235,13 @@ private extension Route {
 struct RouteCard: View {
     let route: Route
     var health: RouteHealth?
+    var iconURLs: [URL] = []
 
     var body: some View {
         let status = route.status(health: health)
         Card(accent: status == .ok ? nil : status.color, spacing: Spacing.xs) {
             HStack(spacing: Spacing.sm) {
-                StatusDot(status: status)
+                RouteLeading(status: status, name: route.name, iconURLs: iconURLs)
                 if route.protocol != "http" {
                     Text(route.protocol.uppercased())
                         .font(.caption2.weight(.bold))
@@ -286,10 +294,53 @@ struct RouteCard: View {
         HStack(spacing: Spacing.xs) {
             Image(systemName: icon).font(.system(size: 11)).foregroundStyle(Palette.muted)
                 .flipsForRightToLeftLayoutDirection(icon == "arrow.turn.down.right")
-            Text(value).font(.caption.monospaced()).foregroundStyle(color).lineLimit(1)
+            Text(Bidi.contentOrLtr(value)).font(.caption.monospaced()).foregroundStyle(color).lineLimit(1)
             if let extra {
-                Text(extra).font(.caption2.monospaced()).foregroundStyle(Palette.muted)
+                Text(Bidi.ltr(extra)).font(.caption2.monospaced()).foregroundStyle(Palette.muted)
             }
+        }
+    }
+}
+
+struct RouteLeading: View {
+    @Environment(AppModel.self) private var app
+    let status: TMStatus
+    var name = ""
+    let iconURLs: [URL]
+
+    @State private var image: UIImage?
+
+    var body: some View {
+        Group {
+            if iconURLs.isEmpty {
+                StatusDot(status: status)
+            } else {
+                ZStack(alignment: .bottomTrailing) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 4).fill(Palette.bg)
+                        if let image {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFit()
+                                .clipShape(RoundedRectangle(cornerRadius: 4))
+                        } else {
+                            Monogram(name: name, size: 8)
+                        }
+                    }
+                    .frame(width: 20, height: 20)
+                    .frame(width: 22, height: 22, alignment: .topLeading)
+                    .accessibilityHidden(true)
+                    StatusDot(status: status, size: 7)
+                }
+                .frame(width: 22, height: 22)
+            }
+        }
+        .task(id: iconURLs) {
+            image = nil
+            guard !iconURLs.isEmpty else { return }
+            let loaded = await ImageLoader.shared.image(for: iconURLs, auth: app.connection)
+            guard !Task.isCancelled else { return }
+            image = loaded
         }
     }
 }

@@ -107,7 +107,7 @@ struct SettingsView: View {
         .navigationDestination(for: SettingsPage.self) { $0.destination }
         .navigationDestination(item: $debugPage) { $0.destination }
         .confirmationDialog("Disconnect from this instance?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
-            Button("Disconnect", role: .destructive) { app.disconnect() }
+            Button("Disconnect", role: .destructive) { Task { await app.disconnect() } }
         } message: {
             Text("The saved URL and API key are removed from this device.")
         }

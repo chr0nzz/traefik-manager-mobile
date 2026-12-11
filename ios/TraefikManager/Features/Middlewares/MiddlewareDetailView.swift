@@ -14,10 +14,11 @@ struct MiddlewareDetailView: View {
     @State private var blocked: (message: String, routers: [String], external: [String])?
 
     private var middleware: MiddlewareDef? { app.routes.snapshot?.middlewares.first { $0.name == name } }
+    private var liveMiddleware: MiddlewareDef? { app.routes.liveMiddlewares?.first { $0.name == name } }
 
     var body: some View {
         if let middleware {
-            content(middleware)
+            content(liveMiddleware ?? middleware)
         } else {
             ContentUnavailableView(
                 "Select a middleware",
@@ -58,12 +59,21 @@ struct MiddlewareDetailView: View {
                 }
                 VStack(alignment: .leading, spacing: Spacing.sm) {
                     SectionLabel(text: String(localized: "Configuration"))
-                    Text(YamlHighlighter.attributed(middleware.yaml.trimmingCharacters(in: .newlines)))
-                        .textSelection(.enabled)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(Spacing.md)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.md))
-                        .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Palette.border))
+                    if let liveMiddleware {
+                        Text(YamlHighlighter.attributed(liveMiddleware.yaml.trimmingCharacters(in: .newlines)))
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(Spacing.md)
+                            .background(Palette.card, in: RoundedRectangle(cornerRadius: Radius.md))
+                            .overlay(RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Palette.border))
+                    } else if let error = app.routes.error, !app.routes.loading {
+                        Text(error)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        ProgressView().frame(maxWidth: .infinity)
+                    }
                 }
             }
             .padding(Spacing.lg)
@@ -77,12 +87,14 @@ struct MiddlewareDetailView: View {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Button { editing = true } label: { Label("Edit middleware", systemImage: "pencil") }
+                        .disabled(liveMiddleware == nil)
                     Button {
                         UIPasteboard.general.string = middleware.yaml
                         message = String(localized: "Copied")
                     } label: {
                         Label("Copy YAML", systemImage: "doc.on.doc")
                     }
+                    .disabled(liveMiddleware == nil)
                     Divider()
                     Button(role: .destructive) { confirmDelete = true } label: { Label("Delete middleware", systemImage: "trash") }
                 } label: {

@@ -7,6 +7,9 @@ import dev.chr0nzz.traefikmanager.data.model.Agent
 import dev.chr0nzz.traefikmanager.data.model.AgentConfig
 import dev.chr0nzz.traefikmanager.data.model.AgentHealth
 import dev.chr0nzz.traefikmanager.data.model.CreateAgentRequest
+import dev.chr0nzz.traefikmanager.data.model.ConfirmCapability
+import dev.chr0nzz.traefikmanager.data.model.Confirmation
+import dev.chr0nzz.traefikmanager.data.model.confirmed
 import dev.chr0nzz.traefikmanager.data.store.PreferencesStore
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -74,9 +77,18 @@ class ServersRepository @Inject constructor(
 
     suspend fun select(id: String?) = preferencesStore.setActiveAgent(id)
 
-    suspend fun create(name: String, url: String): String? {
+    suspend fun confirmCapability(): ConfirmCapability? =
+        runCatching { apiProvider.apiFor(null).apiKeyStatus().confirm }.getOrNull()
+
+    suspend fun create(name: String, url: String, confirmation: Confirmation? = null): String? {
         if (!(name.isNotBlank() && url.isNotBlank())) fail(null, R.string.error_a_name_and_a_url_are)
-        val response = apiProvider.api().createAgent(CreateAgentRequest(name.trim(), url.trim().trimEnd('/')))
+        val request = CreateAgentRequest(
+            name = name.trim(),
+            url = url.trim().trimEnd('/'),
+            confirmPassword = confirmation?.password,
+            confirmOtp = confirmation?.otp,
+        )
+        val response = confirmed(R.string.error_could_not_add_the_server) { apiProvider.api().createAgent(request) }
         if (!response.ok) fail(response.error, R.string.error_could_not_add_the_server)
         return response.rawKey
     }
@@ -93,14 +105,26 @@ class ServersRepository @Inject constructor(
         if (!response.ok) fail(response.error, R.string.error_could_not_save_the_server)
     }
 
-    suspend fun delete(id: String) {
-        if (preferencesStore.preferences.first().activeAgentId == id) preferencesStore.setActiveAgent(null)
-        val response = apiProvider.api().deleteAgent(id)
+    suspend fun delete(id: String, confirmation: Confirmation? = null) {
+        val response = confirmed(R.string.error_could_not_remove_the_server) {
+            if (confirmation == null) {
+                apiProvider.api().deleteAgent(id)
+            } else {
+                apiProvider.api().deleteAgentConfirmed(id, confirmation)
+            }
+        }
         if (!response.ok) fail(response.error, R.string.error_could_not_remove_the_server)
+        if (preferencesStore.preferences.first().activeAgentId == id) preferencesStore.setActiveAgent(null)
     }
 
-    suspend fun rotateKey(id: String): String {
-        val response = apiProvider.api().rotateAgentKey(id)
+    suspend fun rotateKey(id: String, confirmation: Confirmation? = null): String {
+        val response = confirmed(R.string.error_could_not_rotate_the_key) {
+            if (confirmation == null) {
+                apiProvider.api().rotateAgentKey(id)
+            } else {
+                apiProvider.api().rotateAgentKeyConfirmed(id, confirmation)
+            }
+        }
         if (!response.ok) fail(response.error, R.string.error_could_not_rotate_the_key)
         return response.rawKey ?: fail(null, R.string.error_the_server_did_not_return_a)
     }

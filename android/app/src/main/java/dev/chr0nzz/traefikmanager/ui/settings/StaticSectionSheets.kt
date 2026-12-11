@@ -22,6 +22,7 @@ import dev.chr0nzz.traefikmanager.data.model.UiText
 fun EntrypointSheet(
     initial: EntrypointForm,
     headerStrategy: HeaderStrategy,
+    globalAliasHeaders: String,
     adding: Boolean,
     busy: Boolean,
     error: String?,
@@ -58,7 +59,7 @@ fun EntrypointSheet(
             FormSelect(
                 label = stringResource(if (alias) R.string.static_alias_headers else R.string.static_underscore_headers),
                 value = form.headersStrategy,
-                options = headerStrategy.options,
+                options = headerStrategy.options(globalAliasHeaders, initial.headersStrategy),
                 onChange = { form = form.copy(headersStrategy = it) },
                 help = stringResource(
                     if (alias) {
@@ -555,6 +556,7 @@ fun ObservabilitySheet(
 fun SystemSheet(
     initial: SystemForm,
     show38: Boolean,
+    showGlobalAlias: Boolean,
     busy: Boolean,
     error: String?,
     onSave: (SystemForm) -> Unit,
@@ -580,6 +582,15 @@ fun SystemSheet(
             checked = form.sendUsage,
             onChange = { form = form.copy(sendUsage = it) },
         )
+        if (showGlobalAlias) {
+            FormSelect(
+                label = stringResource(R.string.static_alias_headers),
+                value = form.globalAliasHeaders,
+                options = HeaderStrategy.ALIAS.options("", initial.globalAliasHeaders),
+                onChange = { form = form.copy(globalAliasHeaders = it) },
+                help = stringResource(R.string.static_global_alias_help),
+            )
+        }
         FormSelect(
             label = stringResource(R.string.static_default_rule_syntax),
             value = form.ruleSyntax,

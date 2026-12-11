@@ -161,6 +161,14 @@ fun ServersScreen(
         )
     }
 
+    state.confirmPrompt?.let { prompt ->
+        ConfirmIdentityDialog(
+            prompt = prompt,
+            onConfirm = viewModel::confirm,
+            onDismiss = viewModel::cancelConfirm,
+        )
+    }
+
     state.issuedKey?.let { issued ->
         AlertDialog(
             onDismissRequest = { },

@@ -6,6 +6,7 @@ import coil3.ImageLoader
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
+import coil3.size.Precision
 import coil3.toBitmap
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
@@ -74,11 +75,11 @@ class LauncherWidgetSource @Inject constructor(
         if (perServer.isEmpty()) {
             LauncherWidgetPayload(note = context.getString(R.string.widget_nothing_to_launch))
         } else {
-            LauncherWidgetPayload(apps = perServer.map { entry -> entry.copy(icon = cache(entry.icon)) })
+            LauncherWidgetPayload(apps = perServer.map { (entry, icons) -> entry.copy(icon = firstCached(icons)) })
         }
     }
 
-    private suspend fun appsFor(serverId: String?, serverName: String): List<LauncherEntry> {
+    private suspend fun appsFor(serverId: String?, serverName: String): List<Pair<LauncherEntry, List<String>>> {
         val ready = apiProvider.ready()
         val api = apiProvider.apiFor(serverId)
         val config = runCatching { api.dashboardConfig(serverId) }.getOrDefault(DashboardConfig())
@@ -91,11 +92,18 @@ class LauncherWidgetSource @Inject constructor(
                     id = "${serverId.orEmpty()}|${app.id}",
                     name = app.name,
                     url = app.url.orEmpty(),
-                    icon = RouteIcons.urlFor(app.route, config, ready.baseUrl).orEmpty(),
                     serverId = serverId.orEmpty(),
                     serverName = serverName,
-                )
+                ) to RouteIcons.urlsFor(app.route, config, ready.baseUrl)
             }
+    }
+
+    private suspend fun firstCached(urls: List<String>): String {
+        for (url in urls) {
+            val path = cache(url)
+            if (path.isNotEmpty()) return path
+        }
+        return ""
     }
 
     private suspend fun cache(url: String): String = withContext(Dispatchers.IO) {
@@ -108,6 +116,8 @@ class LauncherWidgetSource @Inject constructor(
             imageLoader.execute(
                 ImageRequest.Builder(context)
                     .data(url)
+                    .size(WIDGET_ICON_PX)
+                    .precision(Precision.INEXACT)
                     .allowHardware(false)
                     .build(),
             )
@@ -117,10 +127,10 @@ class LauncherWidgetSource @Inject constructor(
             (image as? coil3.BitmapImage)?.bitmap ?: image.toBitmap(image.width, image.height)
         }.getOrNull() ?: return@withContext ""
         val longest = maxOf(full.width, full.height).coerceAtLeast(1)
-        val bitmap = if (longest <= 192) {
+        val bitmap = if (longest <= WIDGET_ICON_PX) {
             full
         } else {
-            val scale = 192f / longest
+            val scale = WIDGET_ICON_PX.toFloat() / longest
             Bitmap.createScaledBitmap(
                 full,
                 (full.width * scale).toInt().coerceAtLeast(1),
@@ -132,5 +142,9 @@ class LauncherWidgetSource @Inject constructor(
             file.outputStream().use { out -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, out) }
             file.absolutePath
         }.getOrDefault("")
+    }
+
+    companion object {
+        const val WIDGET_ICON_PX = 192
     }
 }

@@ -1825,6 +1825,13 @@
     <string name="auth_oidc_note_down">Switched on but not answering, so the password login still applies</string>
     <string name="auth_oidc_note">Single sign-on for the browser login</string>
     <string name="auth_read_only_note">Read-only here. Passwords, two-factor and OIDC are changed in the web UI.</string>
+    <string name="confirm_title">Confirm it is you</string>
+    <string name="confirm_body">Enter your password to confirm this action.</string>
+    <string name="confirm_body_otp">Enter your password and two-factor code to confirm this action.</string>
+    <string name="confirm_password">Password</string>
+    <string name="confirm_otp">Two-factor code</string>
+    <!-- Button: send the password and run the action -->
+    <string name="confirm_action">Confirm</string>
     <string name="auth_sessions_title">Browser sessions</string>
     <string name="auth_sessions_body">Signs out every browser signed in to the web UI. API keys keep working.</string>
     <string name="auth_sign_out">Sign out other sessions</string>
@@ -2531,6 +2538,9 @@
     </plurals>
     <!-- Choice: leave headers as they are -->
     <string name="static_option_keep_default">Keep (default)</string>
+    <string name="static_option_use_global_default">Use the global default (%1$s)</string>
+    <string name="static_option_alias_keep">Keep - allow aliased headers</string>
+    <string name="static_global_alias_help">The default for every entrypoint, including the internal ones. An entrypoint with its own value overrides it.</string>
     <string name="static_option_alias_delete">Delete - strip aliased headers</string>
     <!-- 400 is the HTTP status the request is answered with -->
     <string name="static_option_alias_reject">Reject - 400 on aliased headers</string>
@@ -2912,6 +2922,9 @@
     <string name="routes_form_backend_timeouts">Backend timeouts (optional)</string>
     <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Closes the backend connection when nothing is read or written for this long.</string>
     <string name="routes_form_cert_names">Backend certificate names</string>
+    <string name="routes_router_timeouts">Router timeouts</string>
+    <string name="routes_backend_timeouts">Backend timeouts</string>
+    <string name="routes_timeouts_value">read %1$s, write %2$s</string>
     <string name="routes_form_cert_names_help">Traefik 3.8+. One per line. The backend certificate must carry one of them. A value with a colon is matched as a URI.</string>
     <string name="services_form_stream_body">Stream the request body to the mirrors (Traefik 3.8+)</string>
     <string name="static_reuse_key">Reuse the private key on renewal</string>

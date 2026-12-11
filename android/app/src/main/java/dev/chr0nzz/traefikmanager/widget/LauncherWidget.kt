@@ -33,12 +33,14 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
 import androidx.glance.layout.size
+import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.LocalContext
 import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.model.BitmapSampling
+import dev.chr0nzz.traefikmanager.data.model.RouteIcons
 import java.io.File
 
 object LauncherWidgetConfig {
@@ -148,8 +150,8 @@ private fun Icon(icon: String, name: String, size: Int) {
             )
         } else {
             Text(
-                text = name.take(1).uppercase(),
-                style = TextStyle(color = P.muted, fontSize = 15.sp),
+                text = RouteIcons.monogram(name),
+                style = TextStyle(color = P.mono, fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = Mono),
             )
         }
     }

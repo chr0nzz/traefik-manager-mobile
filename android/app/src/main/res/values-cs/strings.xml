@@ -883,6 +883,9 @@
         <item quantity="other">nedostupné servery: %1$d z %2$d</item>
     </plurals>
     <string name="static_option_keep_default">Ponechat (výchozí)</string>
+    <string name="static_option_use_global_default">Použít globální výchozí hodnotu (%1$s)</string>
+    <string name="static_option_alias_keep">Ponechat: povolit aliasované hlavičky</string>
+    <string name="static_global_alias_help">Výchozí hodnota pro všechny vstupní body včetně interních. Vstupní bod s vlastní hodnotou ji přepíše.</string>
     <string name="static_option_alias_delete">Smazat: odstranit aliasované hlavičky</string>
     <string name="static_option_alias_reject">Odmítnout: 400 u aliasovaných hlaviček</string>
     <string name="static_option_underscore_delete">Smazat: odstranit hlavičky s podtržítkem</string>
@@ -1851,6 +1854,12 @@
     <string name="auth_oidc_note_down">Zapnuto, ale neodpovídá, takže stále platí přihlášení heslem</string>
     <string name="auth_oidc_note">Jednotné přihlášení (SSO) pro přihlášení v prohlížeči</string>
     <string name="auth_read_only_note">Zde jen pro čtení. Hesla, dvoufázové ověření a OIDC se mění ve webovém rozhraní.</string>
+    <string name="confirm_title">Potvrďte, že jste to vy</string>
+    <string name="confirm_body">Zadejte heslo pro potvrzení této akce.</string>
+    <string name="confirm_body_otp">Zadejte heslo a dvoufázový kód pro potvrzení této akce.</string>
+    <string name="confirm_otp">Dvoufázový kód</string>
+    <string name="confirm_password">Heslo</string>
+    <string name="confirm_action">Potvrdit</string>
     <string name="auth_sessions_title">Relace prohlížeče</string>
     <string name="auth_sessions_body">Odhlásí všechny prohlížeče přihlášené do webového rozhraní. API klíče budou fungovat dál.</string>
     <string name="auth_keys_title">API klíče %1$d</string>
@@ -2375,6 +2384,9 @@
     <string name="routes_form_backend_timeouts">Časové limity backendu (volitelné)</string>
     <string name="routes_form_backend_timeouts_help">Traefik 3.8+. Zavře spojení s backendem, když se po tuto dobu nic nepřečte ani nezapíše.</string>
     <string name="routes_form_cert_names">Názvy v certifikátu backendu</string>
+    <string name="routes_router_timeouts">Časové limity routeru</string>
+    <string name="routes_backend_timeouts">Časové limity backendu</string>
+    <string name="routes_timeouts_value">čtení %1$s, zápis %2$s</string>
     <string name="routes_form_cert_names_help">Traefik 3.8+. Jeden na řádek. Certifikát backendu musí obsahovat jeden z nich. Hodnota s dvojtečkou se porovnává jako URI.</string>
     <string name="services_form_stream_body">Streamovat tělo požadavku do zrcadel (Traefik 3.8+)</string>
     <string name="static_reuse_key">Při obnovení znovu použít privátní klíč</string>

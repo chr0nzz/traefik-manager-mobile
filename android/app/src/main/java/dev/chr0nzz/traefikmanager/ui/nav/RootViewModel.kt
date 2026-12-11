@@ -46,9 +46,9 @@ class RootViewModel @Inject constructor(
     private val serverScope: ServerScope,
     private val navCountsStore: dev.chr0nzz.traefikmanager.data.repo.NavCountsStore,
     private val navEditorRequests: NavEditorRequests,
-    private val routesRepository: dev.chr0nzz.traefikmanager.data.repo.RoutesRepository,
     private val certificatesRepository: dev.chr0nzz.traefikmanager.data.repo.CertificatesRepository,
     private val pluginsRepository: dev.chr0nzz.traefikmanager.data.repo.PluginsRepository,
+    private val launcherRepository: dev.chr0nzz.traefikmanager.data.repo.LauncherRepository,
 ) : ViewModel() {
 
     private val _servers = MutableStateFlow<List<ServerEntry>>(emptyList())
@@ -117,7 +117,7 @@ class RootViewModel @Inject constructor(
     private fun loadNavCounts() {
         viewModelScope.launch { runCatching { certificatesRepository.load() } }
         viewModelScope.launch { runCatching { pluginsRepository.count() } }
-        viewModelScope.launch { runCatching { routesRepository.load() } }
+        viewModelScope.launch { runCatching { launcherRepository.refresh() } }
     }
 
     fun disconnect() {

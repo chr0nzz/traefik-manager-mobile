@@ -121,12 +121,16 @@ struct FormSelect: View {
 
 struct EntrypointSheet: View {
     let headerStrategy: HeaderStrategy
+    let globalAliasHeaders: String
+    let initialHeadersStrategy: String
     let adding: Bool
     let onSave: (EntrypointForm) async -> String?
     @State private var form: EntrypointForm
 
-    init(initial: EntrypointForm, headerStrategy: HeaderStrategy, adding: Bool, onSave: @escaping (EntrypointForm) async -> String?) {
+    init(initial: EntrypointForm, headerStrategy: HeaderStrategy, globalAliasHeaders: String, adding: Bool, onSave: @escaping (EntrypointForm) async -> String?) {
         self.headerStrategy = headerStrategy
+        self.globalAliasHeaders = globalAliasHeaders
+        initialHeadersStrategy = initial.headersStrategy
         self.adding = adding
         self.onSave = onSave
         _form = State(initialValue: initial)
@@ -147,7 +151,7 @@ struct EntrypointSheet: View {
                 if headerStrategy.editable {
                     let alias = headerStrategy == .alias
                     FormSelect(label: alias ? String(localized: "Alias headers") : String(localized: "Underscore headers"),
-                               value: $form.headersStrategy, options: headerStrategy.options,
+                               value: $form.headersStrategy, options: headerStrategy.options(globalValue: globalAliasHeaders, current: initialHeadersStrategy),
                                help: alias ? String(localized: "Stops aliased header names (e.g. X_Auth_User, X.Auth.User) from bypassing forwardAuth. Delete recommended.")
                                    : String(localized: "Stops underscore header aliases from bypassing forwardAuth. Delete recommended."))
                 }
@@ -404,11 +408,15 @@ struct ObservabilitySheet: View {
 
 struct SystemSheet: View {
     let show38: Bool
+    let showGlobalAlias: Bool
+    let initialGlobalAlias: String
     let onSave: (SystemForm) async -> String?
     @State private var form: SystemForm
 
-    init(initial: SystemForm, show38: Bool, onSave: @escaping (SystemForm) async -> String?) {
+    init(initial: SystemForm, show38: Bool, showGlobalAlias: Bool, onSave: @escaping (SystemForm) async -> String?) {
         self.show38 = show38
+        self.showGlobalAlias = showGlobalAlias
+        initialGlobalAlias = initial.globalAliasHeaders
         self.onSave = onSave
         _form = State(initialValue: initial)
     }
@@ -418,6 +426,11 @@ struct SystemSheet: View {
             Section {
                 FormToggle(title: String(localized: "Check for new Traefik versions"), isOn: $form.checkNewVersion)
                 FormToggle(title: String(localized: "Send anonymous usage statistics"), isOn: $form.sendUsage)
+                if showGlobalAlias {
+                    FormSelect(label: String(localized: "Alias headers"), value: $form.globalAliasHeaders,
+                               options: HeaderStrategy.alias.options(globalValue: "", current: initialGlobalAlias),
+                               help: String(localized: "The default for every entrypoint, including the internal ones. An entrypoint with its own value overrides it."))
+                }
                 FormSelect(label: String(localized: "Default rule syntax"), value: $form.ruleSyntax, options: SystemForm.ruleSyntaxOptions,
                            help: String(localized: "Only change this while migrating rules written for Traefik v2."))
                 if show38 {

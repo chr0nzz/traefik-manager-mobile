@@ -4,10 +4,16 @@ import android.app.Application
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
-import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import dagger.hilt.android.HiltAndroidApp
-import dev.chr0nzz.traefikmanager.data.api.IconAuthInterceptor
+import dev.chr0nzz.traefikmanager.data.api.ApiProvider
+import dev.chr0nzz.traefikmanager.data.api.ApiState
+import dev.chr0nzz.traefikmanager.data.api.IconCacheReset
+import dev.chr0nzz.traefikmanager.data.api.IconCallFactory
+import dev.chr0nzz.traefikmanager.data.api.IconImageLoader
+import dev.chr0nzz.traefikmanager.data.api.IconServer
+import dev.chr0nzz.traefikmanager.di.ApplicationScope
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
 import okhttp3.OkHttpClient
 
 @HiltAndroidApp
@@ -17,19 +23,23 @@ class TmApplication : Application(), SingletonImageLoader.Factory {
     lateinit var okHttpClient: OkHttpClient
 
     @Inject
-    lateinit var iconAuthInterceptor: IconAuthInterceptor
+    lateinit var apiProvider: ApiProvider
+
+    @Inject
+    @field:ApplicationScope
+    lateinit var appScope: CoroutineScope
+
+    override fun onCreate() {
+        super.onCreate()
+        IconCacheReset.watch(appScope, apiProvider.state, { SingletonImageLoader.get(this) })
+    }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader {
-        val imageClient = lazy {
-            okHttpClient.newBuilder()
-                .addInterceptor(iconAuthInterceptor)
-                .followRedirects(true)
-                .build()
-        }
-        return ImageLoader.Builder(context)
-            .components {
-                add(OkHttpNetworkFetcherFactory(callFactory = { imageClient.value }))
+        val iconCalls = lazy {
+            IconCallFactory(okHttpClient) {
+                (apiProvider.state.value as? ApiState.Ready)?.let { IconServer(it.baseUrl, it.apiKey) }
             }
-            .build()
+        }
+        return IconImageLoader.build(context) { iconCalls.value }
     }
 }

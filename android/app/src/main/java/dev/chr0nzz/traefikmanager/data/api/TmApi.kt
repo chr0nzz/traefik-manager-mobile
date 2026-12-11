@@ -23,6 +23,7 @@ import dev.chr0nzz.traefikmanager.data.model.ServiceOwnershipResponse
 import dev.chr0nzz.traefikmanager.data.model.ServicePayload
 import dev.chr0nzz.traefikmanager.data.model.ServiceSaveResponse
 import dev.chr0nzz.traefikmanager.data.model.CreateAgentRequest
+import dev.chr0nzz.traefikmanager.data.model.Confirmation
 import dev.chr0nzz.traefikmanager.data.model.ApiKeyStatus
 import dev.chr0nzz.traefikmanager.data.model.AuthActionResponse
 import dev.chr0nzz.traefikmanager.data.model.ChangePasswordRequest
@@ -95,6 +96,7 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.DELETE
+import retrofit2.http.HTTP
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -110,9 +112,6 @@ interface TmApi {
 
     @GET("api/auth/otp/status")
     suspend fun otpStatus(): OtpStatus
-
-    @POST("api/auth/otp/disable")
-    suspend fun disableOtp(): AuthActionResponse
 
     @POST("api/auth/apikey/generate")
     suspend fun generateApiKey(@Body body: GenerateKeyRequest): GenerateKeyResponse
@@ -446,8 +445,14 @@ interface TmApi {
     @DELETE("api/agents/{agentId}")
     suspend fun deleteAgent(@Path("agentId") agentId: String): OkResponse
 
+    @HTTP(method = "DELETE", path = "api/agents/{agentId}", hasBody = true)
+    suspend fun deleteAgentConfirmed(@Path("agentId") agentId: String, @Body body: Confirmation): OkResponse
+
     @POST("api/agents/{agentId}/rotate-key")
     suspend fun rotateAgentKey(@Path("agentId") agentId: String): AgentMutationResponse
+
+    @POST("api/agents/{agentId}/rotate-key")
+    suspend fun rotateAgentKeyConfirmed(@Path("agentId") agentId: String, @Body body: Confirmation): AgentMutationResponse
 
     @GET("api/agents/{agentId}/health")
     suspend fun agentHealth(@Path("agentId") agentId: String): AgentHealth
