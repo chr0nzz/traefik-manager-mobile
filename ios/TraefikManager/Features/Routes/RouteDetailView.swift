@@ -195,20 +195,43 @@ struct RouteDetailView: View {
     }
 
     private func tlsSection(_ route: Route) -> some View {
-        DetailSection(title: "TLS", systemImage: "lock.shield", tint: Palette.green) {
+        let tlsVersions = !route.stMinVersion.isEmpty || !route.stMaxVersion.isEmpty
+        let tlsTail = tlsVersions || !route.stCipherSuites.isEmpty || !route.stCurvePreferences.isEmpty
+        return DetailSection(title: "TLS", systemImage: "lock.shield", tint: Palette.green) {
             DetailRow(label: "TLS", value: route.tlsEnabled ? String(localized: "Enabled") : String(localized: "Disabled"))
             DetailRow(label: String(localized: "Certificate resolver"), value: route.certResolver.ifEmpty(String(localized: "none")))
             DetailRow(label: String(localized: "Options"), value: route.tlsOptionsProfile.ifEmpty(String(localized: "default")))
             DetailRow(
                 label: String(localized: "Skip verify"),
                 value: route.insecureSkipVerify ? String(localized: "Yes") : String(localized: "No"),
-                last: (route.serverName ?? "").isEmpty && route.peerCertSans.isEmpty
+                last: (route.serverName ?? "").isEmpty && route.peerCertSans.isEmpty && !tlsTail
             )
             if let serverName = route.serverName, !serverName.isEmpty {
-                DetailRow(label: String(localized: "Backend server name"), value: serverName, mono: true, last: route.peerCertSans.isEmpty)
+                DetailRow(label: String(localized: "Backend server name"), value: serverName, mono: true, last: route.peerCertSans.isEmpty && !tlsTail)
             }
             if !route.peerCertSans.isEmpty {
-                DetailRow(label: String(localized: "Backend certificate names"), value: route.peerCertSans.joined(separator: ", "), mono: true, last: true)
+                DetailRow(label: String(localized: "Backend certificate names"), value: route.peerCertSans.joined(separator: ", "), mono: true, last: !tlsTail)
+            }
+            if tlsVersions {
+                let low = route.stMinVersion.ifEmpty("-")
+                let high = route.stMaxVersion.ifEmpty("-")
+                DetailRow(
+                    label: String(localized: "Backend TLS versions"),
+                    value: String(localized: "min \(low), max \(high)"),
+                    mono: true,
+                    last: route.stCipherSuites.isEmpty && route.stCurvePreferences.isEmpty
+                )
+            }
+            if !route.stCipherSuites.isEmpty {
+                DetailRow(
+                    label: String(localized: "Backend cipher suites"),
+                    value: route.stCipherSuites.joined(separator: ", "),
+                    mono: true,
+                    last: route.stCurvePreferences.isEmpty
+                )
+            }
+            if !route.stCurvePreferences.isEmpty {
+                DetailRow(label: String(localized: "Backend curve preferences"), value: route.stCurvePreferences.joined(separator: ", "), mono: true, last: true)
             }
         }
     }

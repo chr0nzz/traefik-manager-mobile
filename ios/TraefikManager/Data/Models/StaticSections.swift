@@ -430,14 +430,21 @@ struct SystemForm: Hashable {
     var stRespHeader = ""
     var stIdleConn = ""
     var pluginRuntime = ""
+    var stTls = TransportTlsForm()
+    var tcpStTls = TransportTlsForm()
+    var strictHttpSt = false
 
     func shows38(_ supported: Bool) -> Bool { supported || !pluginRuntime.isEmpty }
+
+    func tlsProblem() -> String? {
+        stTls.problem(withCurves: true, needsMax: false) ?? tcpStTls.problem(withCurves: true, needsMax: false)
+    }
 
     static var pluginRuntimeOptions: [StaticOption] {
         [StaticOption(value: "", label: "Yaegi v1"), StaticOption(value: "v2", label: "Yaegi v2")]
     }
 
-    func data(send38: Bool = false, showGlobalAlias: Bool = false) -> JSONObject {
+    func data(send38: Bool = false, showGlobalAlias: Bool = false, sendTls: Bool = false) -> JSONObject {
         var data: JSONObject = [
             "check_new_version": .bool(checkNewVersion),
             "send_usage": .bool(sendUsage),
@@ -451,6 +458,11 @@ struct SystemForm: Hashable {
         ]
         if send38 { data["plugin_runtime"] = .string(pluginRuntime) }
         if showGlobalAlias { data["global_alias_headers"] = .string(globalAliasHeaders) }
+        if sendTls {
+            data.merge(stTls.json(prefix: "st")) { _, new in new }
+            data.merge(tcpStTls.json(prefix: "tcp_st")) { _, new in new }
+            data["strict_http_st"] = .bool(strictHttpSt)
+        }
         return data
     }
 
@@ -469,7 +481,10 @@ struct SystemForm: Hashable {
             stDial: timeouts.str("dialTimeout"),
             stRespHeader: timeouts.str("responseHeaderTimeout"),
             stIdleConn: timeouts.str("idleConnTimeout"),
-            pluginRuntime: root.obj("experimental").str("defaultRuntimeVersion") == "v2" ? "v2" : ""
+            pluginRuntime: root.obj("experimental").str("defaultRuntimeVersion") == "v2" ? "v2" : "",
+            stTls: TransportTlsForm.read(transport),
+            tcpStTls: TransportTlsForm.read(root.obj("tcpServersTransport").obj("tls")),
+            strictHttpSt: root.obj("core").bool("strictHTTPServersTransport", false)
         )
     }
 

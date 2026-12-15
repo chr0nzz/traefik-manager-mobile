@@ -466,11 +466,22 @@ data class SystemForm(
     val stRespHeader: String = "",
     val stIdleConn: String = "",
     val pluginRuntime: String = "",
+    val stTls: TransportTlsForm = TransportTlsForm(),
+    val tcpStTls: TransportTlsForm = TransportTlsForm(),
+    val strictHttpSt: Boolean = false,
 ) {
     fun shows38(supported: Boolean): Boolean = supported || pluginRuntime.isNotEmpty()
 
-    fun data(send38: Boolean = false, showGlobalAlias: Boolean = false): JsonObject = buildJsonObject {
+    fun tlsProblem(): UiText? =
+        stTls.problem(withCurves = true, needsMax = false) ?: tcpStTls.problem(withCurves = true, needsMax = false)
+
+    fun data(send38: Boolean = false, showGlobalAlias: Boolean = false, sendTls: Boolean = false): JsonObject = buildJsonObject {
         if (send38) put("plugin_runtime", JsonPrimitive(pluginRuntime))
+        if (sendTls) {
+            stTls.json("st").forEach { (key, value) -> put(key, value) }
+            tcpStTls.json("tcp_st").forEach { (key, value) -> put(key, value) }
+            put("strict_http_st", JsonPrimitive(strictHttpSt))
+        }
         put("check_new_version", JsonPrimitive(checkNewVersion))
         put("send_usage", JsonPrimitive(sendUsage))
         if (showGlobalAlias) put("global_alias_headers", JsonPrimitive(globalAliasHeaders))
@@ -500,6 +511,10 @@ data class SystemForm(
                 stRespHeader = timeouts.str("responseHeaderTimeout"),
                 stIdleConn = timeouts.str("idleConnTimeout"),
                 pluginRuntime = root.obj("experimental").str("defaultRuntimeVersion").takeIf { it == "v2" }.orEmpty(),
+                stTls = TransportTlsForm.read(transport),
+                tcpStTls = TransportTlsForm.read(root.obj("tcpServersTransport").obj("tls")),
+                strictHttpSt = (root.obj("core")?.get("strictHTTPServersTransport") as? JsonPrimitive)
+                    ?.let { !it.isString && it.booleanOrNull == true } == true,
             )
         }
 

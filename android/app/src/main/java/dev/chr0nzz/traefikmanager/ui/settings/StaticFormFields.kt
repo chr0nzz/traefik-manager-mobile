@@ -222,6 +222,15 @@ fun FormSelect(
 }
 
 @Composable
+fun FormHelp(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = LocalTmPalette.current.muted,
+    )
+}
+
+@Composable
 fun FormGroup(label: String) {
     SectionLabel(label, modifier = Modifier.padding(top = TmSpacing.sm))
 }

@@ -257,6 +257,8 @@ fun RouteDetailPane(
 
         if (route.protocol != "udp") {
             DetailSection("TLS", Icons.Outlined.Shield, palette.green) {
+                val tlsVersions = !route.stMinVersion.isNullOrEmpty() || !route.stMaxVersion.isNullOrEmpty()
+                val tlsTail = tlsVersions || route.stCipherSuites.isNotEmpty() || route.stCurvePreferences.isNotEmpty()
                 DetailRow("TLS", stringResource(if (route.tlsEnabled) R.string.common_enabled else R.string.common_disabled))
                 DetailRow(stringResource(R.string.common_label_cert_resolver), route.certResolver.ifEmpty { none })
                 DetailRow(
@@ -266,13 +268,36 @@ fun RouteDetailPane(
                 DetailRow(
                     stringResource(R.string.routes_skip_verify),
                     stringResource(if (route.insecureSkipVerify) R.string.common_yes else R.string.common_no),
-                    last = route.serverName.isNullOrEmpty() && route.peerCertSans.isEmpty(),
+                    last = route.serverName.isNullOrEmpty() && route.peerCertSans.isEmpty() && !tlsTail,
                 )
                 route.serverName?.takeIf { it.isNotEmpty() }?.let {
-                    DetailRow(stringResource(R.string.routes_server_name), it, mono = true, last = route.peerCertSans.isEmpty())
+                    DetailRow(stringResource(R.string.routes_server_name), it, mono = true, last = route.peerCertSans.isEmpty() && !tlsTail)
                 }
                 if (route.peerCertSans.isNotEmpty()) {
-                    DetailRow(stringResource(R.string.routes_form_cert_names), route.peerCertSans.joinToString(", "), mono = true, last = true)
+                    DetailRow(stringResource(R.string.routes_form_cert_names), route.peerCertSans.joinToString(", "), mono = true, last = !tlsTail)
+                }
+                if (tlsVersions) {
+                    DetailRow(
+                        stringResource(R.string.routes_backend_tls_versions),
+                        stringResource(
+                            R.string.routes_tls_versions_value,
+                            route.stMinVersion.orEmpty().ifEmpty { "-" },
+                            route.stMaxVersion.orEmpty().ifEmpty { "-" },
+                        ),
+                        mono = true,
+                        last = route.stCipherSuites.isEmpty() && route.stCurvePreferences.isEmpty(),
+                    )
+                }
+                if (route.stCipherSuites.isNotEmpty()) {
+                    DetailRow(
+                        stringResource(R.string.routes_backend_cipher_suites),
+                        route.stCipherSuites.joinToString(", "),
+                        mono = true,
+                        last = route.stCurvePreferences.isEmpty(),
+                    )
+                }
+                if (route.stCurvePreferences.isNotEmpty()) {
+                    DetailRow(stringResource(R.string.routes_backend_curves), route.stCurvePreferences.joinToString(", "), mono = true, last = true)
                 }
             }
         }

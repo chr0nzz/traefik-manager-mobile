@@ -115,6 +115,8 @@ struct RouteForm: Hashable, Sendable {
     var backendServerName = ""
     var serverNameSupported = false
     var options38 = Route38Form()
+    var transportTls = TransportTlsForm()
+    var transportTlsGate = TransportTlsGate()
     var certResolver = ""
     var tlsEnabled = true
     var tcpTLSMode: TCPTLSMode = .none
@@ -144,6 +146,9 @@ struct RouteForm: Hashable, Sendable {
     var isManagedService: Bool { serviceType == Self.loadBalancer || serviceOwned }
     var backendsAtCap: Bool { self.protocol == .http && compositeType == "failover" && backends.count >= 2 }
     var effectivePassHostHeader: Bool { streamingEnabled ? true : passHostHeader }
+    var transportTlsShown: Bool {
+        self.protocol == .http && transportTlsGate.versions && !usesSharedService && isManagedService
+    }
 
     var validationError: String? {
         if name.isBlank { return String(localized: "A route name is required.") }
@@ -156,6 +161,9 @@ struct RouteForm: Hashable, Sendable {
         if !backends.contains(where: \.filled) { return String(localized: "A backend host is required.") }
         if self.protocol != .http && backends.contains(where: { !$0.host.isBlank && $0.port.isBlank }) {
             return String(localized: "\(self.protocol.rawValue.uppercased()) routes need a backend port.", locale: NumberFormat.locale)
+        }
+        if transportTlsShown {
+            return transportTls.problem(withCurves: transportTlsGate.curves, needsMax: !transportTlsGate.curves)
         }
         return nil
     }
@@ -258,6 +266,9 @@ enum RouteFormEncoder {
                 fields.append(("backendReadTimeout", extra.backendRead.trimmed))
                 fields.append(("backendWriteTimeout", extra.backendWrite.trimmed))
                 fields.append(("peerCertSans", extra.certNames))
+            }
+            if form.transportTlsShown {
+                fields += form.transportTls.fields(prefix: "st", withCurves: form.transportTlsGate.curves)
             }
             fields.append(("tlsOptionsProfile", form.tlsOptionsProfile))
 

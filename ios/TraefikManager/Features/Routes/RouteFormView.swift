@@ -412,6 +412,15 @@ struct RouteFormView: View {
                         help: String(localized: "Traefik 3.8+. One per line. The backend certificate must carry one of them. A value with a colon is matched as a URI.")
                     )
                 }
+                if model.form.transportTlsShown {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Backend TLS (optional)")
+                        Text("Traefik 3.7+. Applied through the servers transport of this route.")
+                            .font(.caption)
+                            .foregroundStyle(Palette.muted)
+                    }
+                    TransportTlsEditor(value: $model.form.transportTls, withCurves: model.form.transportTlsGate.curves)
+                }
                 Toggle("Optimize for streaming (Jellyfin / Emby / Plex)", isOn: Binding(
                     get: { model.form.streamingEnabled },
                     set: {
