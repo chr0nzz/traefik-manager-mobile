@@ -23317,6 +23317,88 @@
         }
       }
     },
+    "Add from the list": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidat ze seznamu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilføj fra listen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus der Liste hinzufügen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir de la lista"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افزودن از فهرست"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter depuis la liste"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter à partir de la liste"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "목록에서 추가"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toevoegen uit de lijst"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar da lista"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar da lista"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить из списка"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从列表添加"
+          }
+        }
+      }
+    },
     "Add header": {
       "localizations": {
         "zh-Hans": {
@@ -31995,6 +32077,170 @@
         }
       }
     },
+    "Backend cipher suites": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šifrovací sady backendu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-chifferpakker"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-Cipher-Suites"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conjuntos de cifrado del backend"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجموعه‌های رمز بک‌اند"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suites de chiffrement du backend"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suites de chiffrement du backend"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백엔드 암호 스위트"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-ciphersuites"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conjuntos de cifras do backend"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conjuntos de cifras do backend"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наборы шифров бэкенда"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后端密码套件"
+          }
+        }
+      }
+    },
+    "Backend curve preferences": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preference křivek backendu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-kurvepræferencer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-Kurvenpräferenzen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferencias de curvas del backend"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ترجیحات منحنی بک‌اند"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préférences de courbes du backend"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préférences de courbes du backend"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백엔드 곡선 우선순위"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-curvevoorkeuren"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferências de curvas do backend"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferências de curvas do backend"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предпочтения кривых бэкенда"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后端曲线偏好"
+          }
+        }
+      }
+    },
     "backend degraded, %lld of %lld servers up": {
       "localizations": {
         "zh-Hans": {
@@ -32621,6 +32867,252 @@
         }
       }
     },
+    "Backend TLS": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS backendu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-TLS"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-TLS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS del backend"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS بک‌اند"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS du backend"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS du backend"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백엔드 TLS"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-TLS"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS do backend"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS do backend"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS бэкенда"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后端 TLS"
+          }
+        }
+      }
+    },
+    "Backend TLS (optional)": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS backendu (volitelné)"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-TLS (valgfri)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-TLS (optional)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS del backend (opcional)"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS بک‌اند (اختیاری)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS du backend (optionnel)"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS du backend (facultatif)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백엔드 TLS(선택 사항)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-TLS (optioneel)"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS do backend (opcional)"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS do backend (opcional)"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS бэкенда (необязательно)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后端 TLS（可选）"
+          }
+        }
+      }
+    },
+    "Backend TLS versions": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verze TLS backendu"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-TLS-versioner"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-TLS-Versionen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versiones de TLS del backend"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نسخه‌های TLS بک‌اند"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versions TLS du backend"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versions TLS du backend"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백엔드 TLS 버전"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backend-TLS-versies"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versões do TLS do backend"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versões de TLS do backend"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Версии TLS бэкенда"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后端 TLS 版本"
+          }
+        }
+      }
+    },
     "backend unreachable": {
       "localizations": {
         "zh-Hans": {
@@ -32863,6 +33355,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "بک‌اندها"
+          }
+        }
+      }
+    },
+    "Backends without TLS 1.3 or a post-quantum key exchange are refused.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backendy bez TLS 1.3 nebo postkvantové výměny klíčů budou odmítnuty."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backends uden TLS 1.3 eller en post-kvante-nøgleudveksling afvises."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backends ohne TLS 1.3 oder einen Post-Quanten-Schlüsselaustausch werden abgelehnt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se rechazan los backends sin TLS 1.3 o sin un intercambio de claves poscuántico."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بک‌اندهای بدون TLS 1.3 یا تبادل کلید پساکوانتومی رد می‌شوند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les backends sans TLS 1.3 ou sans échange de clés post-quantique sont refusés."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les backends sans TLS 1.3 ou sans échange de clés post-quantique sont refusés."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TLS 1.3 또는 양자 내성 키 교환을 지원하지 않는 백엔드는 거부됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backends zonder TLS 1.3 of een post-quantum sleuteluitwisseling worden geweigerd."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backends sem TLS 1.3 ou sem uma troca de chaves pós-quântica são recusados."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os backends sem TLS 1.3 ou sem uma troca de chaves pós-quântica são recusados."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бэкенды без TLS 1.3 или постквантового обмена ключами отклоняются."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不支持 TLS 1.3 或后量子密钥交换的后端会被拒绝。"
           }
         }
       }
@@ -38358,6 +38932,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "در حال بررسی"
+          }
+        }
+      }
+    },
+    "Cipher suites": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Šifrovací sady"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chifferpakker"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cipher-Suites"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conjuntos de cifrado"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجموعه‌های رمز"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suites de chiffrement"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suites de chiffrement"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호 스위트"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ciphersuites"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conjuntos de cifras"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conjuntos de cifras"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Наборы шифров"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密码套件"
           }
         }
       }
@@ -48779,6 +49435,88 @@
         }
       }
     },
+    "Curve preferences": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preference křivek"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurvepræferencer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurvenpräferenzen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferencias de curvas"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ترجیحات منحنی"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préférences de courbes"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préférences de courbes"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "곡선 우선순위"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curvevoorkeuren"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferências de curvas"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferências de curvas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предпочтения кривых"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲线偏好"
+          }
+        }
+      }
+    },
     "Custom": {
       "localizations": {
         "zh-Hans": {
@@ -50087,6 +50825,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "پیش‌فرض"
+          }
+        }
+      }
+    },
+    "Default": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výchozí"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standard"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predeterminado"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیش‌فرض"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par défaut"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par défaut"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기본값"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standaard"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Padrão"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predefinido"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По умолчанию"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认"
           }
         }
       }
@@ -81078,6 +81898,88 @@
         }
       }
     },
+    "Max TLS version": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max. verze TLS"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maks. TLS-version"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max. TLS-Version"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión máxima de TLS"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حداکثر نسخه TLS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version TLS max."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version TLS max."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최대 TLS 버전"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Max. TLS-versie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versão máx. do TLS"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versão máx. de TLS"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Макс. версия TLS"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高 TLS 版本"
+          }
+        }
+      }
+    },
     "Media": {
       "localizations": {
         "zh-Hans": {
@@ -82636,6 +83538,94 @@
         }
       }
     },
+    "min %@, max %@": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "min. %1$@, max. %2$@"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "min. %1$@, maks. %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "min. %1$@, max. %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "min %1$@, max %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mín. %1$@, máx. %2$@"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حداقل %1$@، حداکثر %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "min. %1$@, max. %2$@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "min. %1$@, max. %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최소 %1$@, 최대 %2$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "min. %1$@, max. %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mín. %1$@, máx. %2$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mín. %1$@, máx. %2$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "мин. %1$@, макс. %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最低 %1$@，最高 %2$@"
+          }
+        }
+      }
+    },
     "Min duration filter (optional)": {
       "localizations": {
         "zh-Hans": {
@@ -82796,6 +83786,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "حداقل بایت بدنه پاسخ"
+          }
+        }
+      }
+    },
+    "Min TLS version": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min. verze TLS"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min. TLS-version"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min. TLS-Version"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión mínima de TLS"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حداقل نسخه TLS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version TLS min."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version TLS min."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최소 TLS 버전"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min. TLS-versie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versão mín. do TLS"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versão mín. de TLS"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мин. версия TLS"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最低 TLS 版本"
           }
         }
       }
@@ -96284,6 +97356,88 @@
         }
       }
     },
+    "On this Traefik version, set a maximum TLS version too": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V této verzi Traefiku nastavte také maximální verzi TLS"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På denne Traefik-version skal du også angive en maksimal TLS-version"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege bei dieser Traefik-Version auch eine maximale TLS-Version fest"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En esta versión de Traefik, establece también una versión máxima de TLS"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در این نسخه از Traefik، حداکثر نسخه TLS را هم تنظیم کنید"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec cette version de Traefik, définissez aussi une version TLS maximale"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec cette version de Traefik, définissez aussi une version TLS maximale"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Traefik 버전에서는 최대 TLS 버전도 설정해야 합니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stel bij deze Traefik-versie ook een maximale TLS-versie in"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesta versão do Traefik, defina também uma versão máxima do TLS"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesta versão do Traefik, é preciso definir também uma versão máxima de TLS"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для этой версии Traefik также укажите максимальную версию TLS"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在此 Traefik 版本上，还需要设置最高 TLS 版本"
+          }
+        }
+      }
+    },
     "One path per line.": {
       "localizations": {
         "zh-Hans": {
@@ -96776,6 +97930,88 @@
         }
       }
     },
+    "One per line, most preferred first. Leave empty to use Traefik defaults.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedna na řádek, nejpreferovanější první. Ponechte prázdné pro výchozí nastavení Traefiku."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Én pr. linje, den foretrukne først. Lad feltet stå tomt for at bruge Traefiks standarder."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine pro Zeile, die bevorzugte zuerst. Leer lassen, um die Traefik-Standards zu verwenden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una por línea, la preferida primero. Déjalo vacío para usar los valores predeterminados de Traefik."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در هر خط یکی، اولویت‌دارترین در ابتدا. برای استفاده از پیش‌فرض‌های Traefik خالی بگذارید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une par ligne, la préférée en premier. Laissez vide pour utiliser les valeurs par défaut de Traefik."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une par ligne, la préférée en premier. Laissez vide pour utiliser les valeurs par défaut de Traefik."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 줄에 하나씩, 가장 선호하는 항목을 먼저 입력합니다. 비워 두면 Traefik 기본값을 사용합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eén per regel, de voorkeur eerst. Laat leeg om de standaardwaarden van Traefik te gebruiken."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma por linha, a preferida primeiro. Deixe vazio para usar os padrões do Traefik."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma por linha, a preferida primeiro. Deixar vazio para usar as predefinições do Traefik."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По одной в строке, предпочтительная первой. Оставьте пустым, чтобы использовать значения Traefik по умолчанию."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每行一个，最优先的放在最前。留空则使用 Traefik 默认值。"
+          }
+        }
+      }
+    },
     "One per line. A wildcard needs a DNS challenge resolver": {
       "localizations": {
         "zh-Hans": {
@@ -96936,6 +98172,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "یکی در هر خط. درخواست‌های gRPC-Web را پیش از ارسال به gRPC تبدیل می‌کند. * هر مبدأ را مجاز می‌کند."
+          }
+        }
+      }
+    },
+    "One per line. Only applies to TLS 1.2 and older. Leave empty to use Traefik defaults.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedna na řádek. Platí jen pro TLS 1.2 a starší. Ponechte prázdné pro výchozí nastavení Traefiku."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Én pr. linje. Gælder kun for TLS 1.2 og ældre. Lad feltet stå tomt for at bruge Traefiks standarder."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine pro Zeile. Gilt nur für TLS 1.2 und älter. Leer lassen, um die Traefik-Standards zu verwenden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uno por línea. Solo se aplica a TLS 1.2 y anteriores. Déjalo vacío para usar los valores predeterminados de Traefik."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "در هر خط یکی. فقط برای TLS 1.2 و نسخه‌های قدیمی‌تر اعمال می‌شود. برای استفاده از پیش‌فرض‌های Traefik خالی بگذارید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une par ligne. S’applique uniquement à TLS 1.2 et aux versions antérieures. Laissez vide pour utiliser les valeurs par défaut de Traefik."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une par ligne. S’applique uniquement à TLS 1.2 et aux versions antérieures. Laissez vide pour utiliser les valeurs par défaut de Traefik."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 줄에 하나씩 입력합니다. TLS 1.2 이하에만 적용됩니다. 비워 두면 Traefik 기본값을 사용합니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eén per regel. Geldt alleen voor TLS 1.2 en ouder. Laat leeg om de standaardwaarden van Traefik te gebruiken."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um por linha. Só se aplica ao TLS 1.2 e anteriores. Deixe vazio para usar os padrões do Traefik."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um por linha. Aplica-se apenas a TLS 1.2 e anteriores. Deixar vazio para usar as predefinições do Traefik."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По одному в строке. Применяется только к TLS 1.2 и более ранним версиям. Оставьте пустым, чтобы использовать значения Traefik по умолчанию."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每行一个。仅适用于 TLS 1.2 及更早版本。留空则使用 Traefik 默认值。"
           }
         }
       }
@@ -131229,6 +132547,88 @@
         }
       }
     },
+    "Strict HTTP servers transports": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Striktní HTTP servers transport"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strenge HTTP servers transports"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strikte HTTP-Servers-Transports"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transportes de servidores HTTP estrictos"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "serversTransportهای HTTP سخت‌گیرانه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transports des serveurs HTTP stricts"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transports des serveurs HTTP stricts"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "엄격한 HTTP 서버 트랜스포트"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strikte HTTP-serverstransports"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servers transports HTTP estritos"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transportes de servidores HTTP estritos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Строгие транспорты HTTP-серверов"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "严格的 HTTP 服务器传输"
+          }
+        }
+      }
+    },
     "Strip Prefix": {
       "localizations": {
         "zh-Hans": {
@@ -132948,6 +134348,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "میان‌افزارهای TCP فقط از ipAllowList و inFlightConn پشتیبانی می‌کنند که به صورت YAML نوشته می‌شوند."
+          }
+        }
+      }
+    },
+    "TCP servers transport defaults": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Výchozí nastavení TCP servers transport"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standarder for TCP servers transport"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standards für TCP-Servers-Transport"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valores predeterminados del transporte de servidores TCP"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پیش‌فرض‌های tcpServersTransport"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeurs par défaut du transport des serveurs TCP"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeurs par défaut du transport des serveurs TCP"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TCP 서버 트랜스포트 기본값"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Standaardwaarden voor TCP-serverstransport"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Padrões de TCP servers transport"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Predefinições do transporte de servidores TCP"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Параметры транспорта TCP-серверов по умолчанию"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TCP 服务器传输默认值"
           }
         }
       }
@@ -135408,6 +136890,88 @@
           "stringUnit": {
             "state": "translated",
             "value": "فقط بدنه میان‌افزار، بدون نامی که بالای آن است."
+          }
+        }
+      }
+    },
+    "The minimum TLS version must not be above the maximum TLS version": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimální verze TLS nesmí být vyšší než maximální verze TLS"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimumsversionen af TLS må ikke være højere end maksimumsversionen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die minimale TLS-Version darf nicht über der maximalen TLS-Version liegen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versión mínima de TLS no puede ser superior a la versión máxima de TLS"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حداقل نسخه TLS نباید بالاتر از حداکثر نسخه TLS باشد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La version TLS minimale ne doit pas dépasser la version TLS maximale"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La version TLS minimale ne doit pas dépasser la version TLS maximale"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "최소 TLS 버전은 최대 TLS 버전보다 높을 수 없습니다"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De minimale TLS-versie mag niet hoger zijn dan de maximale TLS-versie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A versão mínima do TLS não pode ser maior que a versão máxima do TLS"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A versão mínima de TLS não pode ser superior à versão máxima de TLS"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Минимальная версия TLS не может быть выше максимальной"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最低 TLS 版本不得高于最高 TLS 版本"
           }
         }
       }
@@ -140499,6 +142063,334 @@
     },
     "Traefik": {},
     "Traefik ": {},
+    "Traefik 3.7+. Applied through the servers transport of this route.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7+. Použije se přes servers transport této trasy."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7+. Anvendes via servers transport for denne rute."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7+. Wird über den Servers-Transport dieser Route angewendet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7+. Se aplica mediante el transporte de servidores de esta ruta."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7+. از طریق serversTransport این مسیر اعمال می‌شود."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7+. Appliqué via le transport des serveurs de cette route."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7+. Appliqué au moyen du transport des serveurs de cette route."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7+. 이 라우트의 서버 트랜스포트를 통해 적용됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7+. Toegepast via het serverstransport van deze route."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7+. Aplicado pelo servers transport desta rota."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7+. Aplicado através do transporte de servidores desta rota."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7+. Применяется через транспорт серверов этого маршрута."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7+。通过此路由的服务器传输应用。"
+          }
+        }
+      }
+    },
+    "Traefik 3.7.22+ or 3.8.2+. Routers whose servers transport has invalid TLS options are put in error instead of using the default TLS settings. Recommended.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ nebo 3.8.2+. Routery, jejichž servers transport má neplatné volby TLS, přejdou do chyby místo použití výchozího nastavení TLS. Doporučeno."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ eller 3.8.2+. Routere, hvis servers transport har ugyldige TLS-indstillinger, sættes i fejl i stedet for at bruge standard-TLS-indstillingerne. Anbefales."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ oder 3.8.2+. Router, deren Servers-Transport ungültige TLS-Optionen hat, gehen in den Fehlerzustand, statt die Standard-TLS-Einstellungen zu verwenden. Empfohlen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ o 3.8.2+. Los routers cuyo transporte de servidores tiene opciones de TLS no válidas pasan a error en lugar de usar los ajustes de TLS predeterminados. Recomendado."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ یا 3.8.2+. روترهایی که serversTransport آن‌ها گزینه‌های TLS نامعتبر دارد، به‌جای استفاده از تنظیمات پیش‌فرض TLS در وضعیت خطا قرار می‌گیرند. توصیه می‌شود."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ ou 3.8.2+. Les routeurs dont le transport des serveurs a des options TLS invalides passent en erreur au lieu d’utiliser les réglages TLS par défaut. Recommandé."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ ou 3.8.2+. Les routeurs dont le transport des serveurs a des options TLS invalides passent en erreur au lieu d’utiliser les réglages TLS par défaut. Recommandé."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ 또는 3.8.2+. 서버 트랜스포트의 TLS 옵션이 잘못된 라우터는 기본 TLS 설정을 사용하는 대신 오류 상태가 됩니다. 권장됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ of 3.8.2+. Routers waarvan het serverstransport ongeldige TLS-opties heeft, krijgen een fout in plaats van de standaard TLS-instellingen te gebruiken. Aanbevolen."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ ou 3.8.2+. Roteadores cujo servers transport tem opções de TLS inválidas ficam com erro em vez de usar as configurações de TLS padrão. Recomendado."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ ou 3.8.2+. Os routers cujo transporte de servidores tem opções de TLS inválidas ficam em erro em vez de usarem as definições de TLS predefinidas. Recomendado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ или 3.8.2+. Роутеры, у транспорта серверов которых неверные параметры TLS, переходят в состояние ошибки вместо использования настроек TLS по умолчанию. Рекомендуется."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ 或 3.8.2+。服务器传输的 TLS 选项无效的路由器会被标记为错误，而不是使用默认 TLS 设置。建议开启。"
+          }
+        }
+      }
+    },
+    "Traefik 3.7.22+ or 3.8.2+. TLS settings for backends of HTTP services without their own servers transport.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ nebo 3.8.2+. Nastavení TLS pro backendy služeb HTTP bez vlastního servers transport."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ eller 3.8.2+. TLS-indstillinger for backends i HTTP-tjenester uden deres egen servers transport."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ oder 3.8.2+. TLS-Einstellungen für Backends von HTTP-Diensten ohne eigenen Servers-Transport."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ o 3.8.2+. Ajustes de TLS para los backends de servicios HTTP sin transporte de servidores propio."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ یا 3.8.2+. تنظیمات TLS برای بک‌اندهای سرویس‌های HTTP که serversTransport خودشان را ندارند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ ou 3.8.2+. Réglages TLS pour les backends des services HTTP sans transport des serveurs propre."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ ou 3.8.2+. Réglages TLS pour les backends des services HTTP sans transport des serveurs propre."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ 또는 3.8.2+. 자체 서버 트랜스포트가 없는 HTTP 서비스 백엔드의 TLS 설정입니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ of 3.8.2+. TLS-instellingen voor backends van HTTP-services zonder eigen serverstransport."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ ou 3.8.2+. Configurações de TLS para backends de serviços HTTP sem servers transport próprio."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ ou 3.8.2+. Definições de TLS para backends de serviços HTTP sem transporte de servidores próprio."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ или 3.8.2+. Настройки TLS для бэкендов HTTP-сервисов без собственного транспорта серверов."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ 或 3.8.2+。适用于没有自己服务器传输的 HTTP 服务后端的 TLS 设置。"
+          }
+        }
+      }
+    },
+    "Traefik 3.7.22+ or 3.8.2+. TLS settings for TCP backends with TLS on, when the service has no servers transport of its own.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ nebo 3.8.2+. Nastavení TLS pro backendy TCP se zapnutým TLS, když služba nemá vlastní servers transport."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ eller 3.8.2+. TLS-indstillinger for TCP-backends med TLS slået til, når tjenesten ikke har sin egen servers transport."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ oder 3.8.2+. TLS-Einstellungen für TCP-Backends mit aktivem TLS, wenn der Dienst keinen eigenen Servers-Transport hat."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ o 3.8.2+. Ajustes de TLS para backends TCP con TLS activado, cuando el servicio no tiene transporte de servidores propio."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ یا 3.8.2+. تنظیمات TLS برای بک‌اندهای TCP با TLS روشن، وقتی سرویس serversTransport خودش را ندارد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ ou 3.8.2+. Réglages TLS pour les backends TCP avec TLS activé, quand le service n’a pas son propre transport des serveurs."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ ou 3.8.2+. Réglages TLS pour les backends TCP avec TLS activé, quand le service n’a pas son propre transport des serveurs."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ 또는 3.8.2+. 서비스에 자체 서버 트랜스포트가 없을 때 TLS가 켜진 TCP 백엔드에 적용되는 TLS 설정입니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ of 3.8.2+. TLS-instellingen voor TCP-backends met TLS aan, als de service geen eigen serverstransport heeft."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ ou 3.8.2+. Configurações de TLS para backends TCP com TLS ativado, quando o serviço não tem servers transport próprio."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ ou 3.8.2+. Definições de TLS para backends TCP com TLS ativado, quando o serviço não tem transporte de servidores próprio."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ или 3.8.2+. Настройки TLS для TCP-бэкендов с включённым TLS, если у сервиса нет собственного транспорта серверов."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Traefik 3.7.22+ 或 3.8.2+。适用于启用 TLS 的 TCP 后端的 TLS 设置，前提是服务没有自己的服务器传输。"
+          }
+        }
+      }
+    },
     "Traefik answered, but it has no services yet.": {
       "localizations": {
         "zh-Hans": {
@@ -145468,6 +147360,94 @@
           "stringUnit": {
             "state": "translated",
             "value": "نامعلوم"
+          }
+        }
+      }
+    },
+    "Unknown value for %@: %@": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neznámá hodnota pro %1$@: %2$@"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ukendt værdi for %1$@: %2$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbekannter Wert für %1$@: %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown value for %1$@: %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valor desconocido para %1$@: %2$@"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقدار ناشناخته برای %1$@: %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeur inconnue pour %1$@ : %2$@"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valeur inconnue pour %1$@ : %2$@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@의 알 수 없는 값: %2$@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Onbekende waarde voor %1$@: %2$@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valor desconhecido para %1$@: %2$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valor desconhecido para %1$@: %2$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неизвестное значение для %1$@: %2$@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 的值未知：%2$@"
           }
         }
       }

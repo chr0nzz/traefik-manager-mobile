@@ -12,6 +12,7 @@ import dev.chr0nzz.traefikmanager.data.model.ObservabilityForm
 import dev.chr0nzz.traefikmanager.data.model.ProvidersForm
 import dev.chr0nzz.traefikmanager.data.model.StaticEntries
 import dev.chr0nzz.traefikmanager.data.model.SystemForm
+import dev.chr0nzz.traefikmanager.data.model.TransportTlsGate
 import dev.chr0nzz.traefikmanager.data.repo.StaticConfigRepository
 import kotlinx.serialization.json.JsonObject
 import javax.inject.Inject
@@ -39,6 +40,7 @@ data class StaticConfigUiState(
     val busy: Boolean = false,
     val traefikVersion: String? = null,
     val traefik38: Boolean = false,
+    val transportTlsGate: TransportTlsGate = TransportTlsGate(),
 ) {
     val headerStrategy: HeaderStrategy get() = HeaderStrategy.forVersion(traefikVersion)
     val supportsGlobalAlias: Boolean get() = HeaderStrategy.supportsGlobal(traefikVersion)
@@ -76,10 +78,12 @@ class StaticConfigViewModel @Inject constructor(
         viewModelScope.launch {
             val version = async { repository.traefikVersion() }
             val supports38 = async { repository.supports38() }
+            val tlsGate = async { repository.transportTlsGate() }
             runCatching { repository.read() }.fold(
                 onSuccess = { doc ->
                     val traefikVersion = version.await()
                     val traefik38 = supports38.await()
+                    val transportTlsGate = tlsGate.await()
                     original = doc.raw
                     content.setTextAndPlaceCursorAtEnd(doc.raw)
                     _state.update {
@@ -92,6 +96,7 @@ class StaticConfigViewModel @Inject constructor(
                             loadError = null,
                             traefikVersion = traefikVersion,
                             traefik38 = traefik38,
+                            transportTlsGate = transportTlsGate,
                         )
                     }
                 },

@@ -409,13 +409,15 @@ struct ObservabilitySheet: View {
 struct SystemSheet: View {
     let show38: Bool
     let showGlobalAlias: Bool
+    let showTls: Bool
     let initialGlobalAlias: String
     let onSave: (SystemForm) async -> String?
     @State private var form: SystemForm
 
-    init(initial: SystemForm, show38: Bool, showGlobalAlias: Bool, onSave: @escaping (SystemForm) async -> String?) {
+    init(initial: SystemForm, show38: Bool, showGlobalAlias: Bool, showTls: Bool, onSave: @escaping (SystemForm) async -> String?) {
         self.show38 = show38
         self.showGlobalAlias = showGlobalAlias
+        self.showTls = showTls
         initialGlobalAlias = initial.globalAliasHeaders
         self.onSave = onSave
         _form = State(initialValue: initial)
@@ -433,6 +435,13 @@ struct SystemSheet: View {
                 }
                 FormSelect(label: String(localized: "Default rule syntax"), value: $form.ruleSyntax, options: SystemForm.ruleSyntaxOptions,
                            help: String(localized: "Only change this while migrating rules written for Traefik v2."))
+                if showTls {
+                    FormToggle(
+                        title: String(localized: "Strict HTTP servers transports"),
+                        subtitle: String(localized: "Traefik 3.7.22+ or 3.8.2+. Routers whose servers transport has invalid TLS options are put in error instead of using the default TLS settings. Recommended."),
+                        isOn: $form.strictHttpSt
+                    )
+                }
                 if show38 {
                     FormSelect(label: String(localized: "Plugin engine"), value: $form.pluginRuntime, options: SystemForm.pluginRuntimeOptions,
                                help: String(localized: "Traefik 3.8+. Yaegi v2 is experimental. A plugin it cannot run fails when Traefik starts, so test first."))
@@ -448,6 +457,22 @@ struct SystemSheet: View {
                 FormField(label: String(localized: "Dial"), value: $form.stDial, placeholder: "30s")
                 FormField(label: String(localized: "Response header"), value: $form.stRespHeader, placeholder: "0")
                 FormField(label: String(localized: "Idle connection"), value: $form.stIdleConn, placeholder: "90s")
+            }
+            if showTls {
+                Section {
+                    TransportTlsEditor(value: $form.stTls, withCurves: true)
+                } header: {
+                    Text("Backend TLS")
+                } footer: {
+                    Text("Traefik 3.7.22+ or 3.8.2+. TLS settings for backends of HTTP services without their own servers transport.")
+                }
+                Section {
+                    TransportTlsEditor(value: $form.tcpStTls, withCurves: true)
+                } header: {
+                    Text("TCP servers transport defaults")
+                } footer: {
+                    Text("Traefik 3.7.22+ or 3.8.2+. TLS settings for TCP backends with TLS on, when the service has no servers transport of its own.")
+                }
             }
         }
     }

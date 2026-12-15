@@ -267,8 +267,18 @@ struct StaticConfigView: View {
         case .observability:
             ObservabilitySheet(initial: model.observability) { await save(StaticSection.observability, "set", "", "", $0.data) }
         case .system:
-            SystemSheet(initial: model.system, show38: model.system.shows38(model.traefik38), showGlobalAlias: model.supportsGlobalAlias) {
-                await save(StaticSection.system, "set", "", "", $0.data(send38: model.system.shows38(model.traefik38), showGlobalAlias: model.supportsGlobalAlias))
+            SystemSheet(
+                initial: model.system,
+                show38: model.system.shows38(model.traefik38),
+                showGlobalAlias: model.supportsGlobalAlias,
+                showTls: model.transportTlsGate.curves
+            ) { form in
+                let sendTls = model.transportTlsGate.curves
+                if sendTls, let problem = form.tlsProblem() { return problem }
+                return await save(
+                    StaticSection.system, "set", "", "",
+                    form.data(send38: model.system.shows38(model.traefik38), showGlobalAlias: model.supportsGlobalAlias, sendTls: sendTls)
+                )
             }
         }
     }

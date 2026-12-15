@@ -17,6 +17,7 @@ import dev.chr0nzz.traefikmanager.data.model.SystemForm
 import androidx.compose.ui.res.stringResource
 import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.model.UiText
+import dev.chr0nzz.traefikmanager.ui.components.TransportTlsEditor
 
 @Composable
 fun EntrypointSheet(
@@ -557,6 +558,7 @@ fun SystemSheet(
     initial: SystemForm,
     show38: Boolean,
     showGlobalAlias: Boolean,
+    showTls: Boolean,
     busy: Boolean,
     error: String?,
     onSave: (SystemForm) -> Unit,
@@ -598,6 +600,14 @@ fun SystemSheet(
             onChange = { form = form.copy(ruleSyntax = it) },
             help = stringResource(R.string.static_only_change_this_while_migrating_rules),
         )
+        if (showTls) {
+            FormToggle(
+                title = stringResource(R.string.static_strict_http_st),
+                subtitle = stringResource(R.string.static_strict_http_st_help),
+                checked = form.strictHttpSt,
+                onChange = { form = form.copy(strictHttpSt = it) },
+            )
+        }
         if (show38) {
             FormSelect(
                 label = stringResource(R.string.static_plugin_engine),
@@ -635,5 +645,22 @@ fun SystemSheet(
         FormField(stringResource(R.string.static_dial), form.stDial, { form = form.copy(stDial = it) }, placeholder = "30s")
         FormField(stringResource(R.string.static_response_header), form.stRespHeader, { form = form.copy(stRespHeader = it) }, placeholder = "0")
         FormField(stringResource(R.string.static_idle_connection), form.stIdleConn, { form = form.copy(stIdleConn = it) }, placeholder = "90s")
+
+        if (showTls) {
+            FormGroup(stringResource(R.string.static_st_tls))
+            FormHelp(stringResource(R.string.static_st_tls_help))
+            TransportTlsEditor(
+                value = form.stTls,
+                withCurves = true,
+                onChange = { next -> form = form.copy(stTls = next) },
+            )
+            FormGroup(stringResource(R.string.static_tcp_st_defaults))
+            FormHelp(stringResource(R.string.static_tcp_st_tls_help))
+            TransportTlsEditor(
+                value = form.tcpStTls,
+                withCurves = true,
+                onChange = { next -> form = form.copy(tcpStTls = next) },
+            )
+        }
     }
 }

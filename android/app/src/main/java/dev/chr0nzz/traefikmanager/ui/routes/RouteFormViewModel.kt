@@ -19,6 +19,8 @@ import dev.chr0nzz.traefikmanager.data.model.ServicesByProtocol
 import dev.chr0nzz.traefikmanager.data.model.StickyConfig
 import dev.chr0nzz.traefikmanager.data.model.TcpTlsMode
 import dev.chr0nzz.traefikmanager.data.model.TlsOptionProfile
+import dev.chr0nzz.traefikmanager.data.model.TransportTlsForm
+import dev.chr0nzz.traefikmanager.data.model.TransportTlsGate
 import dev.chr0nzz.traefikmanager.data.repo.DashboardRepository
 import dev.chr0nzz.traefikmanager.data.repo.RoutesRepository
 import javax.inject.Inject
@@ -45,6 +47,7 @@ data class RouteFormUiState(
     val serviceOptions: List<String> = emptyList(),
     val middlewareOptions: List<MiddlewareDef> = emptyList(),
     val traefik38: Boolean = false,
+    val transportTlsGate: TransportTlsGate = TransportTlsGate(),
     val saving: Boolean = false,
     val saved: Boolean = false,
     val error: UiText? = null,
@@ -94,6 +97,7 @@ class RouteFormViewModel @Inject constructor(
         val resolversAsync = async { routesRepository.certResolvers() }
         val entryPointsAsync = async { routesRepository.entryPointNames() }
         val supports38Async = async { routesRepository.supports38() }
+        val tlsGateAsync = async { routesRepository.transportTlsGate() }
         val providerAsync = async { runCatching { routesRepository.providerServices() }.getOrNull() }
 
         val settings = settingsAsync.await()
@@ -103,6 +107,7 @@ class RouteFormViewModel @Inject constructor(
         val resolvers = resolversAsync.await()
         val entryPoints = entryPointsAsync.await()
         val supports38 = supports38Async.await()
+        val tlsGate = tlsGateAsync.await()
         providerServices = providerAsync.await() ?: providerServices
 
         if (pendingRoute == null) {
@@ -114,6 +119,7 @@ class RouteFormViewModel @Inject constructor(
             current.copy(
                 loading = false,
                 traefik38 = supports38,
+                transportTlsGate = tlsGate,
                 configFiles = configs.files,
                 canCreateConfigFile = configs.configDirSet,
                 tlsProfiles = profiles,
@@ -124,7 +130,7 @@ class RouteFormViewModel @Inject constructor(
                 serviceOptions = serviceOptionsFor(snapshot?.services, current.form.protocol.wire),
                 middlewareOptions = snapshot?.middlewares.orEmpty(),
                 form = if (isEdit) {
-                    current.form
+                    current.form.copy(transportTlsGate = tlsGate)
                 } else {
                     current.form.copy(
                         configFile = current.form.configFile.ifEmpty {
@@ -145,6 +151,7 @@ class RouteFormViewModel @Inject constructor(
                             routerShown = supports38,
                             backendShown = supports38,
                         ),
+                        transportTlsGate = tlsGate,
                     )
                 },
             )
@@ -191,6 +198,13 @@ class RouteFormViewModel @Inject constructor(
                 backendServerName = route.serverName.orEmpty(),
                 serverNameSupported = route.serverName != null,
                 options38 = Route38Form.of(route, state.traefik38),
+                transportTls = TransportTlsForm.of(
+                    route.stMinVersion,
+                    route.stMaxVersion,
+                    route.stCipherSuites,
+                    route.stCurvePreferences,
+                ),
+                transportTlsGate = state.transportTlsGate,
                 certResolver = route.certResolver,
                 tlsEnabled = route.tlsEnabled,
                 tcpTlsMode = when {

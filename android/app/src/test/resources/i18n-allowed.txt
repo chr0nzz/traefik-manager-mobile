@@ -66,3 +66,7 @@ push/PushChannels.kt|Android device
 push/PushNotifier.kt|Traefik Manager
 widget/WidgetConfig.kt|Host
 widget/WidgetConfigActivity.kt|Host
+data/model/TransportTls.kt|TLS 1.0
+data/model/TransportTls.kt|TLS 1.1
+data/model/TransportTls.kt|TLS 1.2
+data/model/TransportTls.kt|TLS 1.3

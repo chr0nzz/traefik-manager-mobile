@@ -20,6 +20,7 @@ final class StaticConfigModel {
     var pending = false
     var traefikVersion: String?
     var traefik38 = false
+    var transportTlsGate = TransportTlsGate()
 
     private var original = ""
 
@@ -43,10 +44,12 @@ final class StaticConfigModel {
         loadError = nil
         async let version = try? service.traefikVersion().version
         async let supports38 = service.supports38()
+        async let tlsGate = service.transportTlsGate()
         do {
             let doc = try await service.staticConfig()
             traefikVersion = await version
             traefik38 = await supports38
+            transportTlsGate = await tlsGate
             original = doc.raw
             content = doc.raw
             path = doc.path

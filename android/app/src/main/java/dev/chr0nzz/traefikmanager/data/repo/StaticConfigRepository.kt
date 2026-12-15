@@ -10,6 +10,7 @@ import dev.chr0nzz.traefikmanager.data.model.StaticConfigResponse
 import dev.chr0nzz.traefikmanager.data.model.StaticSaveRequest
 import dev.chr0nzz.traefikmanager.data.model.StaticSectionRequest
 import dev.chr0nzz.traefikmanager.data.model.StaticSectionResponse
+import dev.chr0nzz.traefikmanager.data.model.TransportTlsGate
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -40,6 +41,8 @@ class StaticConfigRepository @Inject constructor(
         runCatching { apiProvider.api().traefikVersion().version }.getOrNull()
 
     suspend fun supports38(): Boolean = apiProvider.supports38()
+
+    suspend fun transportTlsGate(): TransportTlsGate = apiProvider.transportTlsGate()
 
     suspend fun read(): StaticConfigResponse = try {
         apiProvider.apiFor(null).staticConfig(server = agent())

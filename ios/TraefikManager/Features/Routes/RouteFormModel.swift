@@ -37,6 +37,7 @@ final class RouteFormModel {
         async let entryPointList = (try? service.entrypoints()) ?? []
         async let provider = try? service.services()
         async let supports38 = service.supports38()
+        async let tlsGate = service.transportTlsGate()
 
         let loadedSettings = await settings
         let loadedSnapshot = await snapshot
@@ -56,6 +57,11 @@ final class RouteFormModel {
         if let routeId, let route = loadedSnapshot?.routes.first(where: { $0.id == routeId }) {
             form = RouteFormParsing.form(from: route, knownDomains: domainOptions)
             form.options38 = Route38Form.from(route, supported: await supports38)
+            form.transportTls = TransportTlsForm.from(
+                min: route.stMinVersion, max: route.stMaxVersion,
+                ciphers: route.stCipherSuites, curves: route.stCurvePreferences
+            )
+            form.transportTlsGate = await tlsGate
         } else if !form.isEdit {
             if form.configFile.isEmpty, configFiles.count == 1 { form.configFile = configFiles[0].label }
             if form.entryPoints.isEmpty, let entry = Self.defaultEntryPoint(loadedEntryList) {
@@ -66,6 +72,7 @@ final class RouteFormModel {
             form.tlsEnabled = !loadedResolvers.isEmpty
             form.serverNameSupported = loadedSnapshot?.routes.contains { $0.serverName != nil } ?? false
             form.options38 = Route38Form.from(nil, supported: await supports38)
+            form.transportTlsGate = await tlsGate
         }
         refreshServiceOptions()
         loading = false
