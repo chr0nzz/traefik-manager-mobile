@@ -74,6 +74,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.ui.components.TopBarTitle
+import dev.chr0nzz.traefikmanager.ui.components.TransportTlsEditor
 import dev.chr0nzz.traefikmanager.ui.components.asString
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -877,6 +878,22 @@ private fun TlsSection(
                 )
             }
             Route38Fields(form, viewModel)
+            if (form.transportTlsShown) {
+                Column(modifier = Modifier.padding(top = TmSpacing.sm)) {
+                    Text(text = stringResource(R.string.routes_form_backend_tls), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = stringResource(R.string.routes_form_backend_tls_help),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    TransportTlsEditor(
+                        value = form.transportTls,
+                        withCurves = form.transportTlsGate.curves,
+                        onChange = { next -> viewModel.update { it.copy(transportTls = next) } },
+                        modifier = Modifier.padding(top = TmSpacing.xs),
+                    )
+                }
+            }
             CheckboxRow(
                 label = stringResource(R.string.routes_form_streaming),
                 checked = form.streamingEnabled,

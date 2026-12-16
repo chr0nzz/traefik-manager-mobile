@@ -129,6 +129,8 @@ data class RouteForm(
     val backendServerName: String = "",
     val serverNameSupported: Boolean = false,
     val options38: Route38Form = Route38Form(),
+    val transportTls: TransportTlsForm = TransportTlsForm(),
+    val transportTlsGate: TransportTlsGate = TransportTlsGate(),
     val certResolver: String = "",
     val tlsEnabled: Boolean = true,
     val tcpTlsMode: TcpTlsMode = TcpTlsMode.None,
@@ -163,6 +165,9 @@ data class RouteForm(
 
     val effectivePassHostHeader: Boolean get() = if (streamingEnabled) true else passHostHeader
 
+    val transportTlsShown: Boolean
+        get() = protocol == RouteProtocol.Http && transportTlsGate.versions && !usesSharedService && isManagedService
+
     val validationError: UiText?
         get() = when {
             name.isBlank() -> UiText.of(R.string.routes_error_no_name)
@@ -177,6 +182,8 @@ data class RouteForm(
                 UiText.of(R.string.routes_error_no_host)
             protocol != RouteProtocol.Http && backends.any { it.host.isNotBlank() && it.port.isBlank() } ->
                 UiText.of(R.string.routes_error_no_port, protocol.wire.uppercase())
+            transportTlsShown ->
+                transportTls.problem(withCurves = transportTlsGate.curves, needsMax = !transportTlsGate.curves)
             else -> null
         }
 
@@ -258,6 +265,9 @@ object RouteFormEncoder {
                     add("backendReadTimeout" to extra.backendRead.trim())
                     add("backendWriteTimeout" to extra.backendWrite.trim())
                     add("peerCertSans" to extra.certNames)
+                }
+                if (form.transportTlsShown) {
+                    addAll(form.transportTls.fields("st", form.transportTlsGate.curves))
                 }
                 add("tlsOptionsProfile" to form.tlsOptionsProfile)
 

@@ -113,6 +113,10 @@ struct Route: Codable, Hashable, Identifiable, Sendable {
     var backendReadTimeout = ""
     var backendWriteTimeout = ""
     var peerCertSans: [String] = []
+    var stMinVersion = ""
+    var stMaxVersion = ""
+    var stCipherSuites: [String] = []
+    var stCurvePreferences: [String] = []
     var passHostHeader: Bool?
     var priority: Int?
     var serviceType = "loadBalancer"
@@ -133,6 +137,7 @@ struct Route: Codable, Hashable, Identifiable, Sendable {
         case priority, serviceType, serviceOwned, compositeChildren, configFile, provider, sticky
         case stickyEnabled, healthCheck, tlsDomains, streaming, headersPreset
         case routerReadTimeout, routerWriteTimeout, backendReadTimeout, backendWriteTimeout, peerCertSans
+        case stMinVersion, stMaxVersion, stCipherSuites, stCurvePreferences
         case serviceName = "service_name"
     }
 
@@ -164,6 +169,10 @@ struct Route: Codable, Hashable, Identifiable, Sendable {
         backendReadTimeout = c.lenientString(.backendReadTimeout)
         backendWriteTimeout = c.lenientString(.backendWriteTimeout)
         peerCertSans = c.value(.peerCertSans, default: [])
+        stMinVersion = c.lenientString(.stMinVersion)
+        stMaxVersion = c.lenientString(.stMaxVersion)
+        stCipherSuites = c.value(.stCipherSuites, default: [])
+        stCurvePreferences = c.value(.stCurvePreferences, default: [])
         passHostHeader = c.optional(.passHostHeader)
         priority = c.contains(.priority) && (try? c.decodeNil(forKey: .priority)) == false ? c.lenientInt(.priority) : nil
         serviceType = c.value(.serviceType, default: "loadBalancer")

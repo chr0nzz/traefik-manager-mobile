@@ -197,16 +197,26 @@ fun StaticConfigScreen(
             initial = state.system,
             show38 = state.system.shows38(state.traefik38),
             showGlobalAlias = state.supportsGlobalAlias,
+            showTls = state.transportTlsGate.curves,
             busy = state.busy,
             error = formError?.asString(),
             onSave = { form ->
-                stage(
-                    StaticSections.SYSTEM,
-                    "set",
-                    "",
-                    "",
-                    form.data(send38 = state.system.shows38(state.traefik38), showGlobalAlias = state.supportsGlobalAlias),
-                )
+                val problem = if (state.transportTlsGate.curves) form.tlsProblem() else null
+                if (problem != null) {
+                    formError = problem
+                } else {
+                    stage(
+                        StaticSections.SYSTEM,
+                        "set",
+                        "",
+                        "",
+                        form.data(
+                            send38 = state.system.shows38(state.traefik38),
+                            showGlobalAlias = state.supportsGlobalAlias,
+                            sendTls = state.transportTlsGate.curves,
+                        ),
+                    )
+                }
             },
             onDismiss = { editing = null; formError = null },
         )

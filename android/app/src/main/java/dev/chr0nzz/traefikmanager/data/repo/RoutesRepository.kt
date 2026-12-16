@@ -19,6 +19,7 @@ import dev.chr0nzz.traefikmanager.data.model.RawRouteSave
 import dev.chr0nzz.traefikmanager.data.model.ConfigError
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareDef
 import dev.chr0nzz.traefikmanager.data.model.Route
+import dev.chr0nzz.traefikmanager.data.model.TransportTlsGate
 import dev.chr0nzz.traefikmanager.data.model.RouteForm
 import dev.chr0nzz.traefikmanager.data.model.RouteFormEncoder
 import dev.chr0nzz.traefikmanager.data.model.ServerSettings
@@ -199,6 +200,8 @@ class RoutesRepository @Inject constructor(
     }
 
     suspend fun supports38(): Boolean = apiProvider.supports38()
+
+    suspend fun transportTlsGate(): TransportTlsGate = apiProvider.transportTlsGate()
 
     suspend fun traefik38(): Boolean = apiProvider.traefik38()
 

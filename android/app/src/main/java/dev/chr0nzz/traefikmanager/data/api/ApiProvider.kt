@@ -1,6 +1,8 @@
 package dev.chr0nzz.traefikmanager.data.api
 
 import dev.chr0nzz.traefikmanager.data.model.Traefik38
+import dev.chr0nzz.traefikmanager.data.model.TransportTls
+import dev.chr0nzz.traefikmanager.data.model.TransportTlsGate
 import dev.chr0nzz.traefikmanager.data.store.ConnectionStore
 import dev.chr0nzz.traefikmanager.data.store.LegacyCredentialsMigration
 import dev.chr0nzz.traefikmanager.data.store.PreferencesStore
@@ -70,6 +72,10 @@ class ApiProvider @Inject constructor(
 
     suspend fun supports38(): Boolean = traefik38() &&
         runCatching { Traefik38.supported("3.8.0", apiFor(null).managerVersion().version) }.getOrDefault(false)
+
+    suspend fun transportTlsGate(): TransportTlsGate = runCatching {
+        TransportTls.gate(api().traefikVersion().version, apiFor(null).managerVersion().version)
+    }.getOrDefault(TransportTlsGate())
 
     suspend fun apiFor(agentId: String?): TmApi {
         val ready = ready()
