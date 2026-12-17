@@ -3,6 +3,8 @@ import Foundation
 struct TransportTlsGate: Hashable, Sendable {
     var versions = false
     var curves = false
+    var sans = false
+    var tcp = false
 }
 
 struct TransportTlsForm: Hashable, Sendable {
@@ -150,7 +152,9 @@ enum TransportTls {
         let backport = atLeast(traefik, 3, 7, 22) && !atLeast(traefik, 3, 8, 0)
         return TransportTlsGate(
             versions: managed && atLeast(traefik, 3, 7, 0),
-            curves: managed && (atLeast(traefik, 3, 8, 2) || backport)
+            curves: managed && (atLeast(traefik, 3, 8, 2) || backport),
+            sans: atLeast(traefik, 3, 8, 0),
+            tcp: TcpTransport.supported(manager)
         )
     }
 
