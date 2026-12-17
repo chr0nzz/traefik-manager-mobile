@@ -5,6 +5,11 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.withFrameMillis
+import dev.chr0nzz.traefikmanager.data.model.LiveKind
+import dev.chr0nzz.traefikmanager.data.model.MapEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,7 +54,16 @@ fun RouteMapCanvas(
     modifier: Modifier = Modifier,
     highlight: String? = null,
     interactive: Boolean = true,
+    pulses: List<LivePulse> = emptyList(),
+    heat: Map<MapEdge, Int> = emptyMap(),
 ) {
+    var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(pulses) {
+        while (pulses.any { it.startAt + (it.hops.size + 2) * RouteMapViewModel.PULSE_HOP_MS > System.currentTimeMillis() }) {
+            withFrameMillis { clock = System.currentTimeMillis() }
+        }
+        clock = System.currentTimeMillis()
+    }
     val palette = LocalTmPalette.current
     val measurer = rememberTextMeasurer()
     var viewport by remember { mutableStateOf(IntSize.Zero) }
@@ -68,6 +82,7 @@ fun RouteMapCanvas(
 
     val nodeColour: (MapNode) -> Color = { node ->
         when (node.kind) {
+            MapNodeKind.Client -> palette.blue
             MapNodeKind.EntryPoint -> palette.teal
             MapNodeKind.Route -> when (node.route?.protocol?.lowercase()) {
                 "tcp" -> palette.green
@@ -124,7 +139,33 @@ fun RouteMapCanvas(
                         MapNodeKind.Service -> palette.orange
                         else -> palette.teal
                     }
-                    drawEdge(from, to, colour, palette.border, lit, to.kind == MapNodeKind.Service)
+                    drawEdge(from, to, colour, palette.border, lit, to.kind == MapNodeKind.Service, heat[edge] ?: 0)
+                }
+                val now = clock
+                val flashes = mutableMapOf<String, Color>()
+                pulses.forEach { pulse ->
+                    val elapsed = now - pulse.startAt
+                    if (elapsed < 0) return@forEach
+                    val hop = RouteMapViewModel.PULSE_HOP_MS
+                    val segments = pulse.hops.size - 1
+                    val colour = pulseColour(pulse.kind, palette.blue, palette.red, palette.orange, palette.muted)
+                    if (elapsed >= segments * hop) {
+                        if (elapsed < segments * hop + FLASH_MS && pulse.kind != LiveKind.Ok && pulse.kind != LiveKind.Unmatched) {
+                            flashes[pulse.hops.last()] = colour
+                        }
+                        return@forEach
+                    }
+                    val index = (elapsed / hop).toInt()
+                    val from = graph.byId[pulse.hops[index]] ?: return@forEach
+                    val to = graph.byId[pulse.hops[index + 1]] ?: return@forEach
+                    val point = edgePoint(from, to, (elapsed % hop) / hop.toFloat())
+                    if (pulse.kind == LiveKind.Error) {
+                        drawCircle(color = palette.card, radius = 3.4f, center = point)
+                        drawCircle(color = colour, radius = 3.4f, center = point, style = Stroke(width = 1.5f))
+                    } else {
+                        drawCircle(color = colour.copy(alpha = 0.25f), radius = 6f, center = point)
+                        drawCircle(color = colour, radius = 3.2f, center = point)
+                    }
                 }
                 graph.nodes.forEach { node ->
                     val lit = focusIds.isEmpty() || node.id in focusIds
@@ -145,10 +186,42 @@ fun RouteMapCanvas(
                         },
                         lit = lit,
                     )
+                    flashes[node.id]?.let { colour ->
+                        drawRoundRect(
+                            color = colour,
+                            topLeft = Offset(node.x - 2f, node.y - 2f),
+                            size = Size(node.width + 4f, node.height + 4f),
+                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(11f, 11f),
+                            style = Stroke(width = 2f),
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+private const val FLASH_MS = 700L
+
+private fun pulseColour(kind: LiveKind, ok: Color, bad: Color, stopped: Color, muted: Color): Color = when (kind) {
+    LiveKind.Ok -> ok
+    LiveKind.Blocked, LiveKind.Error -> bad
+    LiveKind.Rejected -> stopped
+    LiveKind.Unmatched -> muted
+}
+
+private fun edgePoint(from: MapNode, to: MapNode, t: Float): Offset {
+    val x0 = from.x + from.width
+    val y0 = from.centreY
+    val x3 = to.x
+    val y3 = to.centreY
+    val control = (x3 - x0) / 2f
+    val x1 = x0 + control
+    val x2 = x3 - control
+    val u = 1f - t
+    val x = u * u * u * x0 + 3f * u * u * t * x1 + 3f * u * t * t * x2 + t * t * t * x3
+    val y = u * u * u * y0 + 3f * u * u * t * y0 + 3f * u * t * t * y3 + t * t * t * y3
+    return Offset(x, y)
 }
 
 private fun DrawScope.drawEdge(
@@ -158,6 +231,7 @@ private fun DrawScope.drawEdge(
     quiet: Color,
     lit: Boolean,
     toService: Boolean,
+    traffic: Int = 0,
 ) {
     val startX = from.x + from.width
     val startY = from.centreY
@@ -170,8 +244,8 @@ private fun DrawScope.drawEdge(
     }
     drawPath(
         path = path,
-        color = if (lit) colour.copy(alpha = if (toService) 0.5f else 0.6f) else quiet.copy(alpha = 0.2f),
-        style = Stroke(width = 1.5f),
+        color = if (lit) colour.copy(alpha = if (traffic > 0) 0.85f else if (toService) 0.5f else 0.6f) else quiet.copy(alpha = 0.2f),
+        style = Stroke(width = if (traffic > 0) minOf(5f, 1.5f + kotlin.math.log2(1f + traffic) * 0.7f) else 1.5f),
     )
 }
 
@@ -254,7 +328,7 @@ private fun chipFor(node: MapNode): String? = when (node.kind) {
     MapNodeKind.Route -> node.route?.protocol?.uppercase() ?: "HTTP"
     MapNodeKind.Group -> node.members.size.fmt()
     MapNodeKind.Middleware -> node.uses.takeIf { it > 1 }?.let { "${it}\u00d7" }
-    MapNodeKind.Service, MapNodeKind.EntryPoint -> null
+    MapNodeKind.Service, MapNodeKind.EntryPoint, MapNodeKind.Client -> null
 }
 
 private fun DrawScope.drawGlyph(kind: MapNodeKind, left: Float, centreY: Float, colour: Color) {
@@ -292,6 +366,10 @@ private fun DrawScope.drawGlyph(kind: MapNodeKind, left: Float, centreY: Float, 
                 size = Size(4.5f, 4.5f),
                 style = stroke,
             )
+        }
+        MapNodeKind.Client -> {
+            drawCircle(color = colour, radius = 5.5f, center = Offset(left + 5.5f, centreY), style = stroke)
+            drawLine(color = colour, start = Offset(left, centreY), end = Offset(left + 11f, centreY), strokeWidth = 1f)
         }
         MapNodeKind.Route -> Unit
     }

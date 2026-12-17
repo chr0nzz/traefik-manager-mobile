@@ -14,8 +14,8 @@ final class RouteMapTests: XCTestCase {
 
     func testChainColumnsAndEdges() {
         let graph = RouteMapBuilder.build(routes: [route("app", middlewares: ["auth"])])
-        XCTAssertEqual(Set(graph.nodes.map(\.id)), ["ep:websecure", "route:file::app", "mw:auth", "svc:app"])
-        XCTAssertEqual(graph.edges.count, 3)
+        XCTAssertEqual(Set(graph.nodes.map(\.id)), ["client:internet", "ep:websecure", "route:file::app", "mw:auth", "svc:app"])
+        XCTAssertEqual(graph.edges.count, 4)
         let columns = Dictionary(uniqueKeysWithValues: graph.nodes.map { ($0.id, $0.column) })
         XCTAssertEqual(columns["ep:websecure"], 0)
         XCTAssertEqual(columns["svc:app"], 3)
@@ -32,8 +32,8 @@ final class RouteMapTests: XCTestCase {
 
     func testConnectedAndFilters() {
         let graph = RouteMapBuilder.build(routes: [route("a", middlewares: ["m"]), route("b", entry: "web")])
-        XCTAssertEqual(graph.connected("mw:m"), ["ep:websecure", "route:file::a", "mw:m", "svc:a"])
-        XCTAssertEqual(RouteMapBuilder.build(routes: [route("a"), route("b", entry: "web")], entryPoint: "web").nodes.count, 3)
+        XCTAssertEqual(graph.connected("mw:m"), ["client:internet", "ep:websecure", "route:file::a", "mw:m", "svc:a"])
+        XCTAssertEqual(RouteMapBuilder.build(routes: [route("a"), route("b", entry: "web")], entryPoint: "web").nodes.count, 4)
         XCTAssertTrue(RouteMapBuilder.build(routes: [route("a")], query: "zzz").nodes.isEmpty)
     }
 }

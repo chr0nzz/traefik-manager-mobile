@@ -117,6 +117,20 @@ struct Route: Codable, Hashable, Identifiable, Sendable {
     var stMaxVersion = ""
     var stCipherSuites: [String] = []
     var stCurvePreferences: [String] = []
+    var tcpTransport: String?
+    var tcpBackendTls = false
+    var tcpBackendServerName = ""
+    var tcpInsecureSkipVerify = false
+    var tcpPeerCertSans: [String] = []
+    var tcpStMinVersion = ""
+    var tcpStMaxVersion = ""
+    var tcpStCipherSuites: [String] = []
+    var tcpStCurvePreferences: [String] = []
+    var tcpDialTimeout = ""
+    var tcpDialKeepAlive = ""
+    var tcpTerminationDelay = ""
+    var tcpProxyProtocol = ""
+    var tcpTransportFiles = false
     var passHostHeader: Bool?
     var priority: Int?
     var serviceType = "loadBalancer"
@@ -138,6 +152,9 @@ struct Route: Codable, Hashable, Identifiable, Sendable {
         case stickyEnabled, healthCheck, tlsDomains, streaming, headersPreset
         case routerReadTimeout, routerWriteTimeout, backendReadTimeout, backendWriteTimeout, peerCertSans
         case stMinVersion, stMaxVersion, stCipherSuites, stCurvePreferences
+        case tcpTransport, tcpBackendTls, tcpBackendServerName, tcpInsecureSkipVerify, tcpPeerCertSans
+        case tcpStMinVersion, tcpStMaxVersion, tcpStCipherSuites, tcpStCurvePreferences
+        case tcpDialTimeout, tcpDialKeepAlive, tcpTerminationDelay, tcpProxyProtocol, tcpTransportFiles
         case serviceName = "service_name"
     }
 
@@ -173,6 +190,20 @@ struct Route: Codable, Hashable, Identifiable, Sendable {
         stMaxVersion = c.lenientString(.stMaxVersion)
         stCipherSuites = c.value(.stCipherSuites, default: [])
         stCurvePreferences = c.value(.stCurvePreferences, default: [])
+        tcpTransport = c.contains(.tcpTransport) ? c.lenientString(.tcpTransport) : nil
+        tcpBackendTls = c.value(.tcpBackendTls, default: false)
+        tcpBackendServerName = c.lenientString(.tcpBackendServerName)
+        tcpInsecureSkipVerify = c.value(.tcpInsecureSkipVerify, default: false)
+        tcpPeerCertSans = c.value(.tcpPeerCertSans, default: [])
+        tcpStMinVersion = c.lenientString(.tcpStMinVersion)
+        tcpStMaxVersion = c.lenientString(.tcpStMaxVersion)
+        tcpStCipherSuites = c.value(.tcpStCipherSuites, default: [])
+        tcpStCurvePreferences = c.value(.tcpStCurvePreferences, default: [])
+        tcpDialTimeout = c.lenientString(.tcpDialTimeout)
+        tcpDialKeepAlive = c.lenientString(.tcpDialKeepAlive)
+        tcpTerminationDelay = c.lenientString(.tcpTerminationDelay)
+        tcpProxyProtocol = c.lenientString(.tcpProxyProtocol)
+        tcpTransportFiles = c.value(.tcpTransportFiles, default: false)
         passHostHeader = c.optional(.passHostHeader)
         priority = c.contains(.priority) && (try? c.decodeNil(forKey: .priority)) == false ? c.lenientInt(.priority) : nil
         serviceType = c.value(.serviceType, default: "loadBalancer")

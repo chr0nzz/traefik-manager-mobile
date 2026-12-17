@@ -37,6 +37,7 @@ struct RouteFormView: View {
                 entryPointsSection
                 if model.form.protocol != .udp { middlewaresSection }
                 if model.form.protocol != .udp { tlsSection }
+                if model.form.tcpTransportShown { tcpTransportSections }
                 if model.form.protocol == .http { presetSection }
             }
         }
@@ -454,6 +455,76 @@ struct RouteFormView: View {
                     }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var tcpTransportSections: some View {
+        @Bindable var model = model
+        let gate = model.form.transportTlsGate
+        if model.form.tcpTLSMode != .passthrough {
+            Section {
+                Toggle("Connect to the backend with TLS", isOn: $model.form.tcpTransport.tls)
+                if model.form.tcpTransport.tls {
+                    TextField("Backend server name (SNI)", text: $model.form.tcpTransport.serverName, prompt: Text(verbatim: "backend.example.com"))
+                        .font(.body.monospaced())
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .keyboardType(.URL)
+                    Toggle("Skip TLS verification", isOn: $model.form.tcpTransport.insecureSkipVerify)
+                    if gate.sans || !model.form.tcpTransport.certNames.trimmed.isEmpty {
+                        FormLines(
+                            label: String(localized: "Backend certificate names, one per line"),
+                            value: $model.form.tcpTransport.certNames, placeholder: "backend.example.com",
+                            help: nil
+                        )
+                    }
+                    if gate.versions {
+                        TransportTlsEditor(value: $model.form.tcpTransport.tlsFields, withCurves: gate.curves)
+                    }
+                }
+            } header: {
+                Text("Backend TLS")
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Traefik opens a TLS connection to the backend. Not used with passthrough.")
+                    if model.form.tcpTransport.tls && model.form.tcpTransport.hasFiles {
+                        Text("This transport also has client certificates, CA files or SPIFFE set outside Traefik Manager. They are kept.")
+                    }
+                }
+            }
+        }
+        Section {
+            HStack {
+                TextField("Dial timeout", text: $model.form.tcpTransport.dialTimeout, prompt: Text(verbatim: "30s"))
+                TextField("Keep-alive interval", text: $model.form.tcpTransport.dialKeepAlive, prompt: Text(verbatim: "15s"))
+            }
+            .font(.body.monospaced())
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            LabeledContent("Termination delay") {
+                TextField("Termination delay", text: $model.form.tcpTransport.terminationDelay, prompt: Text(verbatim: "100ms"))
+                    .font(.body.monospaced())
+                    .multilineTextAlignment(.trailing)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+            }
+        } header: {
+            Text("Timeouts")
+        } footer: {
+            Text("For example 30s. A negative termination delay means no deadline.")
+        }
+        Section {
+            Picker("PROXY protocol", selection: $model.form.tcpTransport.proxyProtocol) {
+                Text("Off").tag("")
+                Text("Version 1").tag("1")
+                Text("Version 2").tag("2")
+            }
+            .pickerStyle(.segmented)
+        } header: {
+            Text("PROXY protocol")
+        } footer: {
+            Text("Traefik sends the client address to the backend. The backend must expect it, or connections fail.")
         }
     }
 

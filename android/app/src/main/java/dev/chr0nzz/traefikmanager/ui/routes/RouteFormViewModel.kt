@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.chr0nzz.traefikmanager.data.model.BackendKind
 import dev.chr0nzz.traefikmanager.data.model.BackendMode
 import dev.chr0nzz.traefikmanager.data.model.BackendServer
+import dev.chr0nzz.traefikmanager.data.model.TcpTransportForm
 import dev.chr0nzz.traefikmanager.data.model.ConfigFile
 import dev.chr0nzz.traefikmanager.data.model.HeadersPresetForm
 import dev.chr0nzz.traefikmanager.data.model.HealthCheckConfig
@@ -207,6 +208,7 @@ class RouteFormViewModel @Inject constructor(
                 transportTlsGate = state.transportTlsGate,
                 certResolver = route.certResolver,
                 tlsEnabled = route.tlsEnabled,
+                tcpTransport = TcpTransportForm.of(route),
                 tcpTlsMode = when {
                     route.protocol != "tcp" -> TcpTlsMode.None
                     route.tlsPassthrough -> TcpTlsMode.Passthrough

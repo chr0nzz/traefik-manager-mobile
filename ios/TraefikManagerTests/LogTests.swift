@@ -16,6 +16,13 @@ final class LogParserTests: XCTestCase {
         XCTAssertNotNil(entry.timestamp)
     }
 
+    func testTheTlsCurveIsReadWhenPresent() throws {
+        let raw = #"{"RequestMethod":"GET","RequestPath":"/","DownstreamStatus":200,"TLSVersion":"1.3","TLSCurve":"X25519MLKEM768"}"#
+        XCTAssertEqual(try XCTUnwrap(LogParser.parse(raw)).tlsCurve, "X25519MLKEM768")
+        let plain = #"{"RequestMethod":"GET","RequestPath":"/","DownstreamStatus":200}"#
+        XCTAssertEqual(try XCTUnwrap(LogParser.parse(plain)).tlsCurve, "")
+    }
+
     func testTraefikCLFLine() throws {
         let raw = #"10.0.0.5 - - [24/Oct/2026:10:00:00 -0400] "POST /login HTTP/1.1" 401 12 "-" "curl/8" 42 "auth@file" "http://10.0.0.9:80" 3ms"#
         let entry = try XCTUnwrap(LogParser.parse(raw))

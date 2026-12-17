@@ -844,6 +844,10 @@ private fun TlsSection(
             )
         }
 
+        if (form.tcpTransportShown) {
+            TcpTransportFields(form, viewModel)
+        }
+
         if (form.protocol == RouteProtocol.Http) {
             DropdownField(
                 label = stringResource(R.string.routes_form_tls_options),
@@ -1021,7 +1025,7 @@ private fun TlsSection(
 }
 
 @Composable
-private fun CheckboxRow(
+internal fun CheckboxRow(
     label: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,

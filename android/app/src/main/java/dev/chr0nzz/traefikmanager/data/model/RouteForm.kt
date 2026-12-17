@@ -134,6 +134,7 @@ data class RouteForm(
     val certResolver: String = "",
     val tlsEnabled: Boolean = true,
     val tcpTlsMode: TcpTlsMode = TcpTlsMode.None,
+    val tcpTransport: TcpTransportForm = TcpTransportForm(),
     val wildcardEnabled: Boolean = false,
     val tlsMainDomain: String = "",
     val tlsSans: List<String> = emptyList(),
@@ -168,6 +169,9 @@ data class RouteForm(
     val transportTlsShown: Boolean
         get() = protocol == RouteProtocol.Http && transportTlsGate.versions && !usesSharedService && isManagedService
 
+    val tcpTransportShown: Boolean
+        get() = protocol == RouteProtocol.Tcp && transportTlsGate.tcp && !usesSharedService && isManagedService
+
     val validationError: UiText?
         get() = when {
             name.isBlank() -> UiText.of(R.string.routes_error_no_name)
@@ -184,6 +188,8 @@ data class RouteForm(
                 UiText.of(R.string.routes_error_no_port, protocol.wire.uppercase())
             transportTlsShown ->
                 transportTls.problem(withCurves = transportTlsGate.curves, needsMax = !transportTlsGate.curves)
+            tcpTransportShown ->
+                tcpTransport.problem(transportTlsGate, passthrough = tcpTlsMode == TcpTlsMode.Passthrough)
             else -> null
         }
 
@@ -306,6 +312,9 @@ object RouteFormEncoder {
                 add("middlewaresTcp" to form.middlewares.joinToString(", "))
                 add("useTls" to (form.tcpTlsMode != TcpTlsMode.None).toString())
                 add("tlsPassthrough" to (form.tcpTlsMode == TcpTlsMode.Passthrough).toString())
+                if (form.tcpTransportShown) {
+                    addAll(form.tcpTransport.fields(form.transportTlsGate, passthrough = form.tcpTlsMode == TcpTlsMode.Passthrough))
+                }
                 if (manualBackends) {
                     add("backendsJsonTcp" to json.encodeToString(backendsPayload(form)))
                 }

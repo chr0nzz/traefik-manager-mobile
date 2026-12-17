@@ -64,6 +64,10 @@ struct LogWindow {
     var services: [RankedGroup] = []
     var failures: [FailureRow] = []
     var jsonFormat = false
+    var pq = PqShare()
+    var pqTopCurve = ""
+    var pqClassicRouters: [String] = []
+    var tlsVersionSeen = false
 
     var health: LogHealth {
         if statuses.fiveXx > 0 { return .down }
@@ -98,6 +102,14 @@ enum LogAnalytics {
         window.services = rank(entries, key: { (entry: LogEntry) -> String in entry.service.ifEmpty(entry.router) })
         window.failures = failures(entries)
         window.jsonFormat = entries.contains { $0.format == .json }
+        let curves = entries.map(\.tlsCurve).filter { !$0.isEmpty }
+        window.pq = TransportTls.pqShare(curves)
+        window.pqTopCurve = Dictionary(grouping: curves, by: { $0 }).max { $0.value.count < $1.value.count }?.key ?? ""
+        let classic = entries.filter { !$0.tlsCurve.isEmpty && !TransportTls.isPqCurve($0.tlsCurve) && !$0.router.isEmpty }
+        window.pqClassicRouters = Dictionary(grouping: classic, by: \.router)
+            .sorted { $0.value.count == $1.value.count ? $0.key < $1.key : $0.value.count > $1.value.count }
+            .map(\.key)
+        window.tlsVersionSeen = entries.contains { !$0.tls.isEmpty }
         return window
     }
 

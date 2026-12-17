@@ -10,6 +10,8 @@ struct HomeView: View {
     @State private var showNotifications = DebugLaunch.form == "history"
     @State private var message: String?
     @State private var dismissedAdvisory = 0
+    @State private var pq = PqShare()
+    @State private var pqLines = 0
 
     private var store: DashboardStore { app.dashboard }
     @State private var wide = false
@@ -111,6 +113,10 @@ struct HomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 }
 
+                if pq.tls > 0 {
+                    PqDashCard(share: pq, lines: pqLines)
+                }
+
                 if !snapshot.entrypoints.isEmpty {
                     EntrypointsCard(rows: snapshot.entrypoints)
                 }
@@ -137,12 +143,49 @@ struct HomeView: View {
         async let dashboard: Void = app.refreshDashboard()
         async let launcher: Void = app.refreshLauncher()
         async let bell: Void = refreshBell()
-        _ = await (dashboard, launcher, bell)
+        async let share: Void = refreshPq()
+        _ = await (dashboard, launcher, bell, share)
+    }
+
+    private func refreshPq() async {
+        guard let service = app.service else { return }
+        let response = try? await service.logs(lines: 500)
+        let lines = response?.error == nil ? (response?.lines ?? []) : []
+        pq = TransportTls.pqShare(lines.compactMap { LogParser.parse($0)?.tlsCurve })
+        pqLines = lines.count
     }
 
     private func refreshBell() async {
         guard let service = app.hostService else { return }
         await app.notifications.refresh(service)
+    }
+}
+
+private struct PqDashCard: View {
+    let share: PqShare
+    let lines: Int
+
+    var body: some View {
+        Card(accent: share.classic > 0 ? Palette.yellow : nil, spacing: Spacing.xs) {
+            HStack {
+                SectionLabel(text: String(localized: "Post-quantum"))
+                Spacer()
+                Image(systemName: "checkmark.shield").font(.system(size: 12)).foregroundStyle(Palette.purple)
+            }
+            HStack(alignment: .lastTextBaseline) {
+                Text("\(share.percent ?? 0)%").font(.title2.weight(.semibold)).monospacedDigit()
+                Spacer()
+                if share.classic > 0 {
+                    Text("\(share.classic.fmt) \(String(localized: "classic"))").font(.caption2).foregroundStyle(Palette.yellow)
+                } else {
+                    Text("all post-quantum").font(.caption2).foregroundStyle(Palette.muted)
+                }
+            }
+            Text(String(localized: "\(share.pq.fmt) of \(share.tls.fmt) TLS requests used a post-quantum key exchange", locale: NumberFormat.locale)
+                + " · " + String(localized: "last \(lines.fmt) log lines", locale: NumberFormat.locale))
+                .font(.caption2.monospaced())
+                .foregroundStyle(Palette.muted)
+        }
     }
 }
 

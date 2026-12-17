@@ -27,6 +27,8 @@ data class DashboardUiState(
     val snapshot: DashboardSnapshot? = null,
     val error: UiText? = null,
     val advisory: AdvisoryNotice? = null,
+    val pq: dev.chr0nzz.traefikmanager.data.model.PqShare = dev.chr0nzz.traefikmanager.data.model.PqShare(),
+    val pqLines: Int = 0,
 )
 
 @HiltViewModel
@@ -34,6 +36,7 @@ class DashboardViewModel @Inject constructor(
     private val repository: DashboardRepository,
     routesRepository: dev.chr0nzz.traefikmanager.data.repo.RoutesRepository,
     private val preferencesStore: PreferencesStore,
+    private val logsRepository: dev.chr0nzz.traefikmanager.data.repo.LogsRepository,
 ) : ViewModel() {
 
     init {
@@ -72,10 +75,18 @@ class DashboardViewModel @Inject constructor(
         providerFilter.update { current -> if (current == provider) null else provider }
     }
 
+    private suspend fun loadPq() {
+        val snapshot = runCatching { logsRepository.load(PQ_LINES) }.getOrNull()
+        val curves = if (snapshot == null || snapshot.error != null) emptyList() else snapshot.lines.mapNotNull { it.entry?.tlsCurve }
+        val share = dev.chr0nzz.traefikmanager.data.model.TransportTls.pqShare(curves)
+        loadState.update { it.copy(pq = share, pqLines = snapshot?.lines?.size ?: 0) }
+    }
+
     private fun load(initial: Boolean) {
         loadState.update {
             it.copy(loading = initial && repository.raw.value == null, refreshing = !initial, error = null)
         }
+        viewModelScope.launch { loadPq() }
         viewModelScope.launch {
             runCatching { repository.refresh() }.fold(
                 onSuccess = {
@@ -92,5 +103,9 @@ class DashboardViewModel @Inject constructor(
                 },
             )
         }
+    }
+
+    private companion object {
+        const val PQ_LINES = 500
     }
 }

@@ -117,6 +117,7 @@ struct RouteForm: Hashable, Sendable {
     var options38 = Route38Form()
     var transportTls = TransportTlsForm()
     var transportTlsGate = TransportTlsGate()
+    var tcpTransport = TcpTransportForm()
     var certResolver = ""
     var tlsEnabled = true
     var tcpTLSMode: TCPTLSMode = .none
@@ -149,6 +150,9 @@ struct RouteForm: Hashable, Sendable {
     var transportTlsShown: Bool {
         self.protocol == .http && transportTlsGate.versions && !usesSharedService && isManagedService
     }
+    var tcpTransportShown: Bool {
+        self.protocol == .tcp && transportTlsGate.tcp && !usesSharedService && isManagedService
+    }
 
     var validationError: String? {
         if name.isBlank { return String(localized: "A route name is required.") }
@@ -164,6 +168,9 @@ struct RouteForm: Hashable, Sendable {
         }
         if transportTlsShown {
             return transportTls.problem(withCurves: transportTlsGate.curves, needsMax: !transportTlsGate.curves)
+        }
+        if tcpTransportShown {
+            return tcpTransport.problem(gate: transportTlsGate, passthrough: tcpTLSMode == .passthrough)
         }
         return nil
     }
@@ -302,6 +309,9 @@ enum RouteFormEncoder {
             fields.append(("middlewaresTcp", form.middlewares.joined(separator: ", ")))
             fields.append(("useTls", String(form.tcpTLSMode != .none)))
             fields.append(("tlsPassthrough", String(form.tcpTLSMode == .passthrough)))
+            if form.tcpTransportShown {
+                fields += form.tcpTransport.fields(gate: form.transportTlsGate, passthrough: form.tcpTLSMode == .passthrough)
+            }
             if manualBackends { fields.append(("backendsJsonTcp", json(payload(form)))) }
         case .udp:
             if manualBackends { fields.append(("backendsJsonUdp", json(payload(form)))) }

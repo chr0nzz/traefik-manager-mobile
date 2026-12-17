@@ -45,6 +45,7 @@ enum class LogFacet(val key: String, val label: UiText) {
     Router("router", UiText.of(R.string.logs_facet_router)),
     Provider("provider", UiText.of(R.string.logs_facet_provider)),
     Duration("dur", UiText.of(R.string.logs_facet_duration)),
+    Pq("pq", UiText.of(R.string.logs_facet_pq)),
 }
 
 data class LogsUiState(
@@ -140,6 +141,8 @@ object LogFacets {
         LogFacet.Service -> entry.service == value
         LogFacet.Router -> entry.router == value
         LogFacet.Provider -> LogParser.providerOf(entry.service.ifEmpty { entry.router }) == value
+        LogFacet.Pq -> entry.tlsCurve.isNotEmpty() &&
+            (value == "pq") == dev.chr0nzz.traefikmanager.data.model.TransportTls.isPqCurve(entry.tlsCurve)
         LogFacet.Duration -> when {
             entry.durMs == null -> false
             value == "held" -> entry.heldOpen

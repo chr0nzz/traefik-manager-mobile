@@ -3,6 +3,7 @@ import SwiftUI
 struct TransportTlsEditor: View {
     @Binding var value: TransportTlsForm
     let withCurves: Bool
+    @State private var confirmStrict = false
 
     var body: some View {
         TlsVersionPicker(label: String(localized: "Min TLS version"), selection: $value.minVersion)
@@ -22,6 +23,21 @@ struct TransportTlsEditor: View {
                 choices: TransportTls.curveChoices,
                 placeholder: "X25519MLKEM768"
             )
+            VStack(alignment: .leading, spacing: Spacing.xs) {
+                PqBadge(pqClass: value.pqClass)
+                HStack(spacing: Spacing.xs) {
+                    Button(String(localized: "Post-quantum (compatible)")) { value = value.pqCompatible() }
+                    Button(String(localized: "Post-quantum only")) { confirmStrict = true }
+                }
+                .buttonStyle(.bordered)
+                .font(.footnote)
+            }
+            .confirmationDialog(String(localized: "Post-quantum only"), isPresented: $confirmStrict, titleVisibility: .visible) {
+                Button(String(localized: "Apply"), role: .destructive) { value = value.pqStrict() }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Backends without TLS 1.3 and a post-quantum key exchange are refused, so their routes stop working.")
+            }
         }
         if value.strict(withCurves: withCurves) {
             Label {
@@ -32,6 +48,26 @@ struct TransportTlsEditor: View {
             .font(.caption)
             .foregroundStyle(Palette.yellow)
         }
+    }
+}
+
+struct PqBadge: View {
+    let pqClass: PqClass
+
+    var body: some View {
+        let (label, color): (String, Color) = switch pqClass {
+        case .strict: (String(localized: "Post-quantum only"), Palette.green)
+        case .preferred: (String(localized: "Post-quantum preferred"), Palette.blue)
+        case .classic: (String(localized: "Classic only"), Palette.yellow)
+        case .default: (String(localized: "Traefik default"), Palette.muted)
+        }
+        Text(label)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(color)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(color.opacity(0.3), lineWidth: 1))
     }
 }
 

@@ -3,6 +3,17 @@ import Foundation
 struct TransportTlsGate: Hashable, Sendable {
     var versions = false
     var curves = false
+    var sans = false
+    var tcp = false
+}
+
+enum PqClass: Sendable { case `default`, classic, preferred, strict }
+
+struct PqShare: Equatable, Sendable {
+    var tls = 0
+    var pq = 0
+    var classic: Int { tls - pq }
+    var percent: Int? { tls > 0 ? Int((Double(pq) * 100 / Double(tls)).rounded()) : nil }
 }
 
 struct TransportTlsForm: Hashable, Sendable {
@@ -10,6 +21,22 @@ struct TransportTlsForm: Hashable, Sendable {
     var maxVersion = ""
     var cipherSuites = ""
     var curves = ""
+
+    var pqClass: PqClass { TransportTls.pqClass(curves) }
+
+    func pqCompatible() -> TransportTlsForm {
+        var out = self
+        out.curves = ""
+        return out
+    }
+
+    func pqStrict() -> TransportTlsForm {
+        var out = self
+        out.minVersion = "VersionTLS13"
+        if !maxVersion.isEmpty && maxVersion != "VersionTLS13" { out.maxVersion = "" }
+        out.curves = TransportTls.pqHybrids.joined(separator: "\n")
+        return out
+    }
 
     func strict(withCurves: Bool) -> Bool {
         if minVersion == "VersionTLS13" { return true }
@@ -126,6 +153,23 @@ enum TransportTls {
         "TLS_FALLBACK_SCSV",
     ]
 
+    static let pqHybrids = ["X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024"]
+
+    static func isPqCurve(_ curve: String) -> Bool { curve.localizedCaseInsensitiveContains("mlkem") }
+
+    static func pqClass(_ curves: String) -> PqClass {
+        let list = lines(curves)
+        if list.isEmpty { return .default }
+        let pq = list.filter { postQuantumCurves.contains($0) }.count
+        if pq == list.count { return .strict }
+        return pq > 0 ? .preferred : .classic
+    }
+
+    static func pqShare(_ curves: [String]) -> PqShare {
+        let tls = curves.filter { !$0.isEmpty }
+        return PqShare(tls: tls.count, pq: tls.filter(isPqCurve).count)
+    }
+
     static let postQuantumCurves = [
         "X25519MLKEM768", "x25519mlkem768",
         "SecP256r1MLKEM768", "secp256r1mlkem768",
@@ -150,7 +194,9 @@ enum TransportTls {
         let backport = atLeast(traefik, 3, 7, 22) && !atLeast(traefik, 3, 8, 0)
         return TransportTlsGate(
             versions: managed && atLeast(traefik, 3, 7, 0),
-            curves: managed && (atLeast(traefik, 3, 8, 2) || backport)
+            curves: managed && (atLeast(traefik, 3, 8, 2) || backport),
+            sans: atLeast(traefik, 3, 8, 0),
+            tcp: TcpTransport.supported(manager)
         )
     }
 

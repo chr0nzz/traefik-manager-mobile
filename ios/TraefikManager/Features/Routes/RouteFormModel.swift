@@ -62,6 +62,7 @@ final class RouteFormModel {
                 ciphers: route.stCipherSuites, curves: route.stCurvePreferences
             )
             form.transportTlsGate = await tlsGate
+            form.tcpTransport = TcpTransportForm.from(route)
         } else if !form.isEdit {
             if form.configFile.isEmpty, configFiles.count == 1 { form.configFile = configFiles[0].label }
             if form.entryPoints.isEmpty, let entry = Self.defaultEntryPoint(loadedEntryList) {
