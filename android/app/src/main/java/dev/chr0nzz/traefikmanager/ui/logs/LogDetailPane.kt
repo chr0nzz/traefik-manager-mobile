@@ -164,7 +164,8 @@ fun LogDetailPane(
                         )
                     }
                     if (entry.retries > 0) DetailRow(stringResource(R.string.logs_retries_label), entry.retries.toString(), mono = true)
-                    DetailRow("TLS", entry.tls.ifEmpty { "-" }, mono = true, last = true)
+                    DetailRow("TLS", entry.tls.ifEmpty { "-" }, mono = true, last = entry.tlsCurve.isEmpty())
+                    if (entry.tlsCurve.isNotEmpty()) DetailRow(stringResource(R.string.logs_tls_curve), entry.tlsCurve, mono = true, last = true)
                 }
             }
 

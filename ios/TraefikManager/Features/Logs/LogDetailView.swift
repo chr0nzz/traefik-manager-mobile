@@ -81,6 +81,7 @@ struct LogDetailView: View {
             )
         }
         if entry.retries > 0 { DetailRow(label: String(localized: "Retries"), value: String(entry.retries), mono: true) }
-        DetailRow(label: "TLS", value: entry.tls.ifEmpty("-"), mono: true, last: true)
+        DetailRow(label: "TLS", value: entry.tls.ifEmpty("-"), mono: true, last: entry.tlsCurve.isEmpty)
+        if !entry.tlsCurve.isEmpty { DetailRow(label: String(localized: "TLS curve"), value: entry.tlsCurve, mono: true, last: true) }
     }
 }
