@@ -14,12 +14,29 @@ data class TransportTlsGate(
     val tcp: Boolean = false,
 )
 
+enum class PqClass { Default, Classic, Preferred, Strict }
+
+data class PqShare(val tls: Int = 0, val pq: Int = 0) {
+    val classic: Int get() = tls - pq
+    val percent: Int? get() = if (tls > 0) Math.round(pq * 100f / tls) else null
+}
+
 data class TransportTlsForm(
     val minVersion: String = "",
     val maxVersion: String = "",
     val cipherSuites: String = "",
     val curves: String = "",
 ) {
+    val pqClass: PqClass get() = TransportTls.pqClass(curves)
+
+    fun pqCompatible(): TransportTlsForm = copy(curves = "")
+
+    fun pqStrict(): TransportTlsForm = copy(
+        minVersion = "VersionTLS13",
+        maxVersion = if (maxVersion.isNotEmpty() && maxVersion != "VersionTLS13") "" else maxVersion,
+        curves = TransportTls.PQ_HYBRIDS.joinToString("\n"),
+    )
+
     fun strict(withCurves: Boolean): Boolean {
         if (minVersion == "VersionTLS13") return true
         if (!withCurves) return false
@@ -120,6 +137,26 @@ object TransportTls {
         "TLS_CHACHA20_POLY1305_SHA256",
         "TLS_FALLBACK_SCSV",
     )
+
+    val PQ_HYBRIDS = listOf("X25519MLKEM768", "SecP256r1MLKEM768", "SecP384r1MLKEM1024")
+
+    fun isPqCurve(curve: String): Boolean = curve.contains("mlkem", ignoreCase = true)
+
+    fun pqClass(curves: String): PqClass {
+        val list = lines(curves)
+        if (list.isEmpty()) return PqClass.Default
+        val pq = list.count { it in POST_QUANTUM_CURVES }
+        return when {
+            pq == list.size -> PqClass.Strict
+            pq > 0 -> PqClass.Preferred
+            else -> PqClass.Classic
+        }
+    }
+
+    fun pqShare(curves: List<String>): PqShare {
+        val tls = curves.filter { it.isNotEmpty() }
+        return PqShare(tls = tls.size, pq = tls.count { isPqCurve(it) })
+    }
 
     val POST_QUANTUM_CURVES = listOf(
         "X25519MLKEM768", "x25519mlkem768",

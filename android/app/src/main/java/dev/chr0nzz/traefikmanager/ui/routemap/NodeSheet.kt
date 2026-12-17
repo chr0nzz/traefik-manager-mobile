@@ -237,7 +237,8 @@ private fun LiveSection(node: MapNode, state: RouteMapUiState, onUnban: (String,
         DetailRow(stringResource(R.string.routemap_requests), sum.requests.fmt())
         DetailRow(stringResource(R.string.routemap_error_rate), if (sum.requests == 0) "0%" else "${sum.errors * 100 / sum.requests}%")
         DetailRow("p50", formatMs(sum.p50))
-        DetailRow("p95", formatMs(sum.p95), last = sum.blocked == 0 && sum.stopped == 0)
+        DetailRow("p95", formatMs(sum.p95), last = sum.pq.tls == 0 && sum.blocked == 0 && sum.stopped == 0)
+        sum.pq.percent?.let { DetailRow(stringResource(R.string.routemap_pq), "$it%", last = sum.blocked == 0 && sum.stopped == 0) }
         if (sum.blocked > 0) DetailRow(stringResource(R.string.routemap_blocked), sum.blocked.fmt(), valueColor = palette.red, last = sum.stopped == 0)
         if (sum.stopped > 0) DetailRow(stringResource(R.string.routemap_stopped), sum.stopped.fmt(), valueColor = palette.orange, last = true)
     }

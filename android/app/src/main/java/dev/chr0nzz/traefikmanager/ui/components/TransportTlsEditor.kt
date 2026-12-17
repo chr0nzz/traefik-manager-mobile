@@ -9,7 +9,17 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -30,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.chr0nzz.traefikmanager.R
+import dev.chr0nzz.traefikmanager.data.model.PqClass
 import dev.chr0nzz.traefikmanager.data.model.TransportTls
 import dev.chr0nzz.traefikmanager.data.model.TransportTlsForm
 import dev.chr0nzz.traefikmanager.ui.theme.CodeFamily
@@ -76,6 +87,7 @@ fun TransportTlsEditor(
                 placeholder = "X25519MLKEM768",
                 onText = { text -> onChange(value.copy(curves = text)) },
             )
+            PqPresets(value = value, onChange = onChange)
         }
         if (value.strict(withCurves)) {
             Row(
@@ -90,6 +102,65 @@ fun TransportTlsEditor(
                 )
             }
         }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PqPresets(value: TransportTlsForm, onChange: (TransportTlsForm) -> Unit) {
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(TmSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(TmSpacing.xs),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        PqBadge(value.pqClass)
+        OutlinedButton(onClick = { onChange(value.pqCompatible()) }) {
+            Text(stringResource(R.string.pq_preset_compatible))
+        }
+        OutlinedButton(onClick = { confirm = true }) {
+            Text(stringResource(R.string.pq_class_strict))
+        }
+    }
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text(stringResource(R.string.pq_class_strict)) },
+            text = { Text(stringResource(R.string.pq_strict_confirm)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirm = false
+                    onChange(value.pqStrict())
+                }) { Text(stringResource(R.string.pq_apply)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.common_cancel)) }
+            },
+        )
+    }
+}
+
+@Composable
+fun PqBadge(pqClass: PqClass, modifier: Modifier = Modifier) {
+    val palette = LocalTmPalette.current
+    val (label, color) = when (pqClass) {
+        PqClass.Strict -> R.string.pq_class_strict to palette.green
+        PqClass.Preferred -> R.string.pq_class_preferred to palette.blue
+        PqClass.Classic -> R.string.pq_class_classic to palette.yellow
+        PqClass.Default -> R.string.pq_class_default to palette.muted
+    }
+    Surface(
+        shape = ButtonDefaults.outlinedShape,
+        color = color.copy(alpha = 0.12f),
+        border = BorderStroke(1.dp, color.copy(alpha = 0.30f)),
+        modifier = modifier,
+    ) {
+        Text(
+            text = stringResource(label),
+            style = MaterialTheme.typography.labelLarge,
+            color = color,
+            modifier = Modifier.padding(ButtonDefaults.ContentPadding),
+        )
     }
 }
 

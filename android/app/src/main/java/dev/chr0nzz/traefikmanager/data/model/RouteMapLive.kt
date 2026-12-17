@@ -17,6 +17,7 @@ data class LiveSummary(
     val p50: Double? = null,
     val p95: Double? = null,
     val topClients: List<Pair<String, Int>> = emptyList(),
+    val pq: PqShare = PqShare(),
 )
 
 data class CsVerdict(
@@ -143,6 +144,7 @@ object RouteMapLive {
             p50 = percentile(durations, 50),
             p95 = percentile(durations, 95),
             topClients = clients,
+            pq = TransportTls.pqShare(items.map { it.entry.tlsCurve }),
         )
     }
 

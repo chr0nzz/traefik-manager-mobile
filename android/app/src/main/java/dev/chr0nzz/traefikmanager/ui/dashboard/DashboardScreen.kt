@@ -28,6 +28,7 @@ import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.DoorFront
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.SwapHoriz
+import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -93,6 +94,7 @@ import androidx.compose.ui.res.pluralStringResource
 import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.ui.components.asString
 import dev.chr0nzz.traefikmanager.data.model.fmt
+import dev.chr0nzz.traefikmanager.data.model.UiText
 import androidx.compose.ui.text.style.TextDirection
 import dev.chr0nzz.traefikmanager.ui.components.rtlIsolated
 
@@ -298,6 +300,11 @@ fun DashboardScreen(
                             }
                         }
                     }
+                    if (state.pq.tls > 0) {
+                        item(span = { GridItemSpan(maxLineSpan) }, key = "pq") {
+                            PqDashCard(share = state.pq, lines = state.pqLines)
+                        }
+                    }
                     if (snapshot.entrypoints.isNotEmpty()) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             EntrypointsSection(snapshot.entrypoints)
@@ -404,6 +411,53 @@ private fun SignalCardView(
                 modifier = Modifier.padding(top = TmSpacing.xs),
             )
         }
+    }
+}
+
+@Composable
+private fun PqDashCard(share: dev.chr0nzz.traefikmanager.data.model.PqShare, lines: Int) {
+    val palette = LocalTmPalette.current
+    TmCard(modifier = Modifier.fillMaxWidth(), accent = if (share.classic > 0) TmStatus.Warn else null) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            SectionLabel(stringResource(R.string.pq_card_title), modifier = Modifier.weight(1f))
+            Icon(
+                imageVector = Icons.Outlined.VerifiedUser,
+                contentDescription = null,
+                tint = palette.purple,
+                modifier = Modifier.size(15.dp),
+            )
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = TmSpacing.xs),
+        ) {
+            Text(
+                text = "${share.percent ?: 0}%",
+                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            if (share.classic > 0) {
+                Text(
+                    text = "${share.classic.fmt()} ${stringResource(R.string.pq_flag_classic)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.yellow,
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.pq_ok_all),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.muted,
+                )
+            }
+        }
+        MonoText(
+            text = stringResource(R.string.pq_dashboard_sub, share.pq.fmt(), share.tls.fmt()) + UiText.SEPARATOR +
+                stringResource(R.string.pq_dashboard_lines, lines.fmt()),
+            modifier = Modifier.padding(top = TmSpacing.xs),
+        )
     }
 }
 
