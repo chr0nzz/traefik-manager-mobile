@@ -10,6 +10,8 @@ import kotlinx.serialization.json.contentOrNull
 data class TransportTlsGate(
     val versions: Boolean = false,
     val curves: Boolean = false,
+    val sans: Boolean = false,
+    val tcp: Boolean = false,
 )
 
 data class TransportTlsForm(
@@ -144,6 +146,8 @@ object TransportTls {
     fun gate(traefikVersion: String?, managerVersion: String?): TransportTlsGate {
         val manager = atLeast(managerVersion, 1, 16, 3)
         return TransportTlsGate(
+            sans = atLeast(traefikVersion, 3, 8, 0),
+            tcp = TcpTransport.supported(managerVersion),
             versions = manager && atLeast(traefikVersion, 3, 7, 0),
             curves = manager && (
                 atLeast(traefikVersion, 3, 8, 2) ||
