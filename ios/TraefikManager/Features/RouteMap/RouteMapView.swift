@@ -10,8 +10,12 @@ struct RouteMapView: View {
     @State private var focus: MapNode?
     @State private var editing: String?
     @State private var message: String?
+    @State private var live = LiveMapModel()
 
     private var routes: [Route] { app.routes.routes }
+    private var currentGraph: RouteMapGraph {
+        RouteMapBuilder.build(routes: routes, protocol: proto, provider: provider, entryPoint: entryPoint, query: query.trimmed)
+    }
     private var filtered: Bool { proto != nil || provider != nil || entryPoint != nil || !query.isEmpty }
 
     var body: some View {
@@ -29,8 +33,18 @@ struct RouteMapView: View {
                 }
             }
             .onChange(of: [proto, provider, entryPoint, query].map { $0 ?? "" }) { focus = nil }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if !graph.nodes.isEmpty { LiveBar(live: live) }
+            }
+            .task(id: "\(app.generation)-\(live.live)") {
+                guard live.live else { return }
+                await live.run(service: app.service, routes: { routes }, graph: { currentGraph })
+            }
+            .onChange(of: app.generation) { live.reset() }
             .sheet(item: $focus) { node in
-                NodeSheet(node: node, graph: graph) { routeId in
+                NodeSheet(node: node, graph: graph, live: live, onUnban: { id in
+                    Task { await live.unban(id, service: app.service) }
+                }) { routeId in
                     focus = nil
                     Task {
                         // The editor is presented from the shell, which can't present while this sheet is still leaving.
@@ -70,7 +84,12 @@ struct RouteMapView: View {
                 if filtered { Button("Clear filters", action: clearFilters) }
             }
         } else {
-            RouteMapCanvas(graph: graph, focusIds: focus.map { graph.connected($0.id) } ?? []) { node in
+            RouteMapCanvas(
+                graph: graph,
+                focusIds: focus.map { graph.connected($0.id) } ?? [],
+                pulses: live.live ? live.pulses : [],
+                heat: live.live ? live.heat : [:]
+            ) { node in
                 focus = node?.id == focus?.id ? nil : node
             }
             .ignoresSafeArea(edges: .bottom)
@@ -109,10 +128,57 @@ struct RouteMapView: View {
     }
 }
 
+struct LiveBar: View {
+    let live: LiveMapModel
+
+    var body: some View {
+        HStack(spacing: Spacing.md) {
+            if live.live && live.missing {
+                Text("Live traffic needs the access log. Set it up on the Logs tab.")
+                    .font(.caption.monospaced())
+                    .foregroundStyle(Palette.yellow)
+                    .lineLimit(2)
+                Spacer(minLength: 0)
+            } else {
+                let ready = live.live && live.ready
+                stat("req/s", ready ? String(format: "%.1f", live.rps) : "-")
+                stat("errors", ready ? String(live.errors) : "-")
+                stat("blocked", ready ? String(live.blocked) : "-")
+                Spacer(minLength: 0)
+            }
+            Button { live.toggle() } label: {
+                HStack(spacing: 6) {
+                    Circle().fill(live.live ? Palette.green : Palette.muted).frame(width: 7, height: 7)
+                    Text(live.live ? LocalizedStringKey("Live") : LocalizedStringKey("Paused")).font(.caption.monospaced())
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(Palette.bg, in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Palette.border, lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Show live traffic from the access log")
+        }
+        .padding(.horizontal, Spacing.lg)
+        .padding(.vertical, Spacing.xs)
+        .background(Palette.bg)
+    }
+
+    private func stat(_ label: LocalizedStringKey, _ value: String) -> some View {
+        HStack(spacing: 4) {
+            Text(label).foregroundStyle(Palette.muted)
+            Text(value).fontWeight(.semibold).foregroundStyle(Palette.text)
+        }
+        .font(.caption.monospaced())
+    }
+}
+
 /// Draws the graph and handles pinch, pan and taps. Port of `RouteMapCanvas`.
 struct RouteMapCanvas: View {
     let graph: RouteMapGraph
     let focusIds: Set<String>
+    var pulses: [LivePulse] = []
+    var heat: [MapEdge: Int] = [:]
     let onTap: (MapNode?) -> Void
 
     @State private var zoom: CGFloat = 1
@@ -129,10 +195,13 @@ struct RouteMapCanvas: View {
                 x: max((proxy.size.width - graph.width * scale) / 2, 0) + pan.width,
                 y: max((proxy.size.height - graph.height * scale) / 2, 0) + pan.height
             )
-            Canvas { context, _ in
-                context.translateBy(x: origin.x, y: origin.y)
-                context.scaleBy(x: scale, y: scale)
-                draw(into: &context)
+            TimelineView(.animation(paused: pulses.isEmpty)) { timeline in
+                let now = timeline.date.timeIntervalSince1970 * 1000
+                Canvas { context, _ in
+                    context.translateBy(x: origin.x, y: origin.y)
+                    context.scaleBy(x: scale, y: scale)
+                    draw(into: &context, now: now)
+                }
             }
             .contentShape(Rectangle())
             .gesture(
@@ -177,6 +246,7 @@ struct RouteMapCanvas: View {
 
     private func accent(_ node: MapNode) -> Color {
         switch node.kind {
+        case .client: Palette.blue
         case .entryPoint: Palette.teal
         case .route:
             switch node.route?.protocol.lowercased() {
@@ -190,7 +260,26 @@ struct RouteMapCanvas: View {
         }
     }
 
-    private func draw(into context: inout GraphicsContext) {
+    private func pulseColour(_ kind: LiveKind) -> Color {
+        switch kind {
+        case .ok: Palette.blue
+        case .blocked, .error: Palette.red
+        case .rejected: Palette.orange
+        case .unmatched: Palette.muted
+        }
+    }
+
+    private func edgePoint(_ from: MapNode, _ to: MapNode, _ t: CGFloat) -> CGPoint {
+        let x0 = from.x + from.width, y0 = from.centreY, x3 = to.x, y3 = to.centreY
+        let control = (x3 - x0) / 2
+        let x1 = x0 + control, x2 = x3 - control
+        let u = 1 - t
+        let x = u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3
+        let y = u * u * u * y0 + 3 * u * u * t * y0 + 3 * u * t * t * y3 + t * t * t * y3
+        return CGPoint(x: x, y: y)
+    }
+
+    private func draw(into context: inout GraphicsContext, now: Double) {
         let byId = graph.byId
         for edge in graph.edges {
             guard let from = byId[edge.from], let to = byId[edge.to] else { continue }
@@ -202,14 +291,42 @@ struct RouteMapCanvas: View {
             var path = Path()
             path.move(to: start)
             path.addCurve(to: end, control1: CGPoint(x: start.x + control, y: start.y), control2: CGPoint(x: end.x - control, y: end.y))
+            let traffic = heat[edge] ?? 0
             context.stroke(
                 path,
-                with: .color(lit ? colour.opacity(to.kind == .service ? 0.5 : 0.6) : Palette.border.opacity(0.2)),
-                lineWidth: 1.5
+                with: .color(lit ? colour.opacity(traffic > 0 ? 0.85 : to.kind == .service ? 0.5 : 0.6) : Palette.border.opacity(0.2)),
+                lineWidth: traffic > 0 ? min(5, 1.5 + log2(1 + CGFloat(traffic)) * 0.7) : 1.5
             )
+        }
+        var flashes: [String: Color] = [:]
+        for pulse in pulses {
+            let elapsed = now - pulse.startAt
+            guard elapsed >= 0 else { continue }
+            let segments = Double(pulse.hops.count - 1)
+            let colour = pulseColour(pulse.kind)
+            if elapsed >= segments * RouteMapLive.hopMs {
+                if elapsed < segments * RouteMapLive.hopMs + RouteMapLive.flashMs, pulse.kind != .ok, pulse.kind != .unmatched {
+                    flashes[pulse.hops[pulse.hops.count - 1]] = colour
+                }
+                continue
+            }
+            let index = Int(elapsed / RouteMapLive.hopMs)
+            guard let from = byId[pulse.hops[index]], let to = byId[pulse.hops[index + 1]] else { continue }
+            let point = edgePoint(from, to, CGFloat(elapsed.truncatingRemainder(dividingBy: RouteMapLive.hopMs) / RouteMapLive.hopMs))
+            if pulse.kind == .error {
+                let dot = CGRect(x: point.x - 3.4, y: point.y - 3.4, width: 6.8, height: 6.8)
+                context.fill(Circle().path(in: dot), with: .color(Palette.card))
+                context.stroke(Circle().path(in: dot), with: .color(colour), lineWidth: 1.5)
+            } else {
+                context.fill(Circle().path(in: CGRect(x: point.x - 6, y: point.y - 6, width: 12, height: 12)), with: .color(colour.opacity(0.25)))
+                context.fill(Circle().path(in: CGRect(x: point.x - 3.2, y: point.y - 3.2, width: 6.4, height: 6.4)), with: .color(colour))
+            }
         }
         for node in graph.nodes {
             drawNode(node, lit: focusIds.isEmpty || focusIds.contains(node.id), into: &context)
+            if let colour = flashes[node.id] {
+                context.stroke(RoundedRectangle(cornerRadius: 11).path(in: node.frame.insetBy(dx: -2, dy: -2)), with: .color(colour), lineWidth: 2)
+            }
         }
     }
 
@@ -254,7 +371,7 @@ struct RouteMapCanvas: View {
         case .route: node.route?.protocol.uppercased() ?? "HTTP"
         case .group: node.members.count.fmt
         case .middleware: node.uses > 1 ? "\(node.uses)×" : nil
-        case .service, .entryPoint: nil
+        case .service, .entryPoint, .client: nil
         }
     }
 
@@ -279,6 +396,12 @@ struct RouteMapCanvas: View {
             for (dx, dy) in [(0.0, 0.0), (6, 0), (0, 6), (6, 6)] {
                 context.stroke(Path(CGRect(x: left + dx, y: centreY - 6 + dy, width: 4.5, height: 4.5)), with: .color(colour), style: style)
             }
+        case .client:
+            context.stroke(Circle().path(in: CGRect(x: left, y: centreY - 5.5, width: 11, height: 11)), with: .color(colour), style: style)
+            var line = Path()
+            line.move(to: CGPoint(x: left, y: centreY))
+            line.addLine(to: CGPoint(x: left + 11, y: centreY))
+            context.stroke(line, with: .color(colour), lineWidth: 1)
         case .route:
             break
         }
@@ -304,7 +427,10 @@ struct RouteMapCanvas: View {
 private struct NodeSheet: View {
     let node: MapNode
     let graph: RouteMapGraph
+    let live: LiveMapModel
+    let onUnban: (Int64) -> Void
     let onEdit: (String) -> Void
+    @State private var confirm: (ip: String, id: Int64)?
 
     var body: some View {
         let feeds = graph.edges.filter { $0.to == node.id }.compactMap { graph.byId[$0.from] }
@@ -318,6 +444,12 @@ private struct NodeSheet: View {
                 VStack(alignment: .leading, spacing: Spacing.md) {
                     Card(spacing: 0) {
                         switch node.kind {
+                        case .client:
+                            Text("Every request that reached Traefik, read from the access log.")
+                                .font(.footnote)
+                                .foregroundStyle(Palette.muted)
+                                .padding(.vertical, Spacing.sm)
+                            DetailRow(label: String(localized: "Entry points"), value: serves.map(\.label).joined(separator: ", ").ifEmpty(none), last: true)
                         case .route:
                             let route = node.route
                             DetailRow(label: String(localized: "Protocol"), value: (route?.protocol.uppercased()).flatMap { $0.isEmpty ? nil : $0 } ?? "HTTP")
@@ -331,6 +463,12 @@ private struct NodeSheet: View {
                             DetailRow(label: String(localized: "Service"), value: route.map { RouteDetailView.shortName($0.serviceName) }?.ifEmpty(none) ?? none, mono: true)
                             DetailRow(label: String(localized: "Provider"), value: route?.provider.ifEmpty("file") ?? "file", last: true)
                         case .middleware:
+                            if RouteMapLive.isCrowdSec(node.label) {
+                                Text("CrowdSec bouncer. Requests from banned addresses stop here.")
+                                    .font(.footnote)
+                                    .foregroundStyle(Palette.muted)
+                                    .padding(.vertical, Spacing.sm)
+                            }
                             DetailRow(label: String(localized: "Used by"), value: String(localized: "\(routeCount) routes", locale: NumberFormat.locale))
                             DetailRow(label: String(localized: "Routers"), value: feeds.map(\.label).joined(separator: ", ").ifEmpty(none), last: true)
                         case .service:
@@ -354,6 +492,7 @@ private struct NodeSheet: View {
                             )
                         }
                     }
+                    if node.kind != .group { liveSection }
                     if node.kind == .route, let route = node.route, route.isFileRoute {
                         Button { onEdit(route.id) } label: {
                             Text("Edit route").frame(maxWidth: .infinity)
@@ -364,6 +503,17 @@ private struct NodeSheet: View {
                 .padding(Spacing.lg)
             }
             .background(Palette.bg)
+            .confirmationDialog(
+                confirm.map { String(localized: "Unban \($0.ip)?") } ?? "",
+                isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
+                titleVisibility: .visible,
+                presenting: confirm
+            ) { target in
+                Button("Unban", role: .destructive) { onUnban(target.id) }
+                Button("Cancel", role: .cancel) {}
+            } message: { target in
+                Text("CrowdSec decision \(target.id) is deleted and the address can reach your routes again.")
+            }
             .navigationTitle(node.label)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -377,8 +527,93 @@ private struct NodeSheet: View {
         }
     }
 
+    @ViewBuilder
+    private var liveSection: some View {
+        if !live.live {
+            Text("Live traffic is paused.").font(.footnote).foregroundStyle(Palette.muted)
+        } else if live.missing {
+            Text("Live traffic needs the access log. Set it up on the Logs tab.").font(.footnote).foregroundStyle(Palette.muted)
+        } else {
+            let sum = live.summary(for: node.id, graph: graph)
+            sectionLabel("Last 5 minutes")
+            Card(spacing: 0) {
+                DetailRow(label: String(localized: "Requests"), value: sum.requests.fmt)
+                DetailRow(label: String(localized: "Errors"), value: sum.requests == 0 ? "0%" : "\(sum.errors * 100 / sum.requests)%")
+                DetailRow(label: "p50", value: Self.ms(sum.p50))
+                DetailRow(label: "p95", value: Self.ms(sum.p95), last: sum.blocked == 0 && sum.stopped == 0)
+                if sum.blocked > 0 { DetailRow(label: String(localized: "blocked"), value: sum.blocked.fmt, last: sum.stopped == 0) }
+                if sum.stopped > 0 { DetailRow(label: String(localized: "Stopped"), value: sum.stopped.fmt, last: true) }
+            }
+            if !sum.topClients.isEmpty && [.client, .entryPoint, .middleware].contains(node.kind) {
+                sectionLabel("Top clients")
+                Card(spacing: 0) {
+                    ForEach(Array(sum.topClients.enumerated()), id: \.offset) { i, client in
+                        DetailRow(label: client.0, value: client.1.fmt, mono: true, last: i == sum.topClients.count - 1)
+                    }
+                }
+            }
+            let blocked = live.recentlyBlocked(for: node.id, graph: graph)
+            if !blocked.isEmpty && [.client, .middleware, .route].contains(node.kind) {
+                sectionLabel("Recently blocked")
+                Card(spacing: Spacing.xs) {
+                    ForEach(blocked) { item in
+                        let verdict = live.verdicts[item.entry.ip]
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.entry.ip).font(.footnote.monospaced())
+                                Text([verdict.map { String($0.scenario.split(separator: "/").last ?? "") } ?? "", item.entry.path].filter { !$0.isEmpty }.joined(separator: "  "))
+                                    .font(.caption2.monospaced())
+                                    .foregroundStyle(Palette.red)
+                                    .lineLimit(1)
+                            }
+                            Spacer()
+                            if let verdict, verdict.banned, let id = verdict.id {
+                                Button("Unban") { confirm = (item.entry.ip, id) }
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.small)
+                                    .disabled(live.unbanning != nil)
+                            }
+                        }
+                    }
+                }
+                if let error = live.unbanError { Text(error).font(.footnote).foregroundStyle(Palette.red) }
+            }
+            let recent = live.recent(for: node.id, graph: graph)
+            sectionLabel("Recent requests")
+            if recent.isEmpty {
+                Text("No requests in this window yet.").font(.footnote).foregroundStyle(Palette.muted)
+            } else {
+                Card(spacing: Spacing.xs) {
+                    ForEach(recent) { item in
+                        HStack(spacing: Spacing.sm) {
+                            Text(String(item.entry.status)).foregroundStyle(item.entry.status >= 500 ? Palette.red : item.entry.status >= 400 ? Palette.orange : Palette.green)
+                            Text(item.entry.method).foregroundStyle(Palette.muted)
+                            Text(item.entry.path.isEmpty ? "/" : item.entry.path)
+                                .foregroundStyle(item.kind == .blocked ? Palette.red : Palette.text)
+                                .lineLimit(1)
+                                .truncationMode(.middle)
+                            Spacer(minLength: 0)
+                            Text(item.entry.duration).foregroundStyle(Palette.muted)
+                        }
+                        .font(.caption.monospaced())
+                    }
+                }
+            }
+        }
+    }
+
+    private func sectionLabel(_ text: LocalizedStringKey) -> some View {
+        Text(text).font(.caption2.monospaced()).textCase(.uppercase).foregroundStyle(Palette.muted)
+    }
+
+    private static func ms(_ value: Double?) -> String {
+        guard let value else { return "-" }
+        return value >= 1000 ? String(format: "%.2fs", value / 1000) : "\(Int(value))ms"
+    }
+
     private var kindLabel: String {
         switch node.kind {
+        case .client: String(localized: "Internet")
         case .entryPoint: String(localized: "Entry point")
         case .route: String(localized: "Router")
         case .group: String(localized: "Provider")
