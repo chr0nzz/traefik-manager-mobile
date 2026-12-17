@@ -1,6 +1,6 @@
 package dev.chr0nzz.traefikmanager.data.model
 
-enum class MapNodeKind { EntryPoint, Route, Group, Middleware, Service }
+enum class MapNodeKind { Client, EntryPoint, Route, Group, Middleware, Service }
 
 data class MapNode(
     val id: String,
@@ -61,6 +61,7 @@ data class RouteMapGraph(
 
 object RouteMapBuilder {
     const val COLLAPSE_MIN = 6
+    const val CLIENT_ID = "client:internet"
 
     private const val COLUMN_GAP = 92f
     private const val ROW_GAP = 16f
@@ -111,8 +112,11 @@ object RouteMapBuilder {
             .filterValues { it.size >= COLLAPSE_MIN }
         val collapsedIds = collapsed.values.flatten().map { it.id }.toSet()
 
-        wanted.flatMap { it.entryPointNames }.distinct().forEach { name ->
+        val entryNames = wanted.flatMap { it.entryPointNames }.distinct()
+        if (entryNames.isNotEmpty()) add(MapNode(CLIENT_ID, MapNodeKind.Client, "clients"))
+        entryNames.forEach { name ->
             add(MapNode("ep:$name", MapNodeKind.EntryPoint, name))
+            link(CLIENT_ID, "ep:$name")
         }
 
         collapsed.forEach { (name, members) ->
@@ -201,6 +205,7 @@ object RouteMapBuilder {
     }
 
     private fun columnOf(kind: MapNodeKind): Int = when (kind) {
+        MapNodeKind.Client -> -1
         MapNodeKind.EntryPoint -> 0
         MapNodeKind.Route, MapNodeKind.Group -> 1
         MapNodeKind.Middleware -> 2
