@@ -61,7 +61,7 @@ private struct TabShell: View {
             ForEach(primary) { destination in
                 NavigationStack {
                     DestinationView(destination: destination)
-                        .toolbar { ToolbarItem(placement: .topBarLeading) { ServerSwitcher(compact: true) } }
+                        .toolbar { if app.servers.count > 1 { ToolbarItem(placement: .topBarLeading) { ServerSwitcher(compact: true) } } }
                 }
                 .id("\(destination.id)-\(app.generation)")
                 .tabItem { Label(destination.label, systemImage: destination.systemImage) }
@@ -71,7 +71,7 @@ private struct TabShell: View {
 
             NavigationStack(path: $morePath) {
                 MoreList(destinations: destinations.filter { !$0.primary })
-                    .toolbar { ToolbarItem(placement: .topBarLeading) { ServerSwitcher(compact: true) } }
+                    .toolbar { if app.servers.count > 1 { ToolbarItem(placement: .topBarLeading) { ServerSwitcher(compact: true) } } }
             }
             .id("more-\(app.generation)")
             .tabItem { Label("More", systemImage: "ellipsis.circle") }
@@ -135,8 +135,10 @@ private struct SidebarShell: View {
 
         NavigationSplitView {
             List(selection: selection) {
-                Section {
-                    ServerSwitcher()
+                if app.servers.count > 1 {
+                    Section {
+                        ServerSwitcher()
+                    }
                 }
                 ForEach(DestinationSection.allCases) { section in
                     let items = destinations.filter { $0.section == section }
