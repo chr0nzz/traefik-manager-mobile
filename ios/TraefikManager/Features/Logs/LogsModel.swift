@@ -5,7 +5,7 @@ let logLineSteps = [100, 200, 500, 1000]
 
 /// Tap-to-filter dimensions, port of `LogFacet`.
 enum LogFacet: String, CaseIterable, Identifiable {
-    case status, method, domain, path, ip, ipClass = "ipclass", service, router, provider, duration = "dur"
+    case status, method, domain, path, ip, ipClass = "ipclass", service, router, provider, duration = "dur", pq
 
     var id: String { rawValue }
 
@@ -21,6 +21,7 @@ enum LogFacet: String, CaseIterable, Identifiable {
         case .router: String(localized: "router")
         case .provider: String(localized: "provider")
         case .duration: String(localized: "dur")
+        case .pq: String(localized: "key exchange")
         }
     }
 
@@ -37,6 +38,8 @@ enum LogFacet: String, CaseIterable, Identifiable {
         case .provider: LogParser.providerOf(entry.service.ifEmpty(entry.router)) == value
         case .duration:
             entry.durMs == nil ? false : value == "held" ? entry.heldOpen : !entry.heldOpen && LogParser.durBand(entry.durMs) == value
+        case .pq:
+            !entry.tlsCurve.isEmpty && (value == "pq") == TransportTls.isPqCurve(entry.tlsCurve)
         }
     }
 

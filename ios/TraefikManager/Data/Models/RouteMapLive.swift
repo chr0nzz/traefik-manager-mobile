@@ -18,6 +18,7 @@ struct LiveSummary: Equatable {
     var p50: Double?
     var p95: Double?
     var topClients: [(String, Int)] = []
+    var pq = PqShare()
 
     static func == (lhs: LiveSummary, rhs: LiveSummary) -> Bool {
         lhs.requests == rhs.requests && lhs.errors == rhs.errors && lhs.blocked == rhs.blocked && lhs.stopped == rhs.stopped
@@ -160,7 +161,8 @@ enum RouteMapLive {
             stopped: items.filter { $0.kind == .rejected }.count,
             p50: percentile(durations, 50),
             p95: percentile(durations, 95),
-            topClients: clients.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.prefix(5).map { ($0.key, $0.value) }
+            topClients: clients.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.prefix(5).map { ($0.key, $0.value) },
+            pq: TransportTls.pqShare(items.map(\.entry.tlsCurve))
         )
     }
 

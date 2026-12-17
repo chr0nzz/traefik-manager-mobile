@@ -540,7 +540,10 @@ private struct NodeSheet: View {
                 DetailRow(label: String(localized: "Requests"), value: sum.requests.fmt)
                 DetailRow(label: String(localized: "Errors"), value: sum.requests == 0 ? "0%" : "\(sum.errors * 100 / sum.requests)%")
                 DetailRow(label: "p50", value: Self.ms(sum.p50))
-                DetailRow(label: "p95", value: Self.ms(sum.p95), last: sum.blocked == 0 && sum.stopped == 0)
+                DetailRow(label: "p95", value: Self.ms(sum.p95), last: sum.pq.tls == 0 && sum.blocked == 0 && sum.stopped == 0)
+                if let pct = sum.pq.percent {
+                    DetailRow(label: String(localized: "post-quantum"), value: "\(pct)%", last: sum.blocked == 0 && sum.stopped == 0)
+                }
                 if sum.blocked > 0 { DetailRow(label: String(localized: "blocked"), value: sum.blocked.fmt, last: sum.stopped == 0) }
                 if sum.stopped > 0 { DetailRow(label: String(localized: "Stopped"), value: sum.stopped.fmt, last: true) }
             }
