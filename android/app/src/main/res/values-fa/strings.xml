@@ -2305,4 +2305,23 @@
     <string name="tcp_transport_error_sni">نام سرور بک‌اند باید نام میزبان باشد، دریافت شد %1$s</string>
     <string name="tcp_transport_error_san">نام‌های گواهی بک‌اند باید نام میزبان یا URI باشند، دریافت شد %1$s</string>
     <string name="logs_tls_curve">منحنی TLS</string>
+    <string name="pq_card_title">پساکوانتومی</string>
+    <string name="pq_card_sub">%1$s از %2$s درخواست TLS</string>
+    <string name="pq_flag_classic">کلاسیک</string>
+    <string name="pq_ok_all">همه پساکوانتومی</string>
+    <string name="pq_card_none_json">فقط گزارش دسترسی JSON تبادل کلید را ثبت می‌کند.</string>
+    <string name="pq_card_none_curve">این خطوط TLSCurve ندارند. Traefik از نسخه 3.8.3 آن را می‌نویسد.</string>
+    <string name="pq_card_none_tls">در این بازه هیچ درخواست TLS وجود ندارد.</string>
+    <string name="pq_classic_routers">کلاسیک: %1$s</string>
+    <string name="pq_dashboard_sub">%1$s از %2$s درخواست TLS از تبادل کلید پساکوانتومی استفاده کردند</string>
+    <string name="pq_dashboard_lines">آخرین %1$s خط گزارش</string>
+    <string name="pq_class_strict">فقط پساکوانتومی</string>
+    <string name="pq_class_preferred">ترجیح پساکوانتومی</string>
+    <string name="pq_class_classic">فقط کلاسیک</string>
+    <string name="pq_class_default">پیش‌فرض Traefik</string>
+    <string name="pq_preset_compatible">پساکوانتومی (سازگار)</string>
+    <string name="pq_strict_confirm">بک‌اندهای بدون TLS 1.3 و تبادل کلید پساکوانتومی رد می‌شوند و مسیرهایشان از کار می‌افتد.</string>
+    <string name="pq_apply">اعمال</string>
+    <string name="routemap_pq">پساکوانتومی</string>
+    <string name="logs_facet_pq">تبادل کلید</string>
 </resources>

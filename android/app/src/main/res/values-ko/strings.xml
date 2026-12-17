@@ -2194,4 +2194,23 @@
     <string name="tcp_transport_error_sni">백엔드 서버 이름은 호스트 이름이어야 합니다. 받은 값: %1$s</string>
     <string name="tcp_transport_error_san">백엔드 인증서 이름은 호스트 이름 또는 URI여야 합니다. 받은 값: %1$s</string>
     <string name="logs_tls_curve">TLS 곡선</string>
+    <string name="pq_card_title">포스트 양자</string>
+    <string name="pq_card_sub">TLS 요청 %2$s개 중 %1$s개</string>
+    <string name="pq_flag_classic">기존 방식</string>
+    <string name="pq_ok_all">모두 포스트 양자</string>
+    <string name="pq_card_none_json">키 교환은 JSON 액세스 로그에만 기록됩니다.</string>
+    <string name="pq_card_none_curve">이 줄에는 TLSCurve가 없습니다. Traefik은 3.8.3부터 기록합니다.</string>
+    <string name="pq_card_none_tls">이 기간에 TLS 요청이 없습니다.</string>
+    <string name="pq_classic_routers">기존 방식: %1$s</string>
+    <string name="pq_dashboard_sub">TLS 요청 %2$s개 중 %1$s개가 포스트 양자 키 교환을 사용함</string>
+    <string name="pq_dashboard_lines">최근 로그 %1$s줄</string>
+    <string name="pq_class_strict">포스트 양자만</string>
+    <string name="pq_class_preferred">포스트 양자 우선</string>
+    <string name="pq_class_classic">기존 방식만</string>
+    <string name="pq_class_default">Traefik 기본값</string>
+    <string name="pq_preset_compatible">포스트 양자 (호환)</string>
+    <string name="pq_strict_confirm">TLS 1.3과 포스트 양자 키 교환을 지원하지 않는 백엔드는 거부되어 해당 라우트가 작동하지 않습니다.</string>
+    <string name="pq_apply">적용</string>
+    <string name="routemap_pq">포스트 양자</string>
+    <string name="logs_facet_pq">키 교환</string>
 </resources>

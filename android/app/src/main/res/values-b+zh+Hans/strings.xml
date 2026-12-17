@@ -2194,4 +2194,23 @@
     <string name="tcp_transport_error_sni">后端服务器名称必须是主机名，收到 %1$s</string>
     <string name="tcp_transport_error_san">后端证书名称必须是主机名或 URI，收到 %1$s</string>
     <string name="logs_tls_curve">TLS 曲线</string>
+    <string name="pq_card_title">后量子</string>
+    <string name="pq_card_sub">%2$s 个 TLS 请求中的 %1$s 个</string>
+    <string name="pq_flag_classic">传统</string>
+    <string name="pq_ok_all">全部为后量子</string>
+    <string name="pq_card_none_json">只有 JSON 访问日志会记录密钥交换。</string>
+    <string name="pq_card_none_curve">这些行没有 TLSCurve。Traefik 从 3.8.3 起写入它。</string>
+    <string name="pq_card_none_tls">此时段内没有 TLS 请求。</string>
+    <string name="pq_classic_routers">传统：%1$s</string>
+    <string name="pq_dashboard_sub">%2$s 个 TLS 请求中有 %1$s 个使用了后量子密钥交换</string>
+    <string name="pq_dashboard_lines">最近 %1$s 行日志</string>
+    <string name="pq_class_strict">仅后量子</string>
+    <string name="pq_class_preferred">优先后量子</string>
+    <string name="pq_class_classic">仅传统</string>
+    <string name="pq_class_default">Traefik 默认</string>
+    <string name="pq_preset_compatible">后量子（兼容）</string>
+    <string name="pq_strict_confirm">不支持 TLS 1.3 和后量子密钥交换的后端会被拒绝，其路由将停止工作。</string>
+    <string name="pq_apply">应用</string>
+    <string name="routemap_pq">后量子</string>
+    <string name="logs_facet_pq">密钥交换</string>
 </resources>

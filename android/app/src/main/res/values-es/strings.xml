@@ -2416,4 +2416,23 @@
     <string name="tcp_transport_error_sni">El nombre del servidor backend debe ser un nombre de host, se recibió %1$s</string>
     <string name="tcp_transport_error_san">Los nombres del certificado del backend deben ser nombres de host o URI, se recibió %1$s</string>
     <string name="logs_tls_curve">Curva TLS</string>
+    <string name="pq_card_title">Poscuántico</string>
+    <string name="pq_card_sub">%1$s de %2$s solicitudes TLS</string>
+    <string name="pq_flag_classic">clásico</string>
+    <string name="pq_ok_all">todo poscuántico</string>
+    <string name="pq_card_none_json">Solo el registro de acceso JSON guarda el intercambio de claves.</string>
+    <string name="pq_card_none_curve">Estas líneas no tienen TLSCurve. Traefik lo escribe desde la 3.8.3.</string>
+    <string name="pq_card_none_tls">No hay solicitudes TLS en este periodo.</string>
+    <string name="pq_classic_routers">Clásico: %1$s</string>
+    <string name="pq_dashboard_sub">%1$s de %2$s solicitudes TLS usaron un intercambio de claves poscuántico</string>
+    <string name="pq_dashboard_lines">últimas %1$s líneas del registro</string>
+    <string name="pq_class_strict">Solo poscuántico</string>
+    <string name="pq_class_preferred">Poscuántico preferido</string>
+    <string name="pq_class_classic">Solo clásico</string>
+    <string name="pq_class_default">Predeterminado de Traefik</string>
+    <string name="pq_preset_compatible">Poscuántico (compatible)</string>
+    <string name="pq_strict_confirm">Los backends sin TLS 1.3 ni intercambio de claves poscuántico se rechazan y sus rutas dejan de funcionar.</string>
+    <string name="pq_apply">Aplicar</string>
+    <string name="routemap_pq">poscuántico</string>
+    <string name="logs_facet_pq">intercambio de claves</string>
 </resources>

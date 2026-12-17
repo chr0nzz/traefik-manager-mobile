@@ -2416,4 +2416,23 @@
     <string name="tcp_transport_error_sni">Le nom du serveur backend doit être un nom d\'hôte, reçu %1$s</string>
     <string name="tcp_transport_error_san">Les noms du certificat du backend doivent être des noms d\'hôte ou des URI, reçu %1$s</string>
     <string name="logs_tls_curve">Courbe TLS</string>
+    <string name="pq_card_title">Post-quantique</string>
+    <string name="pq_card_sub">%1$s sur %2$s requêtes TLS</string>
+    <string name="pq_flag_classic">classique</string>
+    <string name="pq_ok_all">tout post-quantique</string>
+    <string name="pq_card_none_json">Seul le journal d’accès JSON enregistre l’échange de clés.</string>
+    <string name="pq_card_none_curve">Ces lignes n’ont pas de TLSCurve. Traefik l’écrit à partir de la 3.8.3.</string>
+    <string name="pq_card_none_tls">Aucune requête TLS dans cette période.</string>
+    <string name="pq_classic_routers">Classique : %1$s</string>
+    <string name="pq_dashboard_sub">%1$s sur %2$s requêtes TLS ont utilisé un échange de clés post-quantique</string>
+    <string name="pq_dashboard_lines">%1$s dernières lignes du journal</string>
+    <string name="pq_class_strict">Post-quantique uniquement</string>
+    <string name="pq_class_preferred">Post-quantique en priorité</string>
+    <string name="pq_class_classic">Classique uniquement</string>
+    <string name="pq_class_default">Valeurs par défaut de Traefik</string>
+    <string name="pq_preset_compatible">Post-quantique (compatible)</string>
+    <string name="pq_strict_confirm">Les backends sans TLS 1.3 ni échange de clés post-quantique sont refusés et leurs routes cessent de fonctionner.</string>
+    <string name="pq_apply">Appliquer</string>
+    <string name="routemap_pq">post-quantique</string>
+    <string name="logs_facet_pq">échange de clés</string>
 </resources>

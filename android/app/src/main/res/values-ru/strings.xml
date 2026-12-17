@@ -2473,4 +2473,23 @@
     <string name="tcp_transport_error_sni">Имя backend-сервера должно быть именем хоста, получено %1$s</string>
     <string name="tcp_transport_error_san">Имена сертификата бэкенда должны быть именами хостов или URI, получено %1$s</string>
     <string name="logs_tls_curve">Кривая TLS</string>
+    <string name="pq_card_title">Постквантовое</string>
+    <string name="pq_card_sub">%1$s из %2$s TLS-запросов</string>
+    <string name="pq_flag_classic">классический</string>
+    <string name="pq_ok_all">всё постквантовое</string>
+    <string name="pq_card_none_json">Обмен ключами записывает только журнал доступа в формате JSON.</string>
+    <string name="pq_card_none_curve">В этих строках нет TLSCurve. Traefik пишет его начиная с 3.8.3.</string>
+    <string name="pq_card_none_tls">За этот период нет TLS-запросов.</string>
+    <string name="pq_classic_routers">Классический: %1$s</string>
+    <string name="pq_dashboard_sub">%1$s из %2$s TLS-запросов использовали постквантовый обмен ключами</string>
+    <string name="pq_dashboard_lines">последние строки журнала: %1$s</string>
+    <string name="pq_class_strict">Только постквантовое</string>
+    <string name="pq_class_preferred">Предпочтительно постквантовое</string>
+    <string name="pq_class_classic">Только классическое</string>
+    <string name="pq_class_default">По умолчанию в Traefik</string>
+    <string name="pq_preset_compatible">Постквантовое (совместимое)</string>
+    <string name="pq_strict_confirm">Бэкенды без TLS 1.3 и постквантового обмена ключами отклоняются, и их маршруты перестают работать.</string>
+    <string name="pq_apply">Применить</string>
+    <string name="routemap_pq">постквантовое</string>
+    <string name="logs_facet_pq">обмен ключами</string>
 </resources>

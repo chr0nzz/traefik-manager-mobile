@@ -2305,4 +2305,23 @@
     <string name="tcp_transport_error_sni">De backend-servernaam moet een hostnaam zijn, ontvangen: %1$s</string>
     <string name="tcp_transport_error_san">Backend-certificaatnamen moeten hostnamen of URI\'s zijn, ontvangen: %1$s</string>
     <string name="logs_tls_curve">TLS-curve</string>
+    <string name="pq_card_title">Post-kwantum</string>
+    <string name="pq_card_sub">%1$s van %2$s TLS-verzoeken</string>
+    <string name="pq_flag_classic">klassiek</string>
+    <string name="pq_ok_all">alles post-kwantum</string>
+    <string name="pq_card_none_json">Alleen het JSON-toegangslog legt de sleuteluitwisseling vast.</string>
+    <string name="pq_card_none_curve">Deze regels hebben geen TLSCurve. Traefik schrijft het vanaf 3.8.3.</string>
+    <string name="pq_card_none_tls">Geen TLS-verzoeken in deze periode.</string>
+    <string name="pq_classic_routers">Klassiek: %1$s</string>
+    <string name="pq_dashboard_sub">%1$s van %2$s TLS-verzoeken gebruikten een post-kwantum sleuteluitwisseling</string>
+    <string name="pq_dashboard_lines">laatste %1$s logregels</string>
+    <string name="pq_class_strict">Alleen post-kwantum</string>
+    <string name="pq_class_preferred">Post-kwantum voorkeur</string>
+    <string name="pq_class_classic">Alleen klassiek</string>
+    <string name="pq_class_default">Traefik-standaard</string>
+    <string name="pq_preset_compatible">Post-kwantum (compatibel)</string>
+    <string name="pq_strict_confirm">Backends zonder TLS 1.3 en post-kwantum sleuteluitwisseling worden geweigerd, waardoor hun routes stoppen.</string>
+    <string name="pq_apply">Toepassen</string>
+    <string name="routemap_pq">post-kwantum</string>
+    <string name="logs_facet_pq">sleuteluitwisseling</string>
 </resources>

@@ -2305,4 +2305,23 @@
     <string name="tcp_transport_error_sni">Backend-servernavnet skal være et værtsnavn, fik %1$s</string>
     <string name="tcp_transport_error_san">Navne på backendens certifikat skal være værtsnavne eller URI\'er, fik %1$s</string>
     <string name="logs_tls_curve">TLS-kurve</string>
+    <string name="pq_card_title">Post-kvante</string>
+    <string name="pq_card_sub">%1$s af %2$s TLS-forespørgsler</string>
+    <string name="pq_flag_classic">klassisk</string>
+    <string name="pq_ok_all">alt post-kvante</string>
+    <string name="pq_card_none_json">Kun JSON-adgangsloggen registrerer nøgleudvekslingen.</string>
+    <string name="pq_card_none_curve">Disse linjer har ingen TLSCurve. Traefik skriver den fra 3.8.3.</string>
+    <string name="pq_card_none_tls">Ingen TLS-forespørgsler i denne periode.</string>
+    <string name="pq_classic_routers">Klassisk: %1$s</string>
+    <string name="pq_dashboard_sub">%1$s af %2$s TLS-forespørgsler brugte en post-kvante nøgleudveksling</string>
+    <string name="pq_dashboard_lines">sidste %1$s loglinjer</string>
+    <string name="pq_class_strict">Kun post-kvante</string>
+    <string name="pq_class_preferred">Post-kvante foretrukket</string>
+    <string name="pq_class_classic">Kun klassisk</string>
+    <string name="pq_class_default">Traefik-standard</string>
+    <string name="pq_preset_compatible">Post-kvante (kompatibel)</string>
+    <string name="pq_strict_confirm">Backends uden TLS 1.3 og post-kvante nøgleudveksling afvises, så deres ruter holder op med at virke.</string>
+    <string name="pq_apply">Anvend</string>
+    <string name="routemap_pq">post-kvante</string>
+    <string name="logs_facet_pq">nøgleudveksling</string>
 </resources>
