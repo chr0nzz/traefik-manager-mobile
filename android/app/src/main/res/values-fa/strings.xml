@@ -2304,4 +2304,5 @@
     <string name="tcp_transport_error_proxy">نسخه پروتکل PROXY باید ۱ یا ۲ باشد</string>
     <string name="tcp_transport_error_sni">نام سرور بک‌اند باید نام میزبان باشد، دریافت شد %1$s</string>
     <string name="tcp_transport_error_san">نام‌های گواهی بک‌اند باید نام میزبان یا URI باشند، دریافت شد %1$s</string>
+    <string name="logs_tls_curve">منحنی TLS</string>
 </resources>

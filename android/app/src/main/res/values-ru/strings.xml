@@ -2472,4 +2472,5 @@
     <string name="tcp_transport_error_proxy">Версия протокола PROXY должна быть 1 или 2</string>
     <string name="tcp_transport_error_sni">Имя backend-сервера должно быть именем хоста, получено %1$s</string>
     <string name="tcp_transport_error_san">Имена сертификата бэкенда должны быть именами хостов или URI, получено %1$s</string>
+    <string name="logs_tls_curve">Кривая TLS</string>
 </resources>

@@ -2472,4 +2472,5 @@
     <string name="tcp_transport_error_proxy">Verze protokolu PROXY musí být 1 nebo 2</string>
     <string name="tcp_transport_error_sni">Název backend serveru musí být název hostitele, přijato %1$s</string>
     <string name="tcp_transport_error_san">Názvy certifikátu backendu musí být názvy hostitelů nebo URI, přijato %1$s</string>
+    <string name="logs_tls_curve">Křivka TLS</string>
 </resources>

@@ -3010,4 +3010,5 @@
     <string name="routes_tls_versions_value">min %1$s, max %2$s</string>
     <string name="routes_backend_cipher_suites">Backend cipher suites</string>
     <string name="routes_backend_curves">Backend curve preferences</string>
+    <string name="logs_tls_curve">TLS curve</string>
 </resources>

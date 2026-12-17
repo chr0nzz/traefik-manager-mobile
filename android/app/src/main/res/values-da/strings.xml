@@ -2304,4 +2304,5 @@
     <string name="tcp_transport_error_proxy">PROXY-protokolversionen skal være 1 eller 2</string>
     <string name="tcp_transport_error_sni">Backend-servernavnet skal være et værtsnavn, fik %1$s</string>
     <string name="tcp_transport_error_san">Navne på backendens certifikat skal være værtsnavne eller URI\'er, fik %1$s</string>
+    <string name="logs_tls_curve">TLS-kurve</string>
 </resources>

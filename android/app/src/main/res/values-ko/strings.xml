@@ -2193,4 +2193,5 @@
     <string name="tcp_transport_error_proxy">PROXY 프로토콜 버전은 1 또는 2여야 합니다</string>
     <string name="tcp_transport_error_sni">백엔드 서버 이름은 호스트 이름이어야 합니다. 받은 값: %1$s</string>
     <string name="tcp_transport_error_san">백엔드 인증서 이름은 호스트 이름 또는 URI여야 합니다. 받은 값: %1$s</string>
+    <string name="logs_tls_curve">TLS 곡선</string>
 </resources>

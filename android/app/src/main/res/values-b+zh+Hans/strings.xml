@@ -2193,4 +2193,5 @@
     <string name="tcp_transport_error_proxy">PROXY 协议版本必须是 1 或 2</string>
     <string name="tcp_transport_error_sni">后端服务器名称必须是主机名，收到 %1$s</string>
     <string name="tcp_transport_error_san">后端证书名称必须是主机名或 URI，收到 %1$s</string>
+    <string name="logs_tls_curve">TLS 曲线</string>
 </resources>

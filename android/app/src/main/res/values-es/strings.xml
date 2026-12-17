@@ -2415,4 +2415,5 @@
     <string name="tcp_transport_error_proxy">La versión del protocolo PROXY debe ser 1 o 2</string>
     <string name="tcp_transport_error_sni">El nombre del servidor backend debe ser un nombre de host, se recibió %1$s</string>
     <string name="tcp_transport_error_san">Los nombres del certificado del backend deben ser nombres de host o URI, se recibió %1$s</string>
+    <string name="logs_tls_curve">Curva TLS</string>
 </resources>
