@@ -71,7 +71,7 @@ fun ServerSwitcherHeader(
             )
         }
 
-        Row(
+        if (hasAgents) Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(TmSpacing.sm),
             modifier = Modifier
