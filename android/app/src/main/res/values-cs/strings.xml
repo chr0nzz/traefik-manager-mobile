@@ -2492,4 +2492,5 @@
     <string name="pq_apply">Použít</string>
     <string name="routemap_pq">postkvantové</string>
     <string name="logs_facet_pq">výměna klíčů</string>
+    <string name="pq_log_lines">Řádky logu</string>
 </resources>

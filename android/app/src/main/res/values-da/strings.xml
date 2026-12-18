@@ -2324,4 +2324,5 @@
     <string name="pq_apply">Anvend</string>
     <string name="routemap_pq">post-kvante</string>
     <string name="logs_facet_pq">nøgleudveksling</string>
+    <string name="pq_log_lines">Loglinjer</string>
 </resources>

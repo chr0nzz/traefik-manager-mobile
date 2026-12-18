@@ -2324,4 +2324,5 @@
     <string name="pq_apply">اعمال</string>
     <string name="routemap_pq">پساکوانتومی</string>
     <string name="logs_facet_pq">تبادل کلید</string>
+    <string name="pq_log_lines">خطوط گزارش</string>
 </resources>

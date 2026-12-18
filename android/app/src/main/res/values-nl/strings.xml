@@ -2324,4 +2324,5 @@
     <string name="pq_apply">Toepassen</string>
     <string name="routemap_pq">post-kwantum</string>
     <string name="logs_facet_pq">sleuteluitwisseling</string>
+    <string name="pq_log_lines">Logregels</string>
 </resources>

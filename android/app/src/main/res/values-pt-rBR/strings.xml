@@ -2435,4 +2435,5 @@
     <string name="pq_apply">Aplicar</string>
     <string name="routemap_pq">pós-quântico</string>
     <string name="logs_facet_pq">troca de chaves</string>
+    <string name="pq_log_lines">Linhas de log</string>
 </resources>

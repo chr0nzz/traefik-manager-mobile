@@ -3030,4 +3030,5 @@
     <string name="pq_apply">Apply</string>
     <string name="routemap_pq">post-quantum</string>
     <string name="logs_facet_pq">key exchange</string>
+    <string name="pq_log_lines">Log lines</string>
 </resources>

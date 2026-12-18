@@ -2213,4 +2213,5 @@
     <string name="pq_apply">应用</string>
     <string name="routemap_pq">后量子</string>
     <string name="logs_facet_pq">密钥交换</string>
+    <string name="pq_log_lines">日志行数</string>
 </resources>

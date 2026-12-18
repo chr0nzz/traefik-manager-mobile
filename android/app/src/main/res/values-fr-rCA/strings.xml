@@ -2435,4 +2435,5 @@
     <string name="pq_apply">Appliquer</string>
     <string name="routemap_pq">post-quantique</string>
     <string name="logs_facet_pq">échange de clés</string>
+    <string name="pq_log_lines">Lignes de journal</string>
 </resources>
