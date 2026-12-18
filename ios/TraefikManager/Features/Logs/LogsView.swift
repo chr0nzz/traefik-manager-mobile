@@ -74,7 +74,7 @@ struct LogsView: View {
                 LogVerdictCard(model: model, window: window)
                 WindowKeyRow(model: model, window: window, visibleCount: visible.count)
                 Picker("Lines", selection: Binding(get: { model.lineCount }, set: { model.setLineCount($0, app: app) })) {
-                    ForEach(logLineSteps, id: \.self) { Text($0.fmt).tag($0) }
+                    ForEach(model.lineSteps, id: \.self) { Text($0.fmt).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 LogSignalCards(window: window, facets: model.facets, compact: !wide) { model.toggleFacet($0, $1) }

@@ -2324,4 +2324,5 @@
     <string name="pq_apply">Anwenden</string>
     <string name="routemap_pq">Post-Quanten</string>
     <string name="logs_facet_pq">Schlüsselaustausch</string>
+    <string name="pq_log_lines">Logzeilen</string>
 </resources>

@@ -45,6 +45,7 @@ protocol TMService: Sendable {
     func saveDashboardConfig(_ config: DashboardConfig) async throws -> OkResponse
     func uiPrefs() async throws -> UIPrefsResponse
     func saveUIPrefs(_ prefs: UIPrefs) async throws -> UIPrefsResponse
+    func saveLinePrefs(_ prefs: LinePrefs) async throws -> UIPrefsResponse
 
     // Middlewares
     func saveMiddleware(_ form: MiddlewareForm) async throws -> OkResponse
@@ -241,6 +242,10 @@ struct LiveService: TMService {
 
     func saveUIPrefs(_ prefs: UIPrefs) async throws -> UIPrefsResponse {
         try await client.post("api/settings/ui", body: UIPrefsRequest(uiPrefs: prefs))
+    }
+
+    func saveLinePrefs(_ prefs: LinePrefs) async throws -> UIPrefsResponse {
+        try await client.post("api/settings/ui", body: LinePrefsRequest(uiPrefs: prefs))
     }
 
     func saveMiddleware(_ form: MiddlewareForm) async throws -> OkResponse {

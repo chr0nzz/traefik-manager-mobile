@@ -3,6 +3,8 @@ import Foundation
 struct UIPrefs: Codable, Hashable, Sendable {
     var showRouteIcons = false
     var dashPodDensity = "list"
+    var logLines: Int?
+    var pqLines: Int?
 
     init() {}
 
@@ -10,6 +12,39 @@ struct UIPrefs: Codable, Hashable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         showRouteIcons = c.value(.showRouteIcons, default: false)
         dashPodDensity = c.value(.dashPodDensity, default: "list")
+        logLines = try? c.decodeIfPresent(Int.self, forKey: .logLines)
+        pqLines = try? c.decodeIfPresent(Int.self, forKey: .pqLines)
+    }
+}
+
+struct LinePrefs: Encodable, Sendable {
+    var logLines: Int?
+    var pqLines: Int?
+}
+
+struct LinePrefsRequest: Encodable {
+    var uiPrefs: LinePrefs
+
+    private enum CodingKeys: String, CodingKey { case uiPrefs = "ui_prefs" }
+}
+
+struct LineSteps: Equatable, Sendable {
+    static let fallback = [100, 200, 500, 1000]
+    var steps = LineSteps.fallback
+    var logLines: Int?
+    var pqLines: Int?
+
+    var logOrFirst: Int { logLines.flatMap { steps.contains($0) ? $0 : nil } ?? steps[0] }
+    var pqOrLast: Int { pqLines.flatMap { steps.contains($0) ? $0 : nil } ?? steps[steps.count - 1] }
+
+    static func clean(_ steps: [Int]) -> [Int] {
+        guard steps.count == fallback.count, Set(steps).count == steps.count, steps.allSatisfy({ (1...50_000).contains($0) }) else { return fallback }
+        return steps.sorted()
+    }
+
+    static func load(_ service: TMService?) async -> LineSteps {
+        guard let response = try? await service?.uiPrefs() else { return LineSteps() }
+        return LineSteps(steps: clean(response.logLineSteps), logLines: response.uiPrefs.logLines, pqLines: response.uiPrefs.pqLines)
     }
 }
 
@@ -22,10 +57,12 @@ struct UIPrefsRequest: Encodable {
 struct UIPrefsResponse: Decodable, Sendable {
     var ok = true
     var uiPrefs = UIPrefs()
+    var logLineSteps: [Int] = []
 
     private enum CodingKeys: String, CodingKey {
         case ok
         case uiPrefs = "ui_prefs"
+        case logLineSteps = "log_line_steps"
     }
 
     init(uiPrefs: UIPrefs) { self.uiPrefs = uiPrefs }
@@ -34,6 +71,7 @@ struct UIPrefsResponse: Decodable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         ok = c.value(.ok, default: true)
         uiPrefs = c.value(.uiPrefs, default: UIPrefs())
+        logLineSteps = c.value(.logLineSteps, default: [])
     }
 }
 

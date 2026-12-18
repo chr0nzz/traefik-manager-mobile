@@ -2492,4 +2492,5 @@
     <string name="pq_apply">Применить</string>
     <string name="routemap_pq">постквантовое</string>
     <string name="logs_facet_pq">обмен ключами</string>
+    <string name="pq_log_lines">Строки журнала</string>
 </resources>

@@ -1,6 +1,10 @@
 package dev.chr0nzz.traefikmanager.ui.dashboard
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import dev.chr0nzz.traefikmanager.ui.theme.TmRadius
 import dev.chr0nzz.traefikmanager.ui.components.contentAdaptiveInfo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -302,7 +306,13 @@ fun DashboardScreen(
                     }
                     if (state.pq.tls > 0) {
                         item(span = { GridItemSpan(maxLineSpan) }, key = "pq") {
-                            PqDashCard(share = state.pq, lines = state.pqLines)
+                            PqDashCard(
+                                share = state.pq,
+                                lines = state.pqLines,
+                                steps = state.pqSteps,
+                                picked = state.pqPicked,
+                                onPick = viewModel::setPqLines,
+                            )
                         }
                     }
                     if (snapshot.entrypoints.isNotEmpty()) {
@@ -415,7 +425,13 @@ private fun SignalCardView(
 }
 
 @Composable
-private fun PqDashCard(share: dev.chr0nzz.traefikmanager.data.model.PqShare, lines: Int) {
+private fun PqDashCard(
+    share: dev.chr0nzz.traefikmanager.data.model.PqShare,
+    lines: Int,
+    steps: List<Int>,
+    picked: Int,
+    onPick: (Int) -> Unit,
+) {
     val palette = LocalTmPalette.current
     TmCard(modifier = Modifier.fillMaxWidth(), accent = if (share.classic > 0) TmStatus.Warn else null) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -458,6 +474,28 @@ private fun PqDashCard(share: dev.chr0nzz.traefikmanager.data.model.PqShare, lin
                 stringResource(R.string.pq_dashboard_lines, lines.fmt()),
             modifier = Modifier.padding(top = TmSpacing.xs),
         )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(TmSpacing.sm),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = TmSpacing.sm),
+        ) {
+            SectionLabel(stringResource(R.string.pq_log_lines))
+            steps.forEach { step ->
+                val active = step == picked
+                Text(
+                    text = step.fmt(),
+                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFamily, fontWeight = FontWeight.Bold),
+                    color = if (active) palette.blue else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(TmRadius.sm))
+                        .background(if (active) palette.blue.copy(alpha = 0.14f) else Color.Transparent)
+                        .clickable { onPick(step) }
+                        .padding(horizontal = TmSpacing.sm, vertical = 3.dp),
+                )
+            }
+        }
     }
 }
 

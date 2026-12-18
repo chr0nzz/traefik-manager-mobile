@@ -213,6 +213,11 @@ struct DemoService: TMService {
         return UIPrefsResponse(uiPrefs: prefs)
     }
 
+    func saveLinePrefs(_ prefs: LinePrefs) async throws -> UIPrefsResponse {
+        await settle()
+        return UIPrefsResponse(uiPrefs: UIPrefs())
+    }
+
     // MARK: - Middlewares
 
     func saveMiddleware(_ form: MiddlewareForm) async throws -> OkResponse {

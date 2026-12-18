@@ -2435,4 +2435,5 @@
     <string name="pq_apply">Aplicar</string>
     <string name="routemap_pq">poscuántico</string>
     <string name="logs_facet_pq">intercambio de claves</string>
+    <string name="pq_log_lines">Líneas de registro</string>
 </resources>

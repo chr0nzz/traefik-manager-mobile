@@ -12,6 +12,8 @@ struct HomeView: View {
     @State private var dismissedAdvisory = 0
     @State private var pq = PqShare()
     @State private var pqLines = 0
+    @State private var pqSteps = LineSteps.fallback
+    @State private var pqPicked = 0
 
     private var store: DashboardStore { app.dashboard }
     @State private var wide = false
@@ -114,7 +116,7 @@ struct HomeView: View {
                 }
 
                 if pq.tls > 0 {
-                    PqDashCard(share: pq, lines: pqLines)
+                    PqDashCard(share: pq, lines: pqLines, steps: pqSteps, picked: pqPicked) { pickPq($0) }
                 }
 
                 if !snapshot.entrypoints.isEmpty {
@@ -147,9 +149,25 @@ struct HomeView: View {
         _ = await (dashboard, launcher, bell, share)
     }
 
-    private func refreshPq() async {
+    private func pickPq(_ lines: Int) {
+        guard pqSteps.contains(lines), lines != pqPicked else { return }
+        pqPicked = lines
+        Task {
+            _ = try? await app.hostService?.saveLinePrefs(LinePrefs(pqLines: lines))
+            await refreshPq(lines)
+        }
+    }
+
+    private func refreshPq(_ picked: Int? = nil) async {
         guard let service = app.service else { return }
-        let response = try? await service.logs(lines: 500)
+        var count = picked ?? 0
+        if picked == nil {
+            let steps = await LineSteps.load(app.hostService)
+            pqSteps = steps.steps
+            pqPicked = steps.pqOrLast
+            count = steps.pqOrLast
+        }
+        let response = try? await service.logs(lines: count)
         let lines = response?.error == nil ? (response?.lines ?? []) : []
         pq = TransportTls.pqShare(lines.compactMap { LogParser.parse($0)?.tlsCurve })
         pqLines = lines.count
@@ -164,6 +182,9 @@ struct HomeView: View {
 private struct PqDashCard: View {
     let share: PqShare
     let lines: Int
+    let steps: [Int]
+    let picked: Int
+    let onPick: (Int) -> Void
 
     var body: some View {
         Card(accent: share.classic > 0 ? Palette.yellow : nil, spacing: Spacing.xs) {
@@ -185,6 +206,24 @@ private struct PqDashCard: View {
                 + " · " + String(localized: "last \(lines.fmt) log lines", locale: NumberFormat.locale))
                 .font(.caption2.monospaced())
                 .foregroundStyle(Palette.muted)
+            HStack(spacing: Spacing.sm) {
+                SectionLabel(text: String(localized: "Log lines"))
+                ForEach(steps, id: \.self) { step in
+                    let active = step == picked
+                    Button { onPick(step) } label: {
+                        Text(step.fmt)
+                            .fontWeight(.bold)
+                            .foregroundStyle(active ? Palette.blue : Palette.text)
+                            .font(.caption2.monospaced())
+                            .padding(.horizontal, Spacing.sm)
+                            .padding(.vertical, 3)
+                            .background(active ? Palette.blue.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: Radius.sm))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(active ? .isSelected : [])
+                }
+            }
+            .padding(.top, Spacing.xs)
         }
     }
 }

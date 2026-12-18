@@ -2213,4 +2213,5 @@
     <string name="pq_apply">적용</string>
     <string name="routemap_pq">포스트 양자</string>
     <string name="logs_facet_pq">키 교환</string>
+    <string name="pq_log_lines">로그 줄</string>
 </resources>
