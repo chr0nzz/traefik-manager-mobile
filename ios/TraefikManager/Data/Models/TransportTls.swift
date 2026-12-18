@@ -9,6 +9,14 @@ struct TransportTlsGate: Hashable, Sendable {
 
 enum PqClass: Sendable { case `default`, classic, preferred, strict }
 
+struct PqCardCache: Codable, Sendable {
+    var tls = 0
+    var pq = 0
+    var lines = 0
+    var steps: [Int] = []
+    var picked = 0
+}
+
 struct PqShare: Equatable, Sendable {
     var tls = 0
     var pq = 0

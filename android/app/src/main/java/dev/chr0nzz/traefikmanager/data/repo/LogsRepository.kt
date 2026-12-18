@@ -5,6 +5,8 @@ import dev.chr0nzz.traefikmanager.data.model.LogLine
 import dev.chr0nzz.traefikmanager.data.model.LogParser
 import dev.chr0nzz.traefikmanager.data.model.UiPrefs
 import dev.chr0nzz.traefikmanager.data.model.UiPrefsRequest
+import dev.chr0nzz.traefikmanager.data.store.SnapshotStore
+import kotlinx.serialization.Serializable
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -26,6 +28,15 @@ data class LineSteps(
     }
 }
 
+@Serializable
+data class PqCardCache(
+    val tls: Int = 0,
+    val pq: Int = 0,
+    val lines: Int = 0,
+    val steps: List<Int> = LineSteps.DEFAULT,
+    val picked: Int = 0,
+)
+
 data class LogsSnapshot(
     val lines: List<LogLine> = emptyList(),
     val error: String? = null,
@@ -34,7 +45,21 @@ data class LogsSnapshot(
 @Singleton
 class LogsRepository @Inject constructor(
     private val apiProvider: ApiProvider,
+    private val snapshots: SnapshotStore,
 ) {
+
+    suspend fun cachedPq(): PqCardCache? {
+        val ready = runCatching { apiProvider.ready() }.getOrNull() ?: return null
+        if (ready.demo) return null
+        return snapshots.read(PQ_SNAPSHOT, snapshots.keyFor(ready.baseUrl, ready.agentId), PqCardCache.serializer())
+    }
+
+    suspend fun savePq(card: PqCardCache) {
+        val ready = runCatching { apiProvider.ready() }.getOrNull() ?: return
+        if (ready.demo) return
+        snapshots.write(PQ_SNAPSHOT, snapshots.keyFor(ready.baseUrl, ready.agentId), card, PqCardCache.serializer())
+    }
+
 
     suspend fun lineSteps(): LineSteps {
         val response = runCatching { apiProvider.ready().api.uiPrefs() }.getOrNull() ?: return LineSteps()
@@ -58,5 +83,9 @@ class LogsRepository @Inject constructor(
             lines = raw.mapIndexed { index, line -> LogLine(index, line, LogParser.parse(line)) },
             error = response.error?.takeIf { it.isNotBlank() },
         )
+    }
+
+    private companion object {
+        const val PQ_SNAPSHOT = "pq-card"
     }
 }
