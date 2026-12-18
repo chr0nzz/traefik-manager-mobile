@@ -53,6 +53,7 @@ data class LogsUiState(
     val refreshing: Boolean = false,
     val lines: List<LogLine> = emptyList(),
     val lineCount: Int = 100,
+    val lineSteps: List<Int> = LOG_LINE_STEPS,
     val query: String = "",
     val facets: Map<LogFacet, String> = emptyMap(),
     val country: String? = null,
@@ -108,7 +109,7 @@ data class LogsUiState(
             }
         }.toSet()
 
-    val nextLineStep: Int? get() = LOG_LINE_STEPS.firstOrNull { it > lineCount }
+    val nextLineStep: Int? get() = lineSteps.firstOrNull { it > lineCount }
 
     val selectionSpan: Long?
         get() = if (selected) LogAnalytics.span(visibleEntries) else null
@@ -179,7 +180,11 @@ class LogsViewModel @Inject constructor(
     private var autoJob: Job? = null
 
     init {
-        load(initial = true)
+        viewModelScope.launch {
+            val steps = repository.lineSteps()
+            _state.update { it.copy(lineSteps = steps.steps, lineCount = steps.logOrFirst()) }
+            load(initial = true)
+        }
         watchServerChanges()
     }
 
@@ -218,6 +223,7 @@ class LogsViewModel @Inject constructor(
         if (_state.value.lineCount == value) return
         _state.update { it.copy(lineCount = value) }
         load(initial = false)
+        viewModelScope.launch { repository.saveLines(logLines = value) }
     }
 
     fun toggleAutoRefresh() {
@@ -278,7 +284,7 @@ class LogsViewModel @Inject constructor(
     private fun watchServerChanges() {
         viewModelScope.launch {
             serverScope.generation.drop(1).collect {
-                _state.value = LogsUiState(lineCount = _state.value.lineCount)
+                _state.value = LogsUiState(lineCount = _state.value.lineCount, lineSteps = _state.value.lineSteps)
                 load(initial = true)
             }
         }

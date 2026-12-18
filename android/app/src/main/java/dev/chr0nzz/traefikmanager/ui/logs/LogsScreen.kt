@@ -282,11 +282,11 @@ private fun LogsListPane(
 
                 item {
                     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                        LOG_LINE_STEPS.forEachIndexed { index, step ->
+                        state.lineSteps.forEachIndexed { index, step ->
                             SegmentedButton(
                                 selected = state.lineCount == step,
                                 onClick = { viewModel.setLineCount(step) },
-                                shape = SegmentedButtonDefaults.itemShape(index, LOG_LINE_STEPS.size),
+                                shape = SegmentedButtonDefaults.itemShape(index, state.lineSteps.size),
                             ) {
                                 Text(step.fmt())
                             }

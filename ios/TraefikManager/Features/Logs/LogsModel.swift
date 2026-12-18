@@ -71,6 +71,8 @@ final class LogsModel {
     private(set) var geoEnabled = false
     private(set) var countryByIP: [String: String] = [:]
     var lineCount = 100
+    var lineSteps = logLineSteps
+    private var stepsLoaded = false
     var query = ""
     var facets: [LogFacet: String] = [:]
     var country: String?
@@ -119,7 +121,7 @@ final class LogsModel {
         })
     }
 
-    var nextLineStep: Int? { logLineSteps.first { $0 > lineCount } }
+    var nextLineStep: Int? { lineSteps.first { $0 > lineCount } }
 
     var selectionSpan: Double? { selected ? LogAnalytics.span(visible.compactMap(\.entry)) : nil }
 
@@ -156,6 +158,7 @@ final class LogsModel {
         guard value != lineCount else { return }
         lineCount = value
         Task { await load(app: app, initial: false) }
+        Task { _ = try? await app.hostService?.saveLinePrefs(LinePrefs(logLines: value)) }
     }
 
     func toggleAutoRefresh(app: AppModel) {
@@ -188,6 +191,12 @@ final class LogsModel {
 
     func load(app: AppModel, initial: Bool) async {
         guard let service = app.service else { return }
+        if !stepsLoaded {
+            stepsLoaded = true
+            let steps = await LineSteps.load(app.hostService)
+            lineSteps = steps.steps
+            lineCount = steps.logOrFirst
+        }
         loading = initial && lines.isEmpty
         refreshing = !initial
         loadError = nil

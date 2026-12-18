@@ -7,6 +7,8 @@ import kotlinx.serialization.Serializable
 data class UiPrefs(
     @SerialName("showRouteIcons") val showRouteIcons: Boolean = false,
     @SerialName("dashPodDensity") val dashPodDensity: String = "list",
+    @SerialName("logLines") val logLines: Int? = null,
+    @SerialName("pqLines") val pqLines: Int? = null,
 )
 
 @Serializable
@@ -16,6 +18,7 @@ data class UiPrefsRequest(@SerialName("ui_prefs") val uiPrefs: UiPrefs)
 data class UiPrefsResponse(
     val ok: Boolean = true,
     @SerialName("ui_prefs") val uiPrefs: UiPrefs = UiPrefs(),
+    @SerialName("log_line_steps") val logLineSteps: List<Int> = emptyList(),
 )
 
 @Serializable
