@@ -14,6 +14,7 @@ struct HomeView: View {
     @State private var pqLines = 0
     @State private var pqSteps = LineSteps.fallback
     @State private var pqPicked = 0
+    @State private var pqKey: String?
 
     private var store: DashboardStore { app.dashboard }
     @State private var wide = false
@@ -145,6 +146,7 @@ struct HomeView: View {
         async let dashboard: Void = app.refreshDashboard()
         async let launcher: Void = app.refreshLauncher()
         async let bell: Void = refreshBell()
+        restorePq()
         async let share: Void = refreshPq()
         _ = await (dashboard, launcher, bell, share)
     }
@@ -158,6 +160,18 @@ struct HomeView: View {
         }
     }
 
+    private func restorePq() {
+        guard pqKey != app.cacheKey || pq.tls == 0 else { return }
+        pqKey = app.cacheKey
+        pq = PqShare()
+        pqLines = 0
+        guard let key = app.cacheKey, let cached = SnapshotStore.read(PqCardCache.self, name: "pq-card", key: key) else { return }
+        pq = PqShare(tls: cached.tls, pq: cached.pq)
+        pqLines = cached.lines
+        pqSteps = LineSteps.clean(cached.steps)
+        pqPicked = cached.picked
+    }
+
     private func refreshPq(_ picked: Int? = nil) async {
         guard let service = app.service else { return }
         var count = picked ?? 0
@@ -167,10 +181,13 @@ struct HomeView: View {
             pqPicked = steps.pqOrLast
             count = steps.pqOrLast
         }
-        let response = try? await service.logs(lines: count)
-        let lines = response?.error == nil ? (response?.lines ?? []) : []
+        guard let response = try? await service.logs(lines: count), response.error == nil else { return }
+        let lines = response.lines ?? []
         pq = TransportTls.pqShare(lines.compactMap { LogParser.parse($0)?.tlsCurve })
         pqLines = lines.count
+        if let key = app.cacheKey {
+            SnapshotStore.write(PqCardCache(tls: pq.tls, pq: pq.pq, lines: pqLines, steps: pqSteps, picked: count), name: "pq-card", key: key)
+        }
     }
 
     private func refreshBell() async {

@@ -64,6 +64,20 @@ class DashboardViewModel @Inject constructor(
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState())
 
     init {
+        viewModelScope.launch {
+            logsRepository.cachedPq()?.let { cached ->
+                if (loadState.value.pq.tls == 0) {
+                    loadState.update {
+                        it.copy(
+                            pq = dev.chr0nzz.traefikmanager.data.model.PqShare(tls = cached.tls, pq = cached.pq),
+                            pqLines = cached.lines,
+                            pqSteps = dev.chr0nzz.traefikmanager.data.repo.LineSteps.clean(cached.steps),
+                            pqPicked = cached.picked,
+                        )
+                    }
+                }
+            }
+        }
         load(initial = true)
     }
 
@@ -93,8 +107,15 @@ class DashboardViewModel @Inject constructor(
         }
         val snapshot = runCatching { logsRepository.load(lines) }.getOrNull()
         val curves = if (snapshot == null || snapshot.error != null) emptyList() else snapshot.lines.mapNotNull { it.entry?.tlsCurve }
+        if (snapshot == null || snapshot.error != null) return
         val share = dev.chr0nzz.traefikmanager.data.model.TransportTls.pqShare(curves)
-        loadState.update { it.copy(pq = share, pqLines = snapshot?.lines?.size ?: 0) }
+        loadState.update { it.copy(pq = share, pqLines = snapshot.lines.size) }
+        val now = loadState.value
+        logsRepository.savePq(
+            dev.chr0nzz.traefikmanager.data.repo.PqCardCache(
+                tls = share.tls, pq = share.pq, lines = snapshot.lines.size, steps = now.pqSteps, picked = lines,
+            ),
+        )
     }
 
     private fun load(initial: Boolean) {
