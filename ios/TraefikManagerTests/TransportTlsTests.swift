@@ -4,6 +4,7 @@ import XCTest
 final class TransportTlsTests: XCTestCase {
     private let full = TransportTlsGate(versions: true, curves: true)
     private let versionsOnly = TransportTlsGate(versions: true, curves: false)
+    private func tlsOnly(_ gate: TransportTlsGate) -> TransportTlsGate { TransportTlsGate(versions: gate.versions, curves: gate.curves) }
     private let routeKeys: Set<String> = ["stMinVersion", "stMaxVersion", "stCipherSuites", "stCurvePreferences"]
 
     private func form(_ tls: TransportTlsForm = TransportTlsForm(), gate: TransportTlsGate? = nil) -> RouteForm {
@@ -22,23 +23,23 @@ final class TransportTlsTests: XCTestCase {
     }
 
     func testTheGateNeedsManager1163() {
-        XCTAssertEqual(TransportTls.gate(traefik: "3.8.2", manager: "1.16.3"), full)
-        XCTAssertEqual(TransportTls.gate(traefik: "v3.9.0", manager: "1.16.3-dev"), full)
-        XCTAssertEqual(TransportTls.gate(traefik: "3.8.2", manager: "1.16.2"), TransportTlsGate())
-        XCTAssertEqual(TransportTls.gate(traefik: "3.8.2", manager: nil), TransportTlsGate())
-        XCTAssertEqual(TransportTls.gate(traefik: nil, manager: "1.16.3"), TransportTlsGate())
+        XCTAssertEqual(tlsOnly(TransportTls.gate(traefik: "3.8.2", manager: "1.16.3")), full)
+        XCTAssertEqual(tlsOnly(TransportTls.gate(traefik: "v3.9.0", manager: "1.16.3-dev")), full)
+        XCTAssertEqual(tlsOnly(TransportTls.gate(traefik: "3.8.2", manager: "1.16.2")), TransportTlsGate())
+        XCTAssertEqual(tlsOnly(TransportTls.gate(traefik: "3.8.2", manager: nil)), TransportTlsGate())
+        XCTAssertEqual(tlsOnly(TransportTls.gate(traefik: nil, manager: "1.16.3")), TransportTlsGate())
     }
 
     func testTheGateFollowsTraefikVersions() {
-        XCTAssertEqual(TransportTls.gate(traefik: "3.6.9", manager: "1.16.3"), TransportTlsGate())
-        XCTAssertEqual(TransportTls.gate(traefik: "3.7.0", manager: "1.16.3"), versionsOnly)
-        XCTAssertEqual(TransportTls.gate(traefik: "3.7.21", manager: "1.16.3"), versionsOnly)
-        XCTAssertEqual(TransportTls.gate(traefik: "3.7.22", manager: "1.16.3"), full)
-        XCTAssertEqual(TransportTls.gate(traefik: "3.7.30", manager: "1.16.3"), full)
-        XCTAssertEqual(TransportTls.gate(traefik: "3.8.0", manager: "1.16.3"), versionsOnly)
-        XCTAssertEqual(TransportTls.gate(traefik: "3.8.1", manager: "1.16.3"), versionsOnly)
-        XCTAssertEqual(TransportTls.gate(traefik: "3.8.2", manager: "1.16.3"), full)
-        XCTAssertEqual(TransportTls.gate(traefik: "4.0.0", manager: "1.16.3"), full)
+        XCTAssertEqual(tlsOnly(TransportTls.gate(traefik: "3.6.9", manager: "1.16.3")), TransportTlsGate())
+        XCTAssertEqual(tlsOnly(TransportTls.gate(traefik: "3.7.0", manager: "1.16.3")), versionsOnly)
+        XCTAssertEqual(tlsOnly(TransportTls.gate(traefik: "3.7.21", manager: "1.16.3")), versionsOnly)
+        XCTAssertEqual(tlsOnly(TransportTls.gate(traefik: "3.7.22", manager: "1.16.3")), full)
+        XCTAssertEqual(tlsOnly(TransportTls.gate(traefik: "3.7.30", manager: "1.16.3")), full)
+        XCTAssertEqual(tlsOnly(TransportTls.gate(traefik: "3.8.0", manager: "1.16.3")), versionsOnly)
+        XCTAssertEqual(tlsOnly(TransportTls.gate(traefik: "3.8.1", manager: "1.16.3")), versionsOnly)
+        XCTAssertEqual(tlsOnly(TransportTls.gate(traefik: "3.8.2", manager: "1.16.3")), full)
+        XCTAssertEqual(tlsOnly(TransportTls.gate(traefik: "4.0.0", manager: "1.16.3")), full)
     }
 
     func testAllowlistsMatchTheServer() {

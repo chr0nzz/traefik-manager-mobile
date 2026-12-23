@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Router
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material.icons.outlined.Cancel
+import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -471,6 +472,8 @@ fun LogSignalCards(
             }
         }
 
+        PqCard(window = window, facets = facets, onFacet = onFacet)
+
         if (window.failures.isNotEmpty()) {
             TmCard(accentColor = palette.yellow) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
@@ -560,6 +563,63 @@ fun LogSignalCards(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun PqCard(
+    window: LogWindow,
+    facets: Map<LogFacet, String>,
+    onFacet: (LogFacet, String) -> Unit,
+) {
+    val palette = LocalTmPalette.current
+    val share = window.pq
+    val percent = share.percent
+    DeskCard(
+        title = stringResource(R.string.pq_card_title),
+        glyph = Icons.Outlined.VerifiedUser,
+        accent = palette.purple,
+        health = if (share.classic > 0) palette.yellow else null,
+        hero = if (percent == null) "-" else "$percent%",
+        flags = {
+            when {
+                share.classic > 0 -> Flag(
+                    icon = Icons.Outlined.Warning,
+                    count = share.classic,
+                    label = stringResource(R.string.pq_flag_classic),
+                    color = palette.yellow,
+                    onClick = { onFacet(LogFacet.Pq, "classic") },
+                )
+                share.tls > 0 -> OkPill(stringResource(R.string.pq_ok_all))
+            }
+        },
+        sub = when {
+            share.tls > 0 -> listOfNotNull(
+                stringResource(R.string.pq_card_sub, share.pq.fmt(), share.tls.fmt()),
+                window.pqTopCurve.takeIf { it.isNotEmpty() },
+            ).joinToString(UiText.SEPARATOR)
+            !window.jsonFormat -> stringResource(R.string.pq_card_none_json)
+            window.tlsVersionSeen -> stringResource(R.string.pq_card_none_curve)
+            else -> stringResource(R.string.pq_card_none_tls)
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        if (window.pqClassicRouters.isNotEmpty()) {
+            val active = facets[LogFacet.Pq] == "classic"
+            Text(
+                text = stringResource(
+                    R.string.pq_classic_routers,
+                    window.pqClassicRouters.take(4).joinToString(", ") { LogParser.shortName(it) },
+                ),
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFamily),
+                color = if (active) palette.blue else palette.muted,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(4.dp))
+                    .clickable { onFacet(LogFacet.Pq, "classic") },
+            )
         }
     }
 }

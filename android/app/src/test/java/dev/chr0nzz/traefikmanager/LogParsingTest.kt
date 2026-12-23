@@ -129,6 +129,13 @@ class LogParsingTest {
     }
 
     @Test
+    fun `the TLS curve from Traefik 3_8_3 is read when present`() {
+        val line = """{"RequestMethod":"GET","RequestPath":"/","DownstreamStatus":200,"TLSVersion":"1.3","TLSCurve":"X25519MLKEM768"}"""
+        assertEquals("X25519MLKEM768", LogParser.parse(line)!!.tlsCurve)
+        assertEquals("", LogParser.parse("""{"RequestMethod":"GET","RequestPath":"/","DownstreamStatus":200}""")!!.tlsCurve)
+    }
+
+    @Test
     fun `a JSON line without method, path or status falls through`() {
         assertNull(LogParser.parse("""{"DownstreamStatus":0,"Duration":5}"""))
     }

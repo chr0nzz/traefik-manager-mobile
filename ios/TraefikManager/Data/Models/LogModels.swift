@@ -35,6 +35,7 @@ struct LogEntry: Hashable, Sendable {
     var serviceUrl = ""
     var retries = 0
     var tls = ""
+    var tlsCurve = ""
     var durMs: Double?
     var duration = ""
     var raw = ""
@@ -142,6 +143,7 @@ enum LogParser {
             serviceUrl: text("ServiceURL").ifEmpty(text("ServiceAddr")),
             retries: Int(number("RetryAttempts") ?? 0),
             tls: text("TLSVersion"),
+            tlsCurve: text("TLSCurve"),
             durMs: durationNs.map { Double($0) / 1e6 },
             duration: formatDuration(durationNs ?? 0),
             raw: raw

@@ -10,6 +10,11 @@ struct HomeView: View {
     @State private var showNotifications = DebugLaunch.form == "history"
     @State private var message: String?
     @State private var dismissedAdvisory = 0
+    @State private var pq = PqShare()
+    @State private var pqLines = 0
+    @State private var pqSteps = LineSteps.fallback
+    @State private var pqPicked = 0
+    @State private var pqKey: String?
 
     private var store: DashboardStore { app.dashboard }
     @State private var wide = false
@@ -111,6 +116,10 @@ struct HomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 }
 
+                if pq.tls > 0 {
+                    PqDashCard(share: pq, lines: pqLines, steps: pqSteps, picked: pqPicked) { pickPq($0) }
+                }
+
                 if !snapshot.entrypoints.isEmpty {
                     EntrypointsCard(rows: snapshot.entrypoints)
                 }
@@ -137,12 +146,102 @@ struct HomeView: View {
         async let dashboard: Void = app.refreshDashboard()
         async let launcher: Void = app.refreshLauncher()
         async let bell: Void = refreshBell()
-        _ = await (dashboard, launcher, bell)
+        restorePq()
+        async let share: Void = refreshPq()
+        _ = await (dashboard, launcher, bell, share)
+    }
+
+    private func pickPq(_ lines: Int) {
+        guard pqSteps.contains(lines), lines != pqPicked else { return }
+        pqPicked = lines
+        Task {
+            _ = try? await app.hostService?.saveLinePrefs(LinePrefs(pqLines: lines))
+            await refreshPq(lines)
+        }
+    }
+
+    private func restorePq() {
+        guard pqKey != app.cacheKey || pq.tls == 0 else { return }
+        pqKey = app.cacheKey
+        pq = PqShare()
+        pqLines = 0
+        guard let key = app.cacheKey, let cached = SnapshotStore.read(PqCardCache.self, name: "pq-card", key: key) else { return }
+        pq = PqShare(tls: cached.tls, pq: cached.pq)
+        pqLines = cached.lines
+        pqSteps = LineSteps.clean(cached.steps)
+        pqPicked = cached.picked
+    }
+
+    private func refreshPq(_ picked: Int? = nil) async {
+        guard let service = app.service else { return }
+        var count = picked ?? 0
+        if picked == nil {
+            let steps = await LineSteps.load(app.hostService)
+            pqSteps = steps.steps
+            pqPicked = steps.pqOrLast
+            count = steps.pqOrLast
+        }
+        guard let response = try? await service.logs(lines: count), response.error == nil else { return }
+        let lines = response.lines ?? []
+        pq = TransportTls.pqShare(lines.compactMap { LogParser.parse($0)?.tlsCurve })
+        pqLines = lines.count
+        if let key = app.cacheKey {
+            SnapshotStore.write(PqCardCache(tls: pq.tls, pq: pq.pq, lines: pqLines, steps: pqSteps, picked: count), name: "pq-card", key: key)
+        }
     }
 
     private func refreshBell() async {
         guard let service = app.hostService else { return }
         await app.notifications.refresh(service)
+    }
+}
+
+private struct PqDashCard: View {
+    let share: PqShare
+    let lines: Int
+    let steps: [Int]
+    let picked: Int
+    let onPick: (Int) -> Void
+
+    var body: some View {
+        Card(accent: share.classic > 0 ? Palette.yellow : nil, spacing: Spacing.xs) {
+            HStack {
+                SectionLabel(text: String(localized: "Post-quantum"))
+                Spacer()
+                Image(systemName: "checkmark.shield").font(.system(size: 12)).foregroundStyle(Palette.purple)
+            }
+            HStack(alignment: .lastTextBaseline) {
+                Text("\(share.percent ?? 0)%").font(.title2.weight(.semibold)).monospacedDigit()
+                Spacer()
+                if share.classic > 0 {
+                    Text("\(share.classic.fmt) \(String(localized: "classic"))").font(.caption2).foregroundStyle(Palette.yellow)
+                } else {
+                    Text("all post-quantum").font(.caption2).foregroundStyle(Palette.muted)
+                }
+            }
+            Text(String(localized: "\(share.pq.fmt) of \(share.tls.fmt) TLS requests used a post-quantum key exchange", locale: NumberFormat.locale)
+                + " · " + String(localized: "last \(lines.fmt) log lines", locale: NumberFormat.locale))
+                .font(.caption2.monospaced())
+                .foregroundStyle(Palette.muted)
+            HStack(spacing: Spacing.sm) {
+                SectionLabel(text: String(localized: "Log lines"))
+                ForEach(steps, id: \.self) { step in
+                    let active = step == picked
+                    Button { onPick(step) } label: {
+                        Text(step.fmt)
+                            .fontWeight(.bold)
+                            .foregroundStyle(active ? Palette.blue : Palette.text)
+                            .font(.caption2.monospaced())
+                            .padding(.horizontal, Spacing.sm)
+                            .padding(.vertical, 3)
+                            .background(active ? Palette.blue.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: Radius.sm))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(active ? .isSelected : [])
+                }
+            }
+            .padding(.top, Spacing.xs)
+        }
     }
 }
 

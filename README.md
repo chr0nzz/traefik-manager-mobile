@@ -43,7 +43,8 @@ Both apps share one version number: the iOS app starts at 2.5.0, alongside Andro
 ## Features
 
 - **Overview** - the signal desk: routers, services and middlewares as cards with health, provider breakdown and entry points
-- **Routes** - view, enable/disable, add, edit and delete HTTP/TCP/UDP routes, multiple domains per route, raw YAML editing
+- **Routes** - view, enable/disable, add, edit and delete HTTP/TCP/UDP routes, multiple domains per route, raw YAML editing, backend TLS, timeouts and PROXY protocol on TCP routes
+- **Route map** - entry points, routers, middlewares and services as one graph, with live traffic from the access log and CrowdSec blocks
 - **Middlewares** - 30 templates with guided wizards, plus edit, delete and htpasswd generation
 - **Services** - health, backends up, provider filter and the routers each one serves, plus create, edit, rename and delete: load balancer, weighted, mirroring and failover, on the host or any agent
 - **Logs** - live tail with CLF and JSON parsing, tappable facet filters and the v1.10 analytics cards

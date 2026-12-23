@@ -30,6 +30,8 @@ class TransportTlsTest {
     private val full = TransportTlsGate(versions = true, curves = true)
     private val versionsOnly = TransportTlsGate(versions = true, curves = false)
 
+    private fun tlsOnly(gate: TransportTlsGate) = TransportTlsGate(versions = gate.versions, curves = gate.curves)
+
     private val routeKeys = setOf("stMinVersion", "stMaxVersion", "stCipherSuites", "stCurvePreferences")
 
     private fun form(tls: TransportTlsForm = TransportTlsForm(), gate: TransportTlsGate = full) = RouteForm(
@@ -45,25 +47,25 @@ class TransportTlsTest {
 
     @Test
     fun `the gate needs Traefik Manager 1 16 3`() {
-        assertEquals(full, TransportTls.gate("3.8.2", "1.16.3"))
-        assertEquals(full, TransportTls.gate("v3.9.0", "1.16.3-dev"))
-        assertEquals(full, TransportTls.gate("3.8.2", "1.17.0"))
-        assertEquals(TransportTlsGate(), TransportTls.gate("3.8.2", "1.16.2"))
-        assertEquals(TransportTlsGate(), TransportTls.gate("3.8.2", null))
-        assertEquals(TransportTlsGate(), TransportTls.gate(null, "1.16.3"))
+        assertEquals(full, tlsOnly(TransportTls.gate("3.8.2", "1.16.3")))
+        assertEquals(full, tlsOnly(TransportTls.gate("v3.9.0", "1.16.3-dev")))
+        assertEquals(full, tlsOnly(TransportTls.gate("3.8.2", "1.17.0")))
+        assertEquals(TransportTlsGate(), tlsOnly(TransportTls.gate("3.8.2", "1.16.2")))
+        assertEquals(TransportTlsGate(), tlsOnly(TransportTls.gate("3.8.2", null)))
+        assertEquals(TransportTlsGate(), tlsOnly(TransportTls.gate(null, "1.16.3")))
     }
 
     @Test
     fun `versions and cipher suites from Traefik 3 7, curves from 3 7 22 and 3 8 2`() {
-        assertEquals(TransportTlsGate(), TransportTls.gate("3.6.9", "1.16.3"))
-        assertEquals(versionsOnly, TransportTls.gate("3.7.0", "1.16.3"))
-        assertEquals(versionsOnly, TransportTls.gate("3.7.21", "1.16.3"))
-        assertEquals(full, TransportTls.gate("3.7.22", "1.16.3"))
-        assertEquals(full, TransportTls.gate("3.7.30", "1.16.3"))
-        assertEquals(versionsOnly, TransportTls.gate("3.8.0", "1.16.3"))
-        assertEquals(versionsOnly, TransportTls.gate("3.8.1", "1.16.3"))
-        assertEquals(full, TransportTls.gate("3.8.2", "1.16.3"))
-        assertEquals(full, TransportTls.gate("4.0.0", "1.16.3"))
+        assertEquals(TransportTlsGate(), tlsOnly(TransportTls.gate("3.6.9", "1.16.3")))
+        assertEquals(versionsOnly, tlsOnly(TransportTls.gate("3.7.0", "1.16.3")))
+        assertEquals(versionsOnly, tlsOnly(TransportTls.gate("3.7.21", "1.16.3")))
+        assertEquals(full, tlsOnly(TransportTls.gate("3.7.22", "1.16.3")))
+        assertEquals(full, tlsOnly(TransportTls.gate("3.7.30", "1.16.3")))
+        assertEquals(versionsOnly, tlsOnly(TransportTls.gate("3.8.0", "1.16.3")))
+        assertEquals(versionsOnly, tlsOnly(TransportTls.gate("3.8.1", "1.16.3")))
+        assertEquals(full, tlsOnly(TransportTls.gate("3.8.2", "1.16.3")))
+        assertEquals(full, tlsOnly(TransportTls.gate("4.0.0", "1.16.3")))
     }
 
     @Test

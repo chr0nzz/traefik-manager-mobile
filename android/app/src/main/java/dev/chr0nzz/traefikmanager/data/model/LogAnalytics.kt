@@ -72,6 +72,10 @@ data class LogWindow(
     val services: List<RankedGroup> = emptyList(),
     val failures: List<FailureRow> = emptyList(),
     val jsonFormat: Boolean = false,
+    val pq: PqShare = PqShare(),
+    val pqTopCurve: String = "",
+    val pqClassicRouters: List<String> = emptyList(),
+    val tlsVersionSeen: Boolean = false,
 ) {
     val health: LogHealth
         get() = when {
@@ -117,6 +121,13 @@ object LogAnalytics {
             services = rank(entries) { it.service.ifEmpty { it.router } },
             failures = failures(entries),
             jsonFormat = entries.any { it.format == LogFormat.Json },
+            pq = TransportTls.pqShare(entries.map { it.tlsCurve }),
+            pqTopCurve = entries.map { it.tlsCurve }.filter { it.isNotEmpty() }
+                .groupingBy { it }.eachCount().maxByOrNull { it.value }?.key.orEmpty(),
+            pqClassicRouters = entries.filter { it.tlsCurve.isNotEmpty() && !TransportTls.isPqCurve(it.tlsCurve) }
+                .map { it.router }.filter { it.isNotEmpty() }
+                .groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key },
+            tlsVersionSeen = entries.any { it.tls.isNotEmpty() },
         )
     }
 

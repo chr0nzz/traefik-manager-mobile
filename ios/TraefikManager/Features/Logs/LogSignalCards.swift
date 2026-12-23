@@ -15,6 +15,7 @@ struct LogSignalCards: View {
             pair { methodsCard } and: { domainsCard }
             pathsCard
             pair { clientsCard } and: { servicesCard }
+            pqCard
             if !window.failures.isEmpty { failuresCard }
         }
     }
@@ -184,6 +185,45 @@ struct LogSignalCards: View {
                     }
                 }
             }
+        }
+    }
+
+    private var pqCard: some View {
+        let share = window.pq
+        let sub: String
+        if share.tls > 0 {
+            sub = [String(localized: "\(share.pq.fmt) of \(share.tls.fmt) TLS requests", locale: NumberFormat.locale), window.pqTopCurve]
+                .filter { !$0.isEmpty }.joined(separator: " · ")
+        } else if !window.jsonFormat {
+            sub = String(localized: "Only the JSON access log records the key exchange.")
+        } else if window.tlsVersionSeen {
+            sub = String(localized: "These lines carry no TLSCurve. Traefik writes it from 3.8.3 on.")
+        } else {
+            sub = String(localized: "No TLS request in this window.")
+        }
+        return DeskCard(
+            title: String(localized: "Post-quantum"), glyph: "checkmark.shield", accent: Palette.purple,
+            health: share.classic > 0 ? Palette.yellow : nil,
+            hero: share.percent.map { "\($0)%" } ?? "-",
+            sub: sub
+        ) {
+            if share.classic > 0 {
+                Flag(icon: "exclamationmark.triangle", count: share.classic, label: String(localized: "classic"), color: Palette.yellow) { onFacet(.pq, "classic") }
+            } else if share.tls > 0 {
+                OkPill(text: String(localized: "all post-quantum"))
+            }
+        } content: {
+            if !window.pqClassicRouters.isEmpty {
+                Button { onFacet(.pq, "classic") } label: {
+                    Text(String(localized: "Classic: \(window.pqClassicRouters.prefix(4).map { LogParser.shortName($0) }.joined(separator: ", "))"))
+                        .font(.caption2.monospaced())
+                        .foregroundStyle(facets[.pq] == "classic" ? Palette.blue : Palette.muted)
+                        .lineLimit(2)
+                }
+                .buttonStyle(.plain)
+            }
+        } footer: {
+            EmptyView()
         }
     }
 

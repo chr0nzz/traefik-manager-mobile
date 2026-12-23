@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-enum MapNodeKind: Int { case entryPoint, route, group, middleware, service }
+enum MapNodeKind: Int { case entryPoint, route, group, middleware, service, client }
 enum MapHealth { case quiet, warn, down, idle }
 
 struct MapNode: Identifiable, Equatable {
@@ -67,6 +67,7 @@ struct RouteMapGraph {
 /// Port of `RouteMapBuilder`, including the barycentre ordering and column layout.
 enum RouteMapBuilder {
     static let collapseMin = 6
+    static let clientId = "client:internet"
     private static let columnGap: CGFloat = 92
     private static let rowGap: CGFloat = 16
     private static let nodeHeight: CGFloat = 34
@@ -104,8 +105,11 @@ enum RouteMapBuilder {
         let collapsedIds = Set(collapsed.values.flatMap { $0.map(\.id) })
 
         var epSeen = Set<String>()
-        for name in wanted.flatMap(\.entryPointNames) where epSeen.insert(name).inserted {
+        let entryNames = wanted.flatMap(\.entryPointNames).filter { epSeen.insert($0).inserted }
+        if !entryNames.isEmpty { add(MapNode(id: clientId, kind: .client, label: "clients")) }
+        for name in entryNames {
             add(MapNode(id: "ep:\(name)", kind: .entryPoint, label: name))
+            link(clientId, "ep:\(name)")
         }
 
         for (name, members) in collapsed.sorted(by: { $0.key < $1.key }) {
@@ -169,6 +173,7 @@ enum RouteMapBuilder {
 
     private static func columnOf(_ kind: MapNodeKind) -> Int {
         switch kind {
+        case .client: -1
         case .entryPoint: 0
         case .route, .group: 1
         case .middleware: 2

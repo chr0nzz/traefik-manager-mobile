@@ -36,7 +36,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import dev.chr0nzz.traefikmanager.ui.components.DrawerButton
 import dev.chr0nzz.traefikmanager.ui.components.ModalSideSheet
 import dev.chr0nzz.traefikmanager.ui.routes.RouteFormScreen
@@ -62,6 +73,11 @@ fun RouteMapScreen(
     val palette = LocalTmPalette.current
     var filterMenuOpen by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<String?>(null) }
+
+    LifecycleResumeEffect(Unit) {
+        viewModel.setActive(true)
+        onPauseOrDispose { viewModel.setActive(false) }
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -110,6 +126,7 @@ fun RouteMapScreen(
         },
     ) { insets ->
         Column(modifier = Modifier.padding(insets)) {
+            if (state.graph.nodes.isNotEmpty()) LiveBar(state = state, onToggle = viewModel::toggleLive)
             Box(modifier = Modifier.fillMaxSize()) {
                 when {
                     state.loading -> LoadingState(label = stringResource(R.string.routemap_loading))
@@ -130,6 +147,8 @@ fun RouteMapScreen(
                         graph = state.graph,
                         focusIds = state.focusIds,
                         onTap = viewModel::focus,
+                        pulses = if (state.live) state.pulses else emptyList(),
+                        heat = if (state.live) state.heat else emptyMap(),
                     )
                 }
 
@@ -146,9 +165,67 @@ fun RouteMapScreen(
                             viewModel.focus(null)
                             editing = id
                         },
+                        live = state,
+                        onUnban = viewModel::unban,
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun LiveBar(state: RouteMapUiState, onToggle: () -> Unit) {
+    val palette = LocalTmPalette.current
+    val mono = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFamily)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(TmSpacing.md),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = TmSpacing.lg, vertical = TmSpacing.xs),
+    ) {
+        if (state.live && state.liveMissing) {
+            Text(
+                text = stringResource(R.string.routemap_live_missing),
+                style = mono,
+                color = palette.yellow,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            val ready = state.live && state.liveReady
+            listOf(
+                R.string.routemap_req_s to if (ready) "%.1f".format(state.rps) else "-",
+                R.string.routemap_errors to if (ready) state.errors.toString() else "-",
+                R.string.routemap_blocked to if (ready) state.blocked.toString() else "-",
+            ).forEach { (label, value) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(label), style = mono, color = palette.muted)
+                    Spacer(Modifier.width(4.dp))
+                    Text(value, style = mono.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+            Spacer(Modifier.weight(1f))
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .background(palette.bg)
+                .border(1.dp, palette.border, RoundedCornerShape(8.dp))
+                .clickable(onClickLabel = stringResource(R.string.routemap_live_toggle), onClick = onToggle)
+                .padding(horizontal = 10.dp, vertical = 4.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(7.dp)
+                    .clip(CircleShape)
+                    .background(if (state.live) palette.green else palette.muted),
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(if (state.live) R.string.routemap_live else R.string.routemap_paused), style = mono, color = MaterialTheme.colorScheme.onSurface)
         }
     }
 }
