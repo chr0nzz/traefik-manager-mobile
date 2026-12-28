@@ -2517,4 +2517,9 @@
         <item quantity="few">%1$d další trasy stále používají %2$s: %3$s</item>
         <item quantity="other">%1$d dalších tras stále používá %2$s: %3$s</item>
     </plurals>
+    <string name="error_route_twin">Existuje další trasa s názvem %1$s (%2$s). Server je nedokáže rozlišit, proto se nic nestalo. Nejprve jednu z nich přejmenujte v jejím konfiguračním souboru.</string>
+    <string name="error_middleware_twin">Existuje další middleware s názvem %1$s (%2$s). Tato verze serveru je nedokáže rozlišit, proto se nic nesmazalo. Nejprve aktualizujte Traefik Manager.</string>
+    <string name="error_item_gone">%1$s se na serveru změnilo nebo už neexistuje, proto se nic nestalo. Obnovte seznam a zkuste to znovu.</string>
+    <string name="error_server_changed">Aktivní server se změnil, proto se nic nestalo. Otevřete to znovu na správném serveru.</string>
+    <string name="dashboard_not_loaded">Nastavení přehledu se nepodařilo načíst ze serveru, proto se nic neuložilo. Obnovte stránku a zkuste to znovu.</string>
 </resources>

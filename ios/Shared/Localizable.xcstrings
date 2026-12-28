@@ -163993,6 +163993,431 @@
           }
         }
       }
+    },
+    "Another route named %@ exists (%@). The server cannot tell them apart, so nothing was done. Rename one of them in its config file first.": {
+      "comment": "The second placeholder is a protocol and a config file, such as TCP · routes.yml",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another route named %1$@ exists (%2$@). The server cannot tell them apart, so nothing was done. Rename one of them in its config file first."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existuje další trasa s názvem %1$@ (%2$@). Server je nedokáže rozlišit, proto se nic nestalo. Nejprve jednu z nich přejmenujte v jejím konfiguračním souboru."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der findes en anden rute med navnet %1$@ (%2$@). Serveren kan ikke skelne dem fra hinanden, så intet blev udført. Omdøb først en af dem i dens konfigurationsfil."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es gibt eine weitere Route namens %1$@ (%2$@). Der Server kann sie nicht unterscheiden, daher wurde nichts ausgeführt. Benenne zuerst eine davon in ihrer Konfigurationsdatei um."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existe otra ruta llamada %1$@ (%2$@). El servidor no puede distinguirlas, así que no se ha hecho nada. Cambia primero el nombre de una de ellas en su archivo de configuración."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une autre route nommée %1$@ existe (%2$@). Le serveur ne peut pas les distinguer, rien n’a donc été fait. Renommez d’abord l’une d’elles dans son fichier de configuration."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une autre route nommée %1$@ existe (%2$@). Le serveur ne peut pas les distinguer, rien n’a donc été fait. Renommez d’abord l’une d’elles dans son fichier de configuration."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is nog een route met de naam %1$@ (%2$@). De server kan ze niet uit elkaar houden, dus er is niets gedaan. Hernoem er eerst één in het configuratiebestand."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existe outra rota com o nome %1$@ (%2$@). O servidor não consegue distingui-las, por isso nada foi feito. Mude primeiro o nome de uma delas no respetivo ficheiro de configuração."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existe outra rota chamada %1$@ (%2$@). O servidor não consegue diferenciá-las, então nada foi feito. Renomeie primeiro uma delas no arquivo de configuração."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Есть ещё один маршрут с именем %1$@ (%2$@). Сервер не может их различить, поэтому ничего не сделано. Сначала переименуйте один из них в его файле конфигурации."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还有另一个名为 %1$@ 的路由（%2$@）。服务器无法区分它们，因此未执行任何操作。请先在配置文件中重命名其中一个。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름이 %1$@인 다른 경로가 있습니다(%2$@). 서버가 둘을 구분할 수 없어 아무 작업도 하지 않았습니다. 먼저 구성 파일에서 하나의 이름을 바꾸세요."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مسیر دیگری با نام %1$@ وجود دارد (%2$@). سرور نمی‌تواند آن‌ها را از هم تشخیص دهد، بنابراین کاری انجام نشد. ابتدا نام یکی از آن‌ها را در فایل پیکربندی‌اش تغییر دهید."
+          }
+        }
+      }
+    },
+    "Another middleware named %@ exists (%@). This server version cannot tell them apart, so nothing was deleted. Update Traefik Manager first.": {
+      "comment": "The second placeholder is a protocol and a config file, such as TCP · routes.yml",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another middleware named %1$@ exists (%2$@). This server version cannot tell them apart, so nothing was deleted. Update Traefik Manager first."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existuje další middleware s názvem %1$@ (%2$@). Tato verze serveru je nedokáže rozlišit, proto se nic nesmazalo. Nejprve aktualizujte Traefik Manager."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der findes en anden middleware med navnet %1$@ (%2$@). Denne serverversion kan ikke skelne dem fra hinanden, så intet blev slettet. Opdater Traefik Manager først."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es gibt eine weitere Middleware namens %1$@ (%2$@). Diese Serverversion kann sie nicht unterscheiden, daher wurde nichts gelöscht. Aktualisiere zuerst Traefik Manager."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existe otro middleware llamado %1$@ (%2$@). Esta versión del servidor no puede distinguirlos, así que no se ha eliminado nada. Actualiza primero Traefik Manager."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un autre middleware nommé %1$@ existe (%2$@). Cette version du serveur ne peut pas les distinguer, rien n’a donc été supprimé. Mettez d’abord à jour Traefik Manager."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un autre middleware nommé %1$@ existe (%2$@). Cette version du serveur ne peut pas les distinguer, rien n’a donc été supprimé. Mettez d’abord à jour Traefik Manager."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is nog een middleware met de naam %1$@ (%2$@). Deze serverversie kan ze niet uit elkaar houden, dus er is niets verwijderd. Werk eerst Traefik Manager bij."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existe outro middleware com o nome %1$@ (%2$@). Esta versão do servidor não consegue distingui-los, por isso nada foi eliminado. Atualize primeiro o Traefik Manager."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existe outro middleware chamado %1$@ (%2$@). Esta versão do servidor não consegue diferenciá-los, então nada foi excluído. Atualize primeiro o Traefik Manager."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Есть ещё один middleware с именем %1$@ (%2$@). Эта версия сервера не может их различить, поэтому ничего не удалено. Сначала обновите Traefik Manager."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还有另一个名为 %1$@ 的中间件（%2$@）。此服务器版本无法区分它们，因此未删除任何内容。请先更新 Traefik Manager。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름이 %1$@인 다른 미들웨어가 있습니다(%2$@). 이 서버 버전은 둘을 구분할 수 없어 아무것도 삭제하지 않았습니다. 먼저 Traefik Manager를 업데이트하세요."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "میان‌افزار دیگری با نام %1$@ وجود دارد (%2$@). این نسخه سرور نمی‌تواند آن‌ها را از هم تشخیص دهد، بنابراین چیزی حذف نشد. ابتدا Traefik Manager را به‌روزرسانی کنید."
+          }
+        }
+      }
+    },
+    "%@ has changed on the server or is gone, so nothing was done. Refresh and try again.": {
+      "comment": "The name of a route or middleware",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ se na serveru změnilo nebo už neexistuje, proto se nic nestalo. Obnovte seznam a zkuste to znovu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ er ændret på serveren eller findes ikke længere, så intet blev udført. Opdater, og prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wurde auf dem Server geändert oder ist nicht mehr da, daher wurde nichts ausgeführt. Aktualisiere und versuche es erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ha cambiado en el servidor o ya no existe, así que no se ha hecho nada. Actualiza e inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a changé sur le serveur ou n’existe plus, rien n’a donc été fait. Actualisez et réessayez."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ a changé sur le serveur ou n’existe plus, rien n’a donc été fait. Actualisez et réessayez."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is op de server gewijzigd of bestaat niet meer, dus er is niets gedaan. Vernieuw en probeer het opnieuw."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ mudou no servidor ou já não existe, por isso nada foi feito. Atualize e tente novamente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ mudou no servidor ou não existe mais, então nada foi feito. Atualize e tente novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: на сервере есть изменения, или этого объекта больше нет, поэтому ничего не сделано. Обновите список и повторите попытку."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 在服务器上已更改或已不存在，因此未执行任何操作。请刷新后重试。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버에서 %1$@이(가) 변경되었거나 없어져 아무 작업도 하지 않았습니다. 새로 고친 후 다시 시도하세요."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ در سرور تغییر کرده یا دیگر وجود ندارد، بنابراین کاری انجام نشد. تازه‌سازی کنید و دوباره امتحان کنید."
+          }
+        }
+      }
+    },
+    "The active server has changed, so nothing was done. Open it again on the right server.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivní server se změnil, proto se nic nestalo. Otevřete to znovu na správném serveru."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den aktive server er skiftet, så intet blev udført. Åbn det igen på den rigtige server."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der aktive Server hat gewechselt, daher wurde nichts ausgeführt. Öffne es erneut auf dem richtigen Server."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor activo ha cambiado, así que no se ha hecho nada. Ábrelo de nuevo en el servidor correcto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur actif a changé, rien n’a donc été fait. Ouvrez-le à nouveau sur le bon serveur."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur actif a changé, rien n’a donc été fait. Ouvrez-le à nouveau sur le bon serveur."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De actieve server is gewijzigd, dus er is niets gedaan. Open het opnieuw op de juiste server."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor ativo mudou, por isso nada foi feito. Abra novamente no servidor certo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor ativo mudou, então nada foi feito. Abra novamente no servidor certo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Активный сервер сменился, поэтому ничего не сделано. Откройте снова на нужном сервере."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前服务器已更改，因此未执行任何操作。请在正确的服务器上重新打开。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "활성 서버가 바뀌어 아무 작업도 하지 않았습니다. 올바른 서버에서 다시 여세요."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سرور فعال تغییر کرده است، بنابراین کاری انجام نشد. آن را دوباره روی سرور درست باز کنید."
+          }
+        }
+      }
+    },
+    "The dashboard settings could not be read from the server, so nothing was saved. Refresh and try again.": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavení přehledu se nepodařilo načíst ze serveru, proto se nic neuložilo. Obnovte stránku a zkuste to znovu."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dashboardindstillingerne kunne ikke læses fra serveren, så intet blev gemt. Opdater, og prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Dashboard-Einstellungen konnten nicht vom Server gelesen werden, daher wurde nichts gespeichert. Aktualisiere und versuche es erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron leer los ajustes del panel desde el servidor, así que no se ha guardado nada. Actualiza e inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les réglages du tableau de bord n’ont pas pu être lus depuis le serveur, rien n’a donc été enregistré. Actualisez et réessayez."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les réglages du tableau de bord n’ont pas pu être lus depuis le serveur, rien n’a donc été enregistré. Actualisez et réessayez."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De dashboardinstellingen konden niet van de server worden gelezen, dus er is niets opgeslagen. Vernieuw en probeer het opnieuw."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler as definições do painel a partir do servidor, por isso nada foi guardado. Atualize e tente novamente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível ler as configurações do painel no servidor, então nada foi salvo. Atualize e tente novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать настройки панели с сервера, поэтому ничего не сохранено. Обновите и повторите попытку."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法从服务器读取仪表板设置，因此未保存任何内容。请刷新后重试。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버에서 대시보드 설정을 읽지 못해 아무것도 저장하지 않았습니다. 새로 고친 후 다시 시도하세요."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنظیمات داشبورد از سرور خوانده نشد، بنابراین چیزی ذخیره نشد. تازه‌سازی کنید و دوباره امتحان کنید."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

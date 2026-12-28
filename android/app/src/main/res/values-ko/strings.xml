@@ -2232,4 +2232,9 @@
     <plurals name="routes_raw_copy_used">
         <item quantity="other">다른 라우트 %1$d개가 아직 %2$s 사용 중: %3$s</item>
     </plurals>
+    <string name="error_route_twin">이름이 %1$s인 다른 경로가 있습니다(%2$s). 서버가 둘을 구분할 수 없어 아무 작업도 하지 않았습니다. 먼저 구성 파일에서 하나의 이름을 바꾸세요.</string>
+    <string name="error_middleware_twin">이름이 %1$s인 다른 미들웨어가 있습니다(%2$s). 이 서버 버전은 둘을 구분할 수 없어 아무것도 삭제하지 않았습니다. 먼저 Traefik Manager를 업데이트하세요.</string>
+    <string name="error_item_gone">서버에서 %1$s이(가) 변경되었거나 없어져 아무 작업도 하지 않았습니다. 새로 고친 후 다시 시도하세요.</string>
+    <string name="error_server_changed">활성 서버가 바뀌어 아무 작업도 하지 않았습니다. 올바른 서버에서 다시 여세요.</string>
+    <string name="dashboard_not_loaded">서버에서 대시보드 설정을 읽지 못해 아무것도 저장하지 않았습니다. 새로 고친 후 다시 시도하세요.</string>
 </resources>

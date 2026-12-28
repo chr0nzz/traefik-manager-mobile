@@ -2346,4 +2346,9 @@
         <item quantity="one">%1$d anden rute bruger stadig %2$s: %3$s</item>
         <item quantity="other">%1$d andre ruter bruger stadig %2$s: %3$s</item>
     </plurals>
+    <string name="error_route_twin">Der findes en anden rute med navnet %1$s (%2$s). Serveren kan ikke skelne dem fra hinanden, så intet blev udført. Omdøb først en af dem i dens konfigurationsfil.</string>
+    <string name="error_middleware_twin">Der findes en anden middleware med navnet %1$s (%2$s). Denne serverversion kan ikke skelne dem fra hinanden, så intet blev slettet. Opdater Traefik Manager først.</string>
+    <string name="error_item_gone">%1$s er ændret på serveren eller findes ikke længere, så intet blev udført. Opdater, og prøv igen.</string>
+    <string name="error_server_changed">Den aktive server er skiftet, så intet blev udført. Åbn det igen på den rigtige server.</string>
+    <string name="dashboard_not_loaded">Dashboardindstillingerne kunne ikke læses fra serveren, så intet blev gemt. Opdater, og prøv igen.</string>
 </resources>

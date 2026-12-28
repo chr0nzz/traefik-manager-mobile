@@ -2460,4 +2460,9 @@
         <item quantity="many">%1$d autres routes utilisent encore %2$s : %3$s</item>
         <item quantity="other">%1$d autres routes utilisent encore %2$s : %3$s</item>
     </plurals>
+    <string name="error_route_twin">Une autre route nommée %1$s existe (%2$s). Le serveur ne peut pas les distinguer, rien n’a donc été fait. Renommez d’abord l’une d’elles dans son fichier de configuration.</string>
+    <string name="error_middleware_twin">Un autre middleware nommé %1$s existe (%2$s). Cette version du serveur ne peut pas les distinguer, rien n’a donc été supprimé. Mettez d’abord à jour Traefik Manager.</string>
+    <string name="error_item_gone">%1$s a changé sur le serveur ou n’existe plus, rien n’a donc été fait. Actualisez et réessayez.</string>
+    <string name="error_server_changed">Le serveur actif a changé, rien n’a donc été fait. Ouvrez-le à nouveau sur le bon serveur.</string>
+    <string name="dashboard_not_loaded">Les réglages du tableau de bord n’ont pas pu être lus depuis le serveur, rien n’a donc été enregistré. Actualisez et réessayez.</string>
 </resources>

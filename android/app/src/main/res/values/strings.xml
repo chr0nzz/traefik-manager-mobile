@@ -2651,6 +2651,14 @@
     <string name="error_could_not_save_the_channel">Could not save the channel</string>
     <string name="error_could_not_remove_the_channel">Could not remove the channel</string>
     <string name="error_could_not_change_the_route">Could not change the route</string>
+    <!-- The second placeholder is a protocol and a config file, such as TCP · routes.yml -->
+    <string name="error_route_twin">Another route named %1$s exists (%2$s). The server cannot tell them apart, so nothing was done. Rename one of them in its config file first.</string>
+    <!-- The second placeholder is a protocol and a config file, such as TCP · routes.yml -->
+    <string name="error_middleware_twin">Another middleware named %1$s exists (%2$s). This server version cannot tell them apart, so nothing was deleted. Update Traefik Manager first.</string>
+    <!-- The name of a route or middleware -->
+    <string name="error_item_gone">%1$s has changed on the server or is gone, so nothing was done. Refresh and try again.</string>
+    <string name="error_server_changed">The active server has changed, so nothing was done. Open it again on the right server.</string>
+    <string name="dashboard_not_loaded">The dashboard settings could not be read from the server, so nothing was saved. Refresh and try again.</string>
     <string name="error_could_not_add_the_server">Could not add the server</string>
     <string name="error_could_not_save_the_server">Could not save the server</string>
     <string name="error_could_not_remove_the_server">Could not remove the server</string>

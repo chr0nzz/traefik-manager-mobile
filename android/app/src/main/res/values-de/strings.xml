@@ -2346,4 +2346,9 @@
         <item quantity="one">%1$d weitere Route nutzt noch %2$s: %3$s</item>
         <item quantity="other">%1$d weitere Routen nutzen noch %2$s: %3$s</item>
     </plurals>
+    <string name="error_route_twin">Es gibt eine weitere Route namens %1$s (%2$s). Der Server kann sie nicht unterscheiden, daher wurde nichts ausgeführt. Benenne zuerst eine davon in ihrer Konfigurationsdatei um.</string>
+    <string name="error_middleware_twin">Es gibt eine weitere Middleware namens %1$s (%2$s). Diese Serverversion kann sie nicht unterscheiden, daher wurde nichts gelöscht. Aktualisiere zuerst Traefik Manager.</string>
+    <string name="error_item_gone">%1$s wurde auf dem Server geändert oder ist nicht mehr da, daher wurde nichts ausgeführt. Aktualisiere und versuche es erneut.</string>
+    <string name="error_server_changed">Der aktive Server hat gewechselt, daher wurde nichts ausgeführt. Öffne es erneut auf dem richtigen Server.</string>
+    <string name="dashboard_not_loaded">Die Dashboard-Einstellungen konnten nicht vom Server gelesen werden, daher wurde nichts gespeichert. Aktualisiere und versuche es erneut.</string>
 </resources>

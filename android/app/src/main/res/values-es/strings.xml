@@ -2460,4 +2460,9 @@
         <item quantity="many">%1$d rutas más todavía usan %2$s: %3$s</item>
         <item quantity="other">%1$d rutas más todavía usan %2$s: %3$s</item>
     </plurals>
+    <string name="error_route_twin">Existe otra ruta llamada %1$s (%2$s). El servidor no puede distinguirlas, así que no se ha hecho nada. Cambia primero el nombre de una de ellas en su archivo de configuración.</string>
+    <string name="error_middleware_twin">Existe otro middleware llamado %1$s (%2$s). Esta versión del servidor no puede distinguirlos, así que no se ha eliminado nada. Actualiza primero Traefik Manager.</string>
+    <string name="error_item_gone">%1$s ha cambiado en el servidor o ya no existe, así que no se ha hecho nada. Actualiza e inténtalo de nuevo.</string>
+    <string name="error_server_changed">El servidor activo ha cambiado, así que no se ha hecho nada. Ábrelo de nuevo en el servidor correcto.</string>
+    <string name="dashboard_not_loaded">No se pudieron leer los ajustes del panel desde el servidor, así que no se ha guardado nada. Actualiza e inténtalo de nuevo.</string>
 </resources>
