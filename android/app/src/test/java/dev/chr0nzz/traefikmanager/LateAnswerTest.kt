@@ -458,4 +458,33 @@ class LateAnswerTest {
         assertNull(model.state.value.message)
         assertNull(model.state.value.togglingId)
     }
+
+    private fun lateDelete(code: Int) = runBlocking {
+        val toggleGate = CountDownLatch(1)
+        val model = lateRoute("/delete", code) { it.delete(it.state.value.routes.single()) }
+        val held = manager.before
+        manager.before = { request ->
+            if (request.path.orEmpty().contains("/toggle")) {
+                toggleGate.await(20, TimeUnit.SECONDS)
+                manager.ok("""{"ok":true}""")
+            } else {
+                held?.invoke(request)
+            }
+        }
+        val route = model.state.value.routes.single()
+        model.toggle(route)
+        assertEquals(route.id, model.state.value.togglingId)
+        hostGate.countDown()
+        until { model.state.value.message != null }
+        val during = model.state.value.togglingId
+        toggleGate.countDown()
+        assertEquals(route.id, during)
+        until { model.state.value.togglingId == null }
+    }
+
+    @Test
+    fun `a late delete does not end the toggle of another server`() = lateDelete(200)
+
+    @Test
+    fun `a late delete error does not end the toggle of another server`() = lateDelete(500)
 }
