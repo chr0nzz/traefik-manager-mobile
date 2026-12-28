@@ -2,6 +2,7 @@ package dev.chr0nzz.traefikmanager
 
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareDef
 import dev.chr0nzz.traefikmanager.data.repo.CertificatesRepository
+import dev.chr0nzz.traefikmanager.data.repo.CrowdSecRepository
 import dev.chr0nzz.traefikmanager.data.repo.DashboardRepository
 import dev.chr0nzz.traefikmanager.data.repo.LauncherRepository
 import dev.chr0nzz.traefikmanager.data.repo.MiddlewaresRepository
@@ -30,7 +31,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -351,4 +354,108 @@ class LateAnswerTest {
 
     @Test
     fun `a late service error is dropped after the new list`() = runBlocking { checkServices(500 to "{}", ::overtaken) }
+
+    private suspend fun lateCount(key: String, read: suspend (ServerWiring, NavCountsStore) -> Unit) = coroutineScope {
+        manager.before = { request ->
+            val path = request.path.orEmpty()
+            when {
+                path.contains("/traefik/certs") -> manager.ok("""{"certs":[{"resolver":"le","main":"x"}]}""")
+                path.contains("/traefik/plugins") -> manager.ok("""{"plugins":[{"name":"geoblock"}]}""")
+                path.contains("/crowdsec/") -> manager.ok("""{"decisions":{"ok":true},"alerts":{"ok":true}}""")
+                else -> null
+            }?.also { if (!path.contains("a1")) hostGate.await(20, TimeUnit.SECONDS) }
+        }
+        val wiring = wiring()
+        val counts = NavCountsStore(wiring.serverScope)
+        wiring.routes.server()
+        delay(200)
+        val job = launch(Dispatchers.IO) { runCatching { read(wiring, counts) } }
+        until { manager.server.requestCount > 0 }
+        wiring.toAgent()
+        hostGate.countDown()
+        job.join()
+        assertNull(counts.counts.value[key])
+        read(wiring, counts)
+        assertTrue(counts.counts.value.toString(), key in counts.counts.value)
+    }
+
+    @Test
+    fun `a late certificate count is dropped`() = runBlocking {
+        lateCount(NavCountsStore.CERTIFICATES) { w, counts -> CertificatesRepository(w.provider, w.snapshots, counts).load() }
+    }
+
+    @Test
+    fun `a late plugin count is dropped`() = runBlocking {
+        lateCount(NavCountsStore.PLUGINS) { w, counts -> PluginsRepository(w.provider, w.routes, counts).count() }
+    }
+
+    @Test
+    fun `a late plugin list does not count`() = runBlocking {
+        lateCount(NavCountsStore.PLUGINS) { w, counts -> PluginsRepository(w.provider, w.routes, counts).load() }
+    }
+
+    @Test
+    fun `a late CrowdSec count is dropped`() = runBlocking {
+        lateCount(NavCountsStore.CROWDSEC) { w, counts ->
+            CrowdSecRepository(w.provider, w.snapshots, w.serverScope, counts).let { it.load(full = true, on = it.server()) }
+        }
+    }
+
+    private suspend fun lateRoute(held: String, code: Int, act: (RoutesViewModel) -> Unit): RoutesViewModel {
+        manager.routes += FakeRoute("web", "http", host = "x.example.com")
+        manager.before = { request ->
+            if (request.path.orEmpty().contains(held)) {
+                hostGate.await(20, TimeUnit.SECONDS)
+                manager.ok("""{"ok":true}""", code)
+            } else {
+                null
+            }
+        }
+        val wiring = wiring()
+        val model = routesModel(wiring)
+        until { model.state.value.routes.isNotEmpty() && !model.state.value.refreshing }
+        val before = manager.server.requestCount
+        act(model)
+        until { manager.server.requestCount > before }
+        delay(200)
+        wiring.toAgent()
+        until { model.state.value.server?.agentId == "a1" && model.state.value.routes.isNotEmpty() && !model.state.value.refreshing }
+        return model
+    }
+
+    @Test
+    fun `a late ping is not shown on another server`() = runBlocking {
+        val model = lateRoute("/ping", 200) { it.ping(it.state.value.routes.single()) }
+        hostGate.countDown()
+        delay(500)
+        assertTrue(model.state.value.pingResults.toString(), model.state.value.pingResults.isEmpty())
+    }
+
+    @Test
+    fun `a late toggle does not change the list of another server`() = runBlocking {
+        val model = lateRoute("/toggle", 200) { it.toggle(it.state.value.routes.single()) }
+        val seen = mutableListOf<Boolean>()
+        val watch = scope.launch { model.state.collect { now -> now.routes.forEach { seen += it.enabled } } }
+        hostGate.countDown()
+        delay(500)
+        watch.cancel()
+        assertTrue(seen.toString(), seen.all { it })
+        assertNull(model.state.value.message)
+        assertNull(model.state.value.togglingId)
+    }
+
+    @Test
+    fun `a pending toggle does not block another server`() = runBlocking {
+        val model = lateRoute("/toggle", 200) { it.toggle(it.state.value.routes.single()) }
+        assertNull(model.state.value.togglingId)
+    }
+
+    @Test
+    fun `a late toggle error is not shown on another server`() = runBlocking {
+        val model = lateRoute("/toggle", 500) { it.toggle(it.state.value.routes.single()) }
+        hostGate.countDown()
+        delay(500)
+        assertNull(model.state.value.message)
+        assertNull(model.state.value.togglingId)
+    }
 }

@@ -168,6 +168,7 @@ class RoutesViewModel @Inject constructor(
     fun onStatusChange(value: StatusFilter) = _state.update { it.copy(status = value) }
 
     fun ping(route: Route) {
+        val server = _state.value.server ?: return
         _state.update { it.copy(pingResults = it.pingResults + (route.key to PingState(running = true))) }
         viewModelScope.launch {
             val result = runCatching { repository.ping(route) }
@@ -195,7 +196,9 @@ class RoutesViewModel @Inject constructor(
                     PingState(running = false, ok = false, detail = UiText.failure(throwable, R.string.routes_ping_failed))
                 },
             )
-            _state.update { it.copy(pingResults = it.pingResults + (route.key to next)) }
+            _state.update {
+                if (it.server?.place != server.place) it else it.copy(pingResults = it.pingResults + (route.key to next))
+            }
         }
     }
 
@@ -206,7 +209,9 @@ class RoutesViewModel @Inject constructor(
         if (_state.value.togglingId != null) return
         _state.update { it.copy(togglingId = route.id) }
         viewModelScope.launch {
-            runCatching { repository.toggle(route, server) }.fold(
+            val result = runCatching { repository.toggle(route, server) }
+            if (_state.value.server?.place != server.place) return@launch
+            result.fold(
                 onSuccess = {
                     _state.update { current ->
                         current.copy(
@@ -241,7 +246,7 @@ class RoutesViewModel @Inject constructor(
                 onSuccess = {
                     _state.update {
                         it.copy(
-                            togglingId = null,
+                            togglingId = it.togglingId.takeIf { _ -> it.server?.place != server.place },
                             message = UiText.of(R.string.routes_deleted_named, route.name),
                             certOffer = freed
                                 .takeIf { certs -> certs.isNotEmpty() && it.server?.place == server.place }
@@ -252,7 +257,10 @@ class RoutesViewModel @Inject constructor(
                 },
                 onFailure = { throwable ->
                     _state.update {
-                        it.copy(togglingId = null, message = UiText.failure(throwable, R.string.routes_error_delete))
+                        it.copy(
+                            togglingId = it.togglingId.takeIf { _ -> it.server?.place != server.place },
+                            message = UiText.failure(throwable, R.string.routes_error_delete),
+                        )
                     }
                 },
             )
@@ -316,7 +324,7 @@ class RoutesViewModel @Inject constructor(
     private fun RoutesUiState.on(next: ApiState.Ready): RoutesUiState {
         val before = server ?: return this
         if (before.place == next.place) return this
-        return copy(server = next, certOffer = null, routes = emptyList(), health = emptyMap(), services = emptyMap(), configErrors = emptyList(), pingResults = emptyMap(), loading = true)
+        return copy(server = next, certOffer = null, togglingId = null, routes = emptyList(), health = emptyMap(), services = emptyMap(), configErrors = emptyList(), pingResults = emptyMap(), loading = true)
     }
 
     private fun load(initial: Boolean) {
