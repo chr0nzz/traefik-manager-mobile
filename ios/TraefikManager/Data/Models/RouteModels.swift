@@ -354,33 +354,6 @@ struct ToggleRequest: Encodable {
     }
 }
 
-struct RawRoute: Decodable, Sendable {
-    var raw = ""
-    var configFile = ""
-    var proto = ""
-    var error: String?
-
-    private enum CodingKeys: String, CodingKey { case raw, configFile, proto, error }
-
-    init(raw: String, configFile: String, proto: String) {
-        self.raw = raw
-        self.configFile = configFile
-        self.proto = proto
-    }
-
-    init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        raw = c.value(.raw, default: "")
-        configFile = c.value(.configFile, default: "")
-        proto = c.value(.proto, default: "")
-        error = c.optional(.error)
-    }
-}
-
-struct RawRouteSave: Encodable {
-    var content: String
-}
-
 struct RouteServerTally: Codable, Hashable, Sendable {
     var up = 0
     var total = 0

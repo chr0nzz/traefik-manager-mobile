@@ -17,6 +17,7 @@ enum APIError: LocalizedError, Equatable {
     /// 409 from a delete: the object is still referenced. `routers` / `parents` name the users, `external` the routers from other providers.
     case inUse(message: String?, routers: [String], parents: [String], external: [String] = [])
     case confirm(code: String, message: String, capability: ConfirmCapability?)
+    case rawSave(RawSaveQuestion)
 
     var errorDescription: String? {
         switch self {
@@ -34,6 +35,8 @@ enum APIError: LocalizedError, Equatable {
             message ?? String(localized: "Still in use")
         case let .confirm(_, message, _):
             message
+        case let .rawSave(question):
+            question.title
         }
     }
 }
@@ -155,6 +158,7 @@ struct APIClient: Sendable {
         guard let http = response as? HTTPURLResponse else { return data }
         guard (200..<300).contains(http.statusCode) else {
             if http.statusCode == 409 {
+                if let question = RawSaveQuestion(refusal: data) { throw APIError.rawSave(question) }
                 let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
                 throw APIError.inUse(
                     message: Self.errorMessage(in: data),

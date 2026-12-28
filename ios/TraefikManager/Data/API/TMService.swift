@@ -29,7 +29,7 @@ protocol TMService: Sendable {
     func toggleRoute(_ routeId: String, enable: Bool) async throws -> OkResponse
     func deleteRoute(_ route: Route) async throws -> OkResponse
     func routeRaw(_ routeId: String) async throws -> RawRoute
-    func saveRouteRaw(_ routeId: String, content: String) async throws -> OkResponse
+    func saveRouteRaw(_ routeId: String, save: RawRouteSave) async throws -> OkResponse
     func routeHealth() async throws -> RouteHealthSnapshot
     func ping(url: String, fallback: String?, servers: [String]) async throws -> PingResult
     func saveRoute(_ form: RouteForm) async throws -> OkResponse
@@ -197,8 +197,8 @@ struct LiveService: TMService {
         try await client.get("api/routes/\(APIClient.segment(routeId))/raw")
     }
 
-    func saveRouteRaw(_ routeId: String, content: String) async throws -> OkResponse {
-        try await client.post("api/routes/\(APIClient.segment(routeId))/raw", body: RawRouteSave(content: content))
+    func saveRouteRaw(_ routeId: String, save: RawRouteSave) async throws -> OkResponse {
+        try await client.post("api/routes/\(APIClient.segment(routeId))/raw", body: save)
     }
 
     func routeHealth() async throws -> RouteHealthSnapshot {

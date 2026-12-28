@@ -196,19 +196,6 @@ data class ToggleRequest(
 )
 
 @Serializable
-data class RawRoute(
-    val raw: String = "",
-    val configFile: String = "",
-    val proto: String = "",
-    val error: String? = null,
-)
-
-@Serializable
-data class RawRouteSave(
-    val content: String,
-)
-
-@Serializable
 data class PingResult(
     val ok: Boolean = false,
     @SerialName("latency_ms") val latencyMs: Int? = null,

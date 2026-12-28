@@ -16,6 +16,7 @@ import dev.chr0nzz.traefikmanager.data.model.DashboardConfig
 import dev.chr0nzz.traefikmanager.data.model.PingResult
 import dev.chr0nzz.traefikmanager.data.model.RawRoute
 import dev.chr0nzz.traefikmanager.data.model.RawRouteSave
+import dev.chr0nzz.traefikmanager.data.model.RawSaveQuestion
 import dev.chr0nzz.traefikmanager.data.model.ConfigError
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareDef
 import dev.chr0nzz.traefikmanager.data.model.Route
@@ -130,8 +131,10 @@ class RoutesRepository @Inject constructor(
         failHttp(upstreamMessage(exception), what, exception.code())
     }
 
-    private fun upstreamMessage(exception: HttpException): String? {
-        val body = runCatching { exception.response()?.errorBody()?.string() }.getOrNull()
+    private fun upstreamMessage(exception: HttpException): String? =
+        messageIn(runCatching { exception.response()?.errorBody()?.string() }.getOrNull())
+
+    private fun messageIn(body: String?): String? {
         if (body.isNullOrBlank()) return null
         val parsed = runCatching { Json.parseToJsonElement(body) as? JsonObject }.getOrNull() ?: return null
         return listOf("message", "error")
@@ -173,12 +176,17 @@ class RoutesRepository @Inject constructor(
 
     suspend fun rawYaml(routeId: String): RawRoute = apiProvider.api().routeRaw(routeId)
 
-    suspend fun saveRawYaml(routeId: String, content: String) {
-        val result = reporting(R.string.routes_raw_error_save) {
-            apiProvider.api().saveRouteRaw(routeId, RawRouteSave(content))
+    suspend fun saveRawYaml(routeId: String, save: RawRouteSave): RawSaveQuestion? {
+        val result = try {
+            apiProvider.api().saveRouteRaw(routeId, save)
+        } catch (exception: HttpException) {
+            val body = runCatching { exception.response()?.errorBody()?.string() }.getOrNull().orEmpty()
+            if (exception.code() == 409) RawSaveQuestion.from(body)?.let { return it }
+            failHttp(messageIn(body), R.string.routes_raw_error_save, exception.code())
         }
         if (!result.ok) fail(result.error ?: result.message, R.string.routes_raw_error_save)
         notifyChanged()
+        return null
     }
 
     suspend fun ping(route: Route): PingResult {

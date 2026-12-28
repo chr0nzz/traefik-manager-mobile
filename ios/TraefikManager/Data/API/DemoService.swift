@@ -164,7 +164,7 @@ struct DemoService: TMService {
         )
     }
 
-    func saveRouteRaw(_ routeId: String, content: String) async throws -> OkResponse { OkResponse(ok: true) }
+    func saveRouteRaw(_ routeId: String, save: RawRouteSave) async throws -> OkResponse { OkResponse(ok: true) }
 
     func routeHealth() async throws -> RouteHealthSnapshot {
         await settle()

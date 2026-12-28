@@ -157,8 +157,8 @@ final class RoutesStore {
         return freed
     }
 
-    func saveRaw(routeId: String, content: String, service: TMService) async throws {
-        let result = try await service.saveRouteRaw(routeId, content: content)
+    func saveRaw(routeId: String, save: RawRouteSave, service: TMService) async throws {
+        let result = try await service.saveRouteRaw(routeId, save: save)
         guard result.worked else {
             throw APIError.server(result.error ?? result.message ?? String(localized: "Could not save the YAML"))
         }
