@@ -21,6 +21,8 @@ import dev.chr0nzz.traefikmanager.data.repo.ServersRepository
 import dev.chr0nzz.traefikmanager.data.repo.StaticConfigRepository
 import dev.chr0nzz.traefikmanager.ui.plugins.PluginInstall
 import dev.chr0nzz.traefikmanager.ui.plugins.PluginsViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
@@ -54,14 +56,18 @@ class LateAnswerTest {
     private val manager = FakeManager("2.0.0-beta.2")
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val gate = CountDownLatch(1)
+    private val models = mutableListOf<ViewModel>()
+
+    private fun <T : ViewModel> T.kept(): T = also { models += it }
 
     @Before
     fun setUp() = Dispatchers.setMain(Dispatchers.Unconfined)
 
     @After
     fun tearDown() {
-        listOf(gate, hostGate, agentGate).forEach { it.countDown() }
+        models.forEach { it.viewModelScope.cancel() }
         scope.cancel()
+        listOf(gate, hostGate, agentGate).forEach { it.countDown() }
         manager.server.shutdown()
         Dispatchers.resetMain()
     }
@@ -82,7 +88,7 @@ class LateAnswerTest {
         RouteHealthRepository(w.provider, w.serverScope),
         CertificatesRepository(w.provider, w.snapshots, NavCountsStore(w.serverScope)),
         ServicesRepository(w.provider, DashboardRepository(w.provider, w.snapshots, w.serverScope, scope)),
-    )
+    ).kept()
 
     @Test
     fun `certificates are offered and removed on the same server`() = runBlocking {
@@ -121,7 +127,7 @@ class LateAnswerTest {
             manager.ok("""{"ok":false,"message":"in use","inUseBy":["web"]}""", 409)
         }
         val wiring = wiring()
-        val model = MiddlewaresViewModel(wiring.routes, MiddlewaresRepository(wiring.provider, wiring.routes))
+        val model = MiddlewaresViewModel(wiring.routes, MiddlewaresRepository(wiring.provider, wiring.routes)).kept()
         until { model.state.value.middlewares.isNotEmpty() && !model.state.value.refreshing }
         model.delete(MiddlewareDef(name = "gzip", type = "http", configFile = "a.yml"))
         until { manager.writes.isNotEmpty() }
@@ -133,7 +139,7 @@ class LateAnswerTest {
 
     private suspend fun launcher(w: ServerWiring): LauncherViewModel {
         val repository = LauncherRepository(w.provider, w.routes, w.snapshots, w.serverScope, scope)
-        return LauncherViewModel(repository, w.serverScope, w.routes).also { model ->
+        return LauncherViewModel(repository, w.serverScope, w.routes).kept().also { model ->
             until { !model.state.value.loading }
             delay(200)
         }
@@ -180,7 +186,7 @@ class LateAnswerTest {
             StaticConfigRepository(wiring.provider, wiring.serverScope),
             agents,
             wiring.serverScope,
-        )
+        ).kept()
         until { model.state.value.server != null && !model.state.value.loading }
         model.startInstall()
         model.onInstallChange(PluginInstall(staticYaml = "experimental: {}"))
@@ -292,7 +298,7 @@ class LateAnswerTest {
         { middlewares.state.value.middlewares.map { it.name } },
         { !middlewares.state.value.loading && !middlewares.state.value.refreshing },
         { middlewares.state.value.error },
-        { middlewares = MiddlewaresViewModel(it.routes, MiddlewaresRepository(it.provider, it.routes)) },
+        { middlewares = MiddlewaresViewModel(it.routes, MiddlewaresRepository(it.provider, it.routes)).kept() },
     )
 
     private suspend fun checkServices(
@@ -306,7 +312,7 @@ class LateAnswerTest {
         { services.state.value.error },
         { w ->
             val dashboard = DashboardRepository(w.provider, w.snapshots, w.serverScope, scope)
-            services = ServicesViewModel(ServicesRepository(w.provider, dashboard), w.serverScope)
+            services = ServicesViewModel(ServicesRepository(w.provider, dashboard), w.serverScope).kept()
         },
     )
 

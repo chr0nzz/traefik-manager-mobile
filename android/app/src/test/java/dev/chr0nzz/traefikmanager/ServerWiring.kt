@@ -43,16 +43,18 @@ class ServerWiring(folder: TemporaryFolder, scope: CoroutineScope) {
     val json = AppModule.provideJson()
     val connections = ConnectionStore(store("connection"), WiringCipher)
     val preferences = PreferencesStore(store("preferences"))
-    val provider = ApiProvider(
-        ApiFactory(OkHttpClient(), json, AppLanguage(context)),
-        connections,
-        preferences,
-        LegacyCredentialsMigration(context, connections, preferences, WiringNoLegacyStore, json),
-        scope,
-    )
     val snapshots = SnapshotStore({ dir }, json)
-    val serverScope = ServerScope(provider, scope, snapshots)
-    val routes = RoutesRepository(provider, snapshots, serverScope, NavCountsStore(serverScope))
+    val provider by lazy {
+        ApiProvider(
+            ApiFactory(OkHttpClient(), json, AppLanguage(context)),
+            connections,
+            preferences,
+            LegacyCredentialsMigration(context, connections, preferences, WiringNoLegacyStore, json),
+            scope,
+        )
+    }
+    val serverScope by lazy { ServerScope(provider, scope, snapshots) }
+    val routes by lazy { RoutesRepository(provider, snapshots, serverScope, NavCountsStore(serverScope)) }
 
     private fun store(name: String): DataStore<Preferences> =
         PreferenceDataStoreFactory.create { File(stores, "$name.preferences_pb") }
