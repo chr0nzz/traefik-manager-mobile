@@ -202,6 +202,16 @@ class SameNameRoutesTest {
     }
 
     @Test
+    fun `the description is asked again for every action`() = runBlocking {
+        val asked = mutableListOf<String?>()
+        manager.before = { request -> if (request.path.orEmpty().startsWith("/openapi")) asked += request.getHeader("Cache-Control"); null }
+        val on = connect(http, tcp, typed = true)
+        on.edit(on.route("tcp"))
+        on.edit(on.route("tcp"))
+        assertEquals(listOf("no-cache", "no-cache"), asked)
+    }
+
+    @Test
     fun `a delete beside a twin works on a server that knows the type`() = runBlocking {
         val on = connect(http, tcp, typed = true)
         on.repo.delete(on.route("tcp"), on.server)

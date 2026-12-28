@@ -278,7 +278,7 @@ interface TmApi {
         @Query("protocol") protocol: String,
     ): RawRoute
 
-    @Headers("Cache-Control: no-cache")
+    @Headers("Cache-Control:no-cache")
     @GET("openapi.yaml")
     suspend fun description(): ResponseBody
 
