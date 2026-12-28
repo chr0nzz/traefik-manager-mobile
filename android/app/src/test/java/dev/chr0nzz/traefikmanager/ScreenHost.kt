@@ -6,7 +6,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.BroadcastFrameClock
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Recomposer
+import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
+import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.semantics.SemanticsActions
@@ -26,7 +29,9 @@ import org.robolectric.shadows.ShadowLooper
 
 class HostActivity : ComponentActivity()
 
-class ScreenHost(content: @Composable () -> Unit) {
+class ScreenHost(saved: Map<String, List<Any?>> = emptyMap(), content: @Composable () -> Unit) {
+
+    private val registry = SaveableStateRegistry(saved) { true }
 
     private val clock = BroadcastFrameClock()
     private val recomposer = Recomposer(Dispatchers.Main.immediate + clock)
@@ -37,7 +42,7 @@ class ScreenHost(content: @Composable () -> Unit) {
     private val activity = Robolectric.buildActivity(HostActivity::class.java).also { controller ->
         controller.get().setTheme(android.R.style.Theme_Material_NoActionBar)
         controller.setup()
-        controller.get().setContent(parent = recomposer) { TmTheme(darkTheme = true) { content() } }
+        controller.get().setContent(parent = recomposer) { CompositionLocalProvider(LocalSaveableStateRegistry provides registry) { TmTheme(darkTheme = true) { content() } } }
     }.get()
 
     private fun compose(view: View): List<RootForTest> = when (view) {
@@ -61,6 +66,8 @@ class ScreenHost(content: @Composable () -> Unit) {
             config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().any { it == text }
 
     fun shows(text: String): Boolean = nodes().any { it.says(text) }
+
+    fun typed(): List<String> = nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.EditableText)?.text }
 
     fun editable(): Boolean = nodes().any { it.config.getOrNull(SemanticsProperties.IsEditable) == true }
 
@@ -112,9 +119,12 @@ class ScreenHost(content: @Composable () -> Unit) {
         }
     }
 
+    fun save(): Map<String, List<Any?>> = registry.performSave()
+
     fun close() {
         job.cancel()
         recomposer.cancel()
+        ShadowDialog.getShownDialogs().forEach { it.dismiss() }
         activity.finish()
     }
 }

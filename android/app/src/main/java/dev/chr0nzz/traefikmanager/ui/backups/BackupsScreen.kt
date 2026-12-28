@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.backups
 
+import androidx.compose.runtime.key
+import dev.chr0nzz.traefikmanager.ui.components.rememberOnServer
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -98,7 +100,7 @@ fun BackupsScreen(
     var restoreTarget by remember(state.server?.place) { mutableStateOf<BackupEntry?>(null) }
     var deleteTarget by remember(state.server?.place) { mutableStateOf<BackupEntry?>(null) }
     var restoreCommitTarget by remember(state.server?.place) { mutableStateOf<GitCommit?>(null) }
-    var pushOpen by rememberSaveable(state.server?.place) { mutableStateOf(false) }
+    var pushOpen by rememberOnServer(state.server?.place, false)
 
     LaunchedEffect(state.message) {
         val message = state.message ?: return@LaunchedEffect
@@ -156,13 +158,15 @@ fun BackupsScreen(
     }
 
     if (pushOpen) {
-        PushDialog(
-            onDismiss = { pushOpen = false },
-            onPush = { message ->
-                viewModel.push(message)
-                pushOpen = false
-            },
-        )
+        key(state.server?.place) {
+            PushDialog(
+                onDismiss = { pushOpen = false },
+                onPush = { message ->
+                    viewModel.push(message)
+                    pushOpen = false
+                },
+            )
+        }
     }
 
     state.diffFor?.let { commit ->

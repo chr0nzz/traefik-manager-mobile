@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.crowdsec
 
+import androidx.compose.runtime.key
+import dev.chr0nzz.traefikmanager.ui.components.rememberOnServer
 import androidx.annotation.PluralsRes
 import dev.chr0nzz.traefikmanager.ui.components.contentAdaptiveInfo
 import androidx.compose.foundation.background
@@ -83,7 +85,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -148,8 +149,8 @@ fun CrowdSecScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
-    var addSheetFor by rememberSaveable(state.server?.place) { mutableStateOf<String?>(null) }
-    var addSheetOpen by rememberSaveable(state.server?.place) { mutableStateOf(false) }
+    var addSheetFor by rememberOnServer(state.server?.place, "")
+    var addSheetOpen by rememberOnServer(state.server?.place, false)
     var pendingDelete by remember(state.server?.place) { mutableStateOf<CsDecision?>(null) }
 
     LaunchedEffect(viewModel.queryState) {
@@ -162,21 +163,23 @@ fun CrowdSecScreen(
     }
 
     if (addSheetOpen) {
-        AddDecisionSheet(
-            initialValue = addSheetFor.orEmpty(),
-            decisions = state.snapshot.ownRows,
-            saving = state.saving,
-            onAdd = { value, type, duration, reason ->
-                viewModel.addDecision(value, type, duration, reason)
-                addSheetOpen = false
-                addSheetFor = null
-            },
-            onDelete = { pendingDelete = it },
-            onDismiss = {
-                addSheetOpen = false
-                addSheetFor = null
-            },
-        )
+        key(state.server?.place) {
+            AddDecisionSheet(
+                initialValue = addSheetFor,
+                decisions = state.snapshot.ownRows,
+                saving = state.saving,
+                onAdd = { value, type, duration, reason ->
+                    viewModel.addDecision(value, type, duration, reason)
+                    addSheetOpen = false
+                    addSheetFor = ""
+                },
+                onDelete = { pendingDelete = it },
+                onDismiss = {
+                    addSheetOpen = false
+                    addSheetFor = ""
+                },
+            )
+        }
     }
 
     pendingDelete?.let { decision ->
