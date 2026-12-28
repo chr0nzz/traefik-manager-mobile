@@ -122,6 +122,7 @@ struct DashboardConfig: Codable, Hashable, Sendable {
     var tmRouteName = "traefik-manager"
     var server = ""
     var groupOrder: [String]?
+    var readWhole = true
 
     private enum CodingKeys: String, CodingKey {
         case server
@@ -139,7 +140,17 @@ struct DashboardConfig: Codable, Hashable, Sendable {
         customGroups = c.value(.customGroups, default: [])
         tmRouteName = c.value(.tmRouteName, default: "traefik-manager")
         server = c.value(.server, default: "")
-        groupOrder = c.optional(.groupOrder)
+        if case let .array(items)? = c.optional(.groupOrder) as JSONValue? {
+            groupOrder = items.compactMap { if case let .string(name) = $0 { name } else { nil } }
+        }
+        readWhole = Self.reads([String: RouteOverride].self, c, .routeOverrides) && Self.reads([CustomGroup].self, c, .customGroups)
+    }
+}
+
+extension DashboardConfig {
+    private static func reads<T: Decodable>(_ type: T.Type, _ c: KeyedDecodingContainer<CodingKeys>, _ key: CodingKeys) -> Bool {
+        guard c.contains(key), (try? c.decodeNil(forKey: key)) != true else { return true }
+        return (try? c.decode(type, forKey: key)) != nil
     }
 }
 

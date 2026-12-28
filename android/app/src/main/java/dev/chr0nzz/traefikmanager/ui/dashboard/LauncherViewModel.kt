@@ -86,19 +86,19 @@ class LauncherViewModel @Inject constructor(
     }
 
     fun saveOverride(routeId: String, override: RouteOverride) = write(UiText.of(R.string.dashboard_saved_card)) {
-        repository.saveOverride(_state.value.snapshot.config, routeId, override)
+        repository.saveOverride(_state.value.snapshot, routeId, override)
     }
 
     fun setHidden(routeId: String, hidden: Boolean) = write(UiText.of(if (hidden) R.string.dashboard_saved_hidden else R.string.dashboard_saved_shown)) {
-        repository.setHidden(_state.value.snapshot.config, routeId, hidden)
+        repository.setHidden(_state.value.snapshot, routeId, hidden)
     }
 
     fun addGroup(name: String) = write(UiText.of(R.string.dashboard_saved_group_added)) {
-        repository.addGroup(_state.value.snapshot.config, name)
+        repository.addGroup(_state.value.snapshot, name)
     }
 
     fun removeGroup(name: String) = write(UiText.of(R.string.dashboard_saved_group_removed)) {
-        repository.removeGroup(_state.value.snapshot.config, name)
+        repository.removeGroup(_state.value.snapshot, name)
     }
 
     private fun write(success: UiText, block: suspend () -> Unit) {

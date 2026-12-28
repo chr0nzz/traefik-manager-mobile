@@ -108,7 +108,7 @@ class SectionOrderTest {
         val repository = LauncherRepository(wiring.provider, wiring.routes, wiring.snapshots, wiring.serverScope, scope)
         val snapshot = repository.refresh()
         assertEquals(listOf("Other", "Lab"), snapshot.groups.map { it.name })
-        repository.removeGroup(snapshot.config, "Lab")
+        repository.removeGroup(snapshot, "Lab")
         val sent = Json.parseToJsonElement(saves.single()).jsonObject
         assertFalse("group_order" in sent)
         assertTrue("route_overrides" in sent)

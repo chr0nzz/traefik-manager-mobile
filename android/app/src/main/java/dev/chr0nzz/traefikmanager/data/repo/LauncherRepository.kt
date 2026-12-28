@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.data.repo
 
+import kotlinx.coroutines.CancellationException
 import dev.chr0nzz.traefikmanager.data.model.fail
 import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
@@ -29,6 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
 data class LauncherSnapshot(
+    val server: ApiState.Ready? = null,
     val groups: List<LauncherGroup> = emptyList(),
     val config: DashboardConfig = DashboardConfig(),
     val baseUrl: String = "",
@@ -116,6 +118,7 @@ class LauncherRepository @Inject constructor(
         val previous = _snapshot.value
         val usedConfig = loaded ?: previous?.config ?: DashboardConfig()
         val result = build(all, usedConfig, ready.baseUrl, fetchedDensity)
+            .copy(server = ready.takeIf { loaded != null })
         if (generation.get() == started) {
             _snapshot.value = result
             if (fetchedDensity.isNotEmpty()) _density.value = fetchedDensity
@@ -140,39 +143,49 @@ class LauncherRepository @Inject constructor(
         density = density,
     )
 
-    private suspend fun save(config: DashboardConfig) {
-        val ready = apiProvider.ready()
-        val response = ready.api.saveDashboardConfig(
-            body = config.copy(server = ready.agentId.orEmpty(), groupOrder = null),
-            server = ready.agentId,
+    private suspend fun save(shown: LauncherSnapshot, change: (DashboardConfig) -> DashboardConfig) {
+        val server = apiProvider.stillOn(shown.server ?: fail(null, R.string.dashboard_not_loaded))
+        val saved = try {
+            server.api.dashboardConfig(server.agentId)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            fail(null, R.string.dashboard_not_loaded)
+        }
+        val next = change(saved)
+        if (next == saved) return
+        val response = apiProvider.stillOn(server).api.saveDashboardConfig(
+            body = next.copy(server = server.agentId.orEmpty(), groupOrder = null),
+            server = server.agentId,
         )
         if (!response.ok) fail(response.error ?: response.message, R.string.error_could_not_save_the_dashboard)
     }
 
-    suspend fun saveOverride(config: DashboardConfig, routeId: String, override: RouteOverride) {
-        val cleaned = if (override == RouteOverride()) {
-            config.routeOverrides - routeId
-        } else {
-            config.routeOverrides + (routeId to override)
-        }
-        save(config.copy(routeOverrides = cleaned))
-    }
+    private fun DashboardConfig.with(routeId: String, override: RouteOverride): DashboardConfig = copy(
+        routeOverrides = if (override == RouteOverride()) routeOverrides - routeId else routeOverrides + (routeId to override),
+    )
 
-    suspend fun addGroup(config: DashboardConfig, name: String) {
+    suspend fun saveOverride(shown: LauncherSnapshot, routeId: String, override: RouteOverride) =
+        save(shown) { it.with(routeId, override) }
+
+    suspend fun addGroup(shown: LauncherSnapshot, name: String) {
         val trimmed = name.trim()
-        if (trimmed.isEmpty() || config.customGroups.any { it.name.equals(trimmed, true) }) return
-        save(config.copy(customGroups = config.customGroups + CustomGroup(trimmed)))
+        if (trimmed.isEmpty()) return
+        save(shown) { config ->
+            if (config.customGroups.any { it.name.equals(trimmed, true) }) {
+                config
+            } else {
+                config.copy(customGroups = config.customGroups + CustomGroup(trimmed))
+            }
+        }
     }
 
-    suspend fun removeGroup(config: DashboardConfig, name: String) {
-        val overrides = config.routeOverrides.mapValues { (_, override) ->
-            if (override.group == name) override.copy(group = "") else override
-        }
-        save(
-            config.copy(
-                customGroups = config.customGroups.filterNot { it.name == name },
-                routeOverrides = overrides,
-            ),
+    suspend fun removeGroup(shown: LauncherSnapshot, name: String) = save(shown) { config ->
+        config.copy(
+            customGroups = config.customGroups.filterNot { it.name == name },
+            routeOverrides = config.routeOverrides.mapValues { (_, override) ->
+                if (override.group == name) override.copy(group = "") else override
+            },
         )
     }
 
@@ -183,9 +196,8 @@ class LauncherRepository @Inject constructor(
         ready.api.saveUiPrefs(UiPrefsRequest(current.copy(dashPodDensity = density)))
     }
 
-    suspend fun setHidden(config: DashboardConfig, routeId: String, hidden: Boolean) {
-        val current = config.routeOverrides[routeId] ?: RouteOverride()
-        saveOverride(config, routeId, current.copy(hidden = hidden))
+    suspend fun setHidden(shown: LauncherSnapshot, routeId: String, hidden: Boolean) = save(shown) { config ->
+        config.with(routeId, (config.routeOverrides[routeId] ?: RouteOverride()).copy(hidden = hidden))
     }
 
     companion object {
