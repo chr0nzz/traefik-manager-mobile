@@ -197,7 +197,9 @@ final class RoutesStore {
 
     func raw(_ key: RouteKey, service: TMService) async throws -> RawRoute {
         try await Self.requireChosen(key, service: service)
-        return try await service.routeRaw(key)
+        let raw = try await service.routeRaw(key)
+        guard raw.proto.isBlank || raw.proto.lowercased() == key.proto else { throw ServerRules.gone(key.name) }
+        return raw
     }
 
     func saveRaw(_ key: RouteKey, save: RawRouteSave, service: TMService) async throws {

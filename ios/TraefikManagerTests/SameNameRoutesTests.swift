@@ -303,6 +303,42 @@ final class SameNameRoutesTests: XCTestCase {
         XCTAssertTrue(Fake.policies.allSatisfy { $0 == .reloadIgnoringLocalAndRemoteCacheData })
     }
 
+    func testRawYamlOfAnotherTypeDoesNotOpen() async throws {
+        Fake.typed = true
+        for routes in [[("http", true), ("tcp", true)], [("tcp", true)]] {
+            Fake.routes = routes
+            Fake.shown = #","proto":"http""#
+            let store = await loaded(service())
+            do {
+                _ = try await store.raw(try XCTUnwrap(store.routes.last).key, service: service())
+                XCTFail("opened")
+            } catch {
+                XCTAssertTrue(error.localizedDescription.hasPrefix("web has changed"), error.localizedDescription)
+            }
+        }
+    }
+
+    func testRawYamlWithoutATypeOrInCapitalsOpensAsBefore() async throws {
+        Fake.routes = [("tcp", true)]
+        let store = await loaded(service())
+        let key = try XCTUnwrap(store.routes.first).key
+        for shown in ["", #","proto":"""#, #","proto":null"#, #","proto":"TCP""#] {
+            Fake.shown = shown
+            let raw = try await store.raw(key, service: service())
+            XCTAssertEqual(raw.raw, "x: {}")
+        }
+    }
+
+    func testRawYamlOfEveryDemoRouteOpens() async throws {
+        let store = RoutesStore()
+        await store.load(service: DemoService(), cacheKey: nil)
+        XCTAssertTrue(store.routes.contains { $0.protocol != "http" })
+        for route in store.routes {
+            let raw = try await store.raw(route.key, service: DemoService())
+            XCTAssertFalse(raw.raw.isEmpty)
+        }
+    }
+
     func testTheVersionIsReadFromTheInfoBlock() {
         let head = "openapi: 3.1.0\ninfo:\n  title: API\n  version: 2.0.0-beta.3\n  description: |\n    text\n\n"
         let field = "                originalProtocol: { type: string }\n"

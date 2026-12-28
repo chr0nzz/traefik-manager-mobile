@@ -161,9 +161,9 @@ struct DemoService: TMService {
 
     func routeRaw(_ key: RouteKey) async throws -> RawRoute {
         RawRoute(
-            raw: "http:\n  routers:\n    demo:\n      rule: Host(`demo.example.com`)\n      service: demo\n",
+            raw: "\(key.proto):\n  routers:\n    demo:\n      rule: Host(`demo.example.com`)\n      service: demo\n",
             configFile: "routes.yml",
-            proto: "http"
+            proto: key.proto
         )
     }
 
