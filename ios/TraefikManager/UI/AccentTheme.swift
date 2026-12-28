@@ -71,6 +71,30 @@ private struct ProminentButton: ViewModifier {
     }
 }
 
+private struct OnAccentRow: ViewModifier {
+    let selected: Bool
+
+    func body(content: Content) -> some View {
+        if selected, AccentTheme.shared.server != nil {
+            content.labelStyle(OnAccentLabel())
+        } else {
+            content
+        }
+    }
+}
+
+private struct OnAccentLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Label {
+            configuration.title.foregroundStyle(Palette.onAccent)
+        } icon: {
+            configuration.icon.foregroundStyle(Palette.onAccent)
+        }
+    }
+}
+
 extension View {
+    func onAccentRow(_ selected: Bool) -> some View { modifier(OnAccentRow(selected: selected)) }
+
     func prominentButton() -> some View { modifier(ProminentButton()) }
 }

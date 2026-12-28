@@ -146,6 +146,7 @@ private struct SidebarShell: View {
                         Section(section.label) {
                             ForEach(items) { destination in
                                 Label(destination.label, systemImage: destination.systemImage)
+                                    .onAccentRow(destination == app.selection)
                                     .badge(sidebarBadge(badges[destination]))
                                     .tag(destination)
                             }
