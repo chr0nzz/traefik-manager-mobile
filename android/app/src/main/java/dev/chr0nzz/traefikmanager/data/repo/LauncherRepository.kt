@@ -143,7 +143,7 @@ class LauncherRepository @Inject constructor(
     private suspend fun save(config: DashboardConfig) {
         val ready = apiProvider.ready()
         val response = ready.api.saveDashboardConfig(
-            body = config.copy(server = ready.agentId.orEmpty()),
+            body = config.copy(server = ready.agentId.orEmpty(), groupOrder = null),
             server = ready.agentId,
         )
         if (!response.ok) fail(response.error ?: response.message, R.string.error_could_not_save_the_dashboard)

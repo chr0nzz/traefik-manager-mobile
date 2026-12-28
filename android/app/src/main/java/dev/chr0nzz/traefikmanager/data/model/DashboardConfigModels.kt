@@ -42,6 +42,7 @@ data class DashboardConfig(
     @SerialName("custom_groups") val customGroups: List<CustomGroup> = emptyList(),
     @SerialName("tm_route_name") val tmRouteName: String = "traefik-manager",
     val server: String = "",
+    @SerialName("group_order") val groupOrder: List<String>? = null,
 )
 
 object RouteIcons {

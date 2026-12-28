@@ -236,6 +236,7 @@ struct LiveService: TMService {
     func saveDashboardConfig(_ config: DashboardConfig) async throws -> OkResponse {
         var body = config
         body.server = agentId ?? ""
+        body.groupOrder = nil
         return try await client.post("api/dashboard/config", query: serverQuery, body: body)
     }
 

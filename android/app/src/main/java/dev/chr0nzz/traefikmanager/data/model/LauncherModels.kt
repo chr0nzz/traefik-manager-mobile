@@ -74,12 +74,30 @@ object LauncherBuilder {
     fun order(config: DashboardConfig): List<String> =
         config.customGroups.map { it.name } + RULES.map { it.first } + OTHER
 
+    private fun sections(config: DashboardConfig, used: Set<String>): List<String> {
+        val chosen = config.groupOrder.orEmpty()
+        if (chosen.isEmpty()) return order(config)
+        val custom = config.customGroups.map { it.name }.distinct()
+        val shown = (builtInGroups - custom.toSet()).filter { it in used } + custom + listOf(OTHER).filter { it in used && it !in custom }
+        return sorted(shown, chosen)
+    }
+
+    private fun sorted(shown: List<String>, chosen: List<String>): List<String> {
+        val out = chosen.distinct().filter { it in shown }.toMutableList()
+        shown.forEachIndexed { index, name ->
+            if (name in out) return@forEachIndexed
+            val before = shown.take(index).lastOrNull { it in out }
+            out.add(if (before == null) 0 else out.indexOf(before) + 1, name)
+        }
+        return out
+    }
+
     fun build(routes: List<Route>, config: DashboardConfig, includeHidden: Boolean): List<LauncherGroup> {
         val customNames = config.customGroups.map { it.name }.toSet()
         val apps = routes.map { route -> app(route, config) }
             .filter { includeHidden || !it.hidden }
         val byGroup = apps.groupBy { it.group }
-        return order(config).mapNotNull { name ->
+        return sections(config, byGroup.keys).mapNotNull { name ->
             val members = byGroup[name].orEmpty()
             if (members.isEmpty()) {
                 null

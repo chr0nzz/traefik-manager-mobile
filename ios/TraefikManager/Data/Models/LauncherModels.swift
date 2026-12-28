@@ -119,9 +119,11 @@ struct DashboardConfig: Codable, Hashable, Sendable {
     var customGroups: [CustomGroup] = []
     var tmRouteName = "traefik-manager"
     var server = ""
+    var groupOrder: [String]?
 
     private enum CodingKeys: String, CodingKey {
         case server
+        case groupOrder = "group_order"
         case routeOverrides = "route_overrides"
         case customGroups = "custom_groups"
         case tmRouteName = "tm_route_name"
@@ -135,6 +137,7 @@ struct DashboardConfig: Codable, Hashable, Sendable {
         customGroups = c.value(.customGroups, default: [])
         tmRouteName = c.value(.tmRouteName, default: "traefik-manager")
         server = c.value(.server, default: "")
+        groupOrder = c.optional(.groupOrder)
     }
 }
 
@@ -214,11 +217,29 @@ enum LauncherBuilder {
         config.customGroups.map(\.name) + builtInGroups + [other]
     }
 
+    private static func sections(_ config: DashboardConfig, used: Set<String>) -> [String] {
+        guard let chosen = config.groupOrder, !chosen.isEmpty else { return order(config) }
+        let custom = distinct(config.customGroups.map(\.name))
+        let shown = builtInGroups.filter { used.contains($0) && !custom.contains($0) } + custom
+            + [other].filter { used.contains($0) && !custom.contains($0) }
+        var out = distinct(chosen).filter(shown.contains)
+        for (index, name) in shown.enumerated() where !out.contains(name) {
+            let before = shown[..<index].last(where: out.contains).flatMap(out.firstIndex(of:))
+            out.insert(name, at: before.map { $0 + 1 } ?? 0)
+        }
+        return out
+    }
+
+    private static func distinct(_ names: [String]) -> [String] {
+        var seen = Set<String>()
+        return names.filter { seen.insert($0).inserted }
+    }
+
     static func build(routes: [Route], config: DashboardConfig, includeHidden: Bool) -> [LauncherGroup] {
         let custom = Set(config.customGroups.map(\.name))
         let apps = routes.map { app($0, config: config) }.filter { includeHidden || !$0.hidden }
         let byGroup = Dictionary(grouping: apps, by: \.group)
-        return order(config).compactMap { name in
+        return sections(config, used: Set(byGroup.keys)).compactMap { name in
             guard let members = byGroup[name], !members.isEmpty else { return nil }
             return LauncherGroup(
                 name: name,

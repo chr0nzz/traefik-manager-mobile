@@ -1,0 +1,140 @@
+[
+  {
+    "name": "full order",
+    "custom": [
+      "Lab",
+      "Kids"
+    ],
+    "shown": [
+      "Media",
+      "Monitoring",
+      "Other",
+      "Lab",
+      "Kids"
+    ],
+    "order": [
+      "Other",
+      "Kids",
+      "Media",
+      "Lab",
+      "Monitoring"
+    ],
+    "expected": [
+      "Other",
+      "Kids",
+      "Media",
+      "Lab",
+      "Monitoring"
+    ]
+  },
+  {
+    "name": "new sections go after their neighbour",
+    "custom": [
+      "Lab",
+      "Kids"
+    ],
+    "shown": [
+      "Media",
+      "Monitoring",
+      "Security",
+      "Other",
+      "Lab",
+      "Kids"
+    ],
+    "order": [
+      "Lab",
+      "Security"
+    ],
+    "expected": [
+      "Media",
+      "Monitoring",
+      "Lab",
+      "Kids",
+      "Other",
+      "Security"
+    ]
+  },
+  {
+    "name": "names that are gone are skipped",
+    "custom": [
+      "Lab"
+    ],
+    "shown": [
+      "Media",
+      "Other",
+      "Lab"
+    ],
+    "order": [
+      "Old",
+      "Other",
+      "Gone",
+      "Media"
+    ],
+    "expected": [
+      "Other",
+      "Media",
+      "Lab"
+    ]
+  },
+  {
+    "name": "a name listed twice counts once",
+    "custom": [],
+    "shown": [
+      "Media",
+      "Home",
+      "Other"
+    ],
+    "order": [
+      "Other",
+      "Media",
+      "Other"
+    ],
+    "expected": [
+      "Other",
+      "Media",
+      "Home"
+    ]
+  },
+  {
+    "name": "nothing known in the order",
+    "custom": [
+      "Lab"
+    ],
+    "shown": [
+      "Media",
+      "Other",
+      "Lab"
+    ],
+    "order": [
+      "Gone"
+    ],
+    "expected": [
+      "Media",
+      "Lab",
+      "Other"
+    ]
+  },
+  {
+    "name": "empty sections still hold their place",
+    "custom": [
+      "Empty",
+      "Lab"
+    ],
+    "shown": [
+      "Media",
+      "Empty",
+      "Lab",
+      "Other"
+    ],
+    "order": [
+      "Lab",
+      "Media"
+    ],
+    "expected": [
+      "Lab",
+      "Other",
+      "Media",
+      "Empty"
+    ]
+  }
+]
