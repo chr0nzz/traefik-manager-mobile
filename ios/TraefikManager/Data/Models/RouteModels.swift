@@ -347,9 +347,10 @@ struct RoutesResponse: Codable, Sendable {
 struct ToggleRequest: Encodable {
     var enable: Bool
     var agentId: String
+    var `protocol`: String
 
     private enum CodingKeys: String, CodingKey {
-        case enable
+        case enable, `protocol`
         case agentId = "agent_id"
     }
 }

@@ -27,9 +27,10 @@ protocol TMService: Sendable {
     // Routes (hub endpoints; agent routes are fetched explicitly)
     func routes() async throws -> RoutesResponse
     func agentRoutes(_ agentId: String) async throws -> RoutesResponse
-    func toggleRoute(_ routeId: String, enable: Bool) async throws -> OkResponse
+    func toggleRoute(_ key: RouteKey) async throws -> OkResponse
     func deleteRoute(_ route: Route) async throws -> OkResponse
-    func routeRaw(_ routeId: String) async throws -> RawRoute
+    func routeRaw(_ key: RouteKey) async throws -> RawRoute
+    func apiDescription() async throws -> String
     func saveRouteRaw(_ routeId: String, save: RawRouteSave) async throws -> OkResponse
     func routeHealth() async throws -> RouteHealthSnapshot
     func ping(url: String, fallback: String?, servers: [String]) async throws -> PingResult
@@ -180,10 +181,10 @@ struct LiveService: TMService {
         try await client.get("api/agents/\(APIClient.segment(agentId))/routes")
     }
 
-    func toggleRoute(_ routeId: String, enable: Bool) async throws -> OkResponse {
+    func toggleRoute(_ key: RouteKey) async throws -> OkResponse {
         try await client.post(
-            "api/routes/\(APIClient.segment(routeId))/toggle",
-            body: ToggleRequest(enable: enable, agentId: agentId ?? "")
+            "api/routes/\(APIClient.segment(key.routeId))/toggle",
+            body: ToggleRequest(enable: !key.enabled, agentId: agentId ?? "", protocol: key.proto)
         )
     }
 
@@ -195,9 +196,11 @@ struct LiveService: TMService {
         )
     }
 
-    func routeRaw(_ routeId: String) async throws -> RawRoute {
-        try await client.get("api/routes/\(APIClient.segment(routeId))/raw")
+    func routeRaw(_ key: RouteKey) async throws -> RawRoute {
+        try await client.get("api/routes/\(APIClient.segment(key.routeId))/raw", query: [URLQueryItem(name: "protocol", value: key.proto)])
     }
+
+    func apiDescription() async throws -> String { try await client.text("openapi.yaml") }
 
     func saveRouteRaw(_ routeId: String, save: RawRouteSave) async throws -> OkResponse {
         try await client.post("api/routes/\(APIClient.segment(routeId))/raw", body: save)

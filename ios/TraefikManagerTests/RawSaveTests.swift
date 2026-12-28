@@ -37,7 +37,7 @@ final class RawSaveTests: XCTestCase {
 
     func testTheFingerprintsOfTheLoadGoBackWithTheSave() async throws {
         ConfirmStubProtocol.reply = (200, #"{"raw":"http: {}","configFile":"a.yml","proto":"http","fingerprints":{"a.yml":"f1","shared.yml":"f2"}}"#)
-        let raw = try await service().routeRaw("a.yml::web")
+        let raw = try await service().routeRaw(RouteKey(routeId: "a.yml::web", proto: "http", enabled: true))
         ConfirmStubProtocol.reply = (200, #"{"ok":true}"#)
         let flow = RawSaveFlow()
         let saved = await flow.start(RawRouteSave(content: "x", fingerprints: raw.fingerprints), send: send)

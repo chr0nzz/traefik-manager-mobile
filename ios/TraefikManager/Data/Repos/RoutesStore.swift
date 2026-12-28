@@ -139,8 +139,18 @@ final class RoutesStore {
         return routes
     }
 
-    static func requireOnlyOne(_ key: RouteKey, service: TMService) async throws {
-        if let twin = try await fresh(key, service: service).twins(of: key).first { throw ServerRules.refusal(key.name, twin) }
+    private static func knowsType(_ service: TMService) async -> Bool {
+        ServerRules.knowsRouteType(try? await service.apiDescription())
+    }
+
+    static func hitBesides(_ key: RouteKey, in routes: [Route], service: TMService) async -> Route? {
+        guard !routes.twins(of: key).isEmpty else { return nil }
+        return ServerRules.editHits(key, in: routes, typed: await knowsType(service))
+    }
+
+    static func requireChosen(_ key: RouteKey, service: TMService) async throws {
+        let routes = try await fresh(key, service: service)
+        if let twin = await hitBesides(key, in: routes, service: service) { throw ServerRules.refusal(key.name, twin) }
     }
 
     static func hostVersion(_ service: TMService) async -> String? {
@@ -150,8 +160,11 @@ final class RoutesStore {
     func toggle(_ route: Route, service: TMService) async throws {
         let started = generation
         let now = try await Self.fresh(route.key, service: service)
-        if let twin = ServerRules.toggleHits(route, in: now) { throw ServerRules.refusal(route.name, twin) }
-        let result = try await service.toggleRoute(route.id, enable: !route.enabled)
+        if ServerRules.toggleHits(route, in: now) != nil,
+           let twin = await Self.hitBesides(route.key, in: now, service: service) {
+            throw ServerRules.refusal(route.name, twin)
+        }
+        let result = try await service.toggleRoute(route.key)
         guard result.worked else {
             throw APIError.server(result.message ?? result.error ?? String(localized: "Could not toggle the route"))
         }
@@ -167,7 +180,7 @@ final class RoutesStore {
     func delete(_ route: Route, service: TMService) async throws -> [CertEntry] {
         let started = generation
         let now = try await Self.fresh(route.key, service: service)
-        if ServerRules.routeDeleteHits(nil, route, in: now) != nil,
+        if ServerRules.routeDeleteHits(nil, route, in: now) != nil, await !Self.knowsType(service),
            let twin = ServerRules.routeDeleteHits(await Self.hostVersion(service), route, in: now) {
             throw ServerRules.refusal(route.name, twin)
         }
@@ -183,13 +196,15 @@ final class RoutesStore {
     }
 
     func raw(_ key: RouteKey, service: TMService) async throws -> RawRoute {
-        try await Self.requireOnlyOne(key, service: service)
-        return try await service.routeRaw(key.routeId)
+        try await Self.requireChosen(key, service: service)
+        return try await service.routeRaw(key)
     }
 
     func saveRaw(_ key: RouteKey, save: RawRouteSave, service: TMService) async throws {
-        try await Self.requireOnlyOne(key, service: service)
-        let result = try await service.saveRouteRaw(key.routeId, save: save)
+        try await Self.requireChosen(key, service: service)
+        var typed = save
+        typed.protocol = key.proto
+        let result = try await service.saveRouteRaw(key.routeId, save: typed)
         guard result.worked else {
             throw APIError.server(result.error ?? result.message ?? String(localized: "Could not save the YAML"))
         }

@@ -146,9 +146,9 @@ struct DemoService: TMService {
 
     func agentRoutes(_ agentId: String) async throws -> RoutesResponse { try await routes() }
 
-    func toggleRoute(_ routeId: String, enable: Bool) async throws -> OkResponse {
+    func toggleRoute(_ key: RouteKey) async throws -> OkResponse {
         await settle()
-        DemoState.shared.setDisabled(routeId, !enable)
+        DemoState.shared.setDisabled(key.routeId, key.enabled)
         return OkResponse(ok: true)
     }
 
@@ -157,7 +157,9 @@ struct DemoService: TMService {
         return OkResponse(ok: true)
     }
 
-    func routeRaw(_ routeId: String) async throws -> RawRoute {
+    func apiDescription() async throws -> String { "" }
+
+    func routeRaw(_ key: RouteKey) async throws -> RawRoute {
         RawRoute(
             raw: "http:\n  routers:\n    demo:\n      rule: Host(`demo.example.com`)\n      service: demo\n",
             configFile: "routes.yml",

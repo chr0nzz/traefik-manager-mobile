@@ -141,6 +141,7 @@ struct RouteForm: Hashable, Sendable {
     var configFile = ""
     var isEdit = false
     var originalId = ""
+    var originalProtocol = ""
     var originalName = ""
 
     var usesSharedService: Bool { backendMode == .existingService }
@@ -233,6 +234,7 @@ enum RouteFormEncoder {
             ("configFile", form.configFile),
             ("agent_id", agentId ?? ""),
         ]
+        if form.isEdit, !form.originalProtocol.isEmpty { fields.append(("originalProtocol", form.originalProtocol)) }
 
         let manualBackends = !form.usesSharedService && form.isManagedService
         let first = manualBackends ? form.backends.first : nil

@@ -51,6 +51,14 @@ extension Array where Element == MiddlewareDef {
 }
 
 enum ServerRules {
+    static func knowsRouteType(_ description: String?) -> Bool {
+        description?.firstMatch(of: #/^[ \t]+originalProtocol:/#.anchorsMatchLineEndings()) != nil
+    }
+
+    static func editHits(_ chosen: RouteKey, in routes: [Route], typed: Bool) -> Route? {
+        routes.twins(of: chosen).first { !typed || $0.key.proto == chosen.proto }
+    }
+
     private static func atLeast(_ version: String?, _ wanted: [Int]) -> Bool {
         guard let version, let match = version.trimmed.wholeMatch(of: #/v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?/#),
               let a = Int(match.1), let b = Int(match.2), let c = Int(match.3) else { return false }

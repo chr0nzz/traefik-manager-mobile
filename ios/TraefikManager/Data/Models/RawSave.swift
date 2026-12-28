@@ -30,6 +30,7 @@ struct RawRouteSave: Encodable, Sendable {
     var applyShared = false
     var applyRename = false
     var fingerprints: JSONObject = [:]
+    var `protocol`: String?
 }
 
 struct DefinitionUsers: Decodable, Hashable, Sendable {

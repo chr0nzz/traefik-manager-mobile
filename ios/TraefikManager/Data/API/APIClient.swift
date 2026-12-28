@@ -84,6 +84,12 @@ struct APIClient: Sendable {
         try await send(.delete, path, query: [], body: body)
     }
 
+    func text(_ path: String) async throws -> String {
+        var request = try makeRequest(.get, path, query: [])
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        return String(decoding: try await perform(request), as: UTF8.self)
+    }
+
     /// POSTs `application/x-www-form-urlencoded` fields, used by the legacy `/save` and `/delete` endpoints.
     func postForm<T: Decodable>(_ path: String, fields: [(String, String)]) async throws -> T {
         var request = try makeRequest(.post, path, query: [])
