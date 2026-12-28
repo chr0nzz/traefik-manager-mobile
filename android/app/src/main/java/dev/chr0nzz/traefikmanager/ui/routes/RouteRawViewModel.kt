@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.routes
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
+import dev.chr0nzz.traefikmanager.data.model.RouteKey
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.ViewModel
@@ -27,6 +29,7 @@ data class RouteRawUiState(
     val loadError: UiText? = null,
     val error: UiText? = null,
     val question: RawSaveQuestion? = null,
+    val closed: Boolean = false,
 )
 
 @HiltViewModel
@@ -39,19 +42,21 @@ class RouteRawViewModel @Inject constructor(
 
     val content = TextFieldState()
 
-    private var routeId: String = ""
-    private var loadedFor: String? = null
+    private var route: RouteKey? = null
+    private var server: ApiState.Ready? = null
     private var fingerprints = JsonObject(emptyMap())
     private var pending: RawRouteSave? = null
     private var attempts = 0
 
-    fun load(id: String) {
-        if (loadedFor == id) return
-        loadedFor = id
-        routeId = id
+    private val RouteKey.name: String get() = id.substringAfter("::")
+
+    fun load(key: RouteKey) {
+        if (route == key && _state.value.loadError == null) return
+        route = key
         _state.update { it.copy(loading = true, loadError = null, error = null) }
         viewModelScope.launch {
-            runCatching { repository.rawYaml(id) }.fold(
+            val on = bound()
+            runCatching { repository.rawYaml(key, key.name, on) }.fold(
                 onSuccess = { raw ->
                     content.setTextAndPlaceCursorAtEnd(raw.raw)
                     fingerprints = raw.fingerprints
@@ -68,7 +73,16 @@ class RouteRawViewModel @Inject constructor(
         }
     }
 
+    private suspend fun bound(): ApiState.Ready = server ?: repository.server().also { on ->
+        server = on
+        viewModelScope.launch {
+            repository.awaitLeft(on)
+            _state.update { if (it.saved) it else it.copy(closed = true, question = null) }
+        }
+    }
+
     fun save() {
+        if (_state.value.saving || _state.value.loading) return
         val text = content.text.toString()
         if (text.isBlank()) {
             _state.update { it.copy(error = UiText.of(R.string.routes_raw_error_empty)) }
@@ -93,14 +107,17 @@ class RouteRawViewModel @Inject constructor(
     }
 
     private fun send(save: RawRouteSave) {
+        val key = route ?: return
+        val on = server ?: return
         pending = save
         attempts++
         _state.update { it.copy(saving = true, error = null, question = null) }
         viewModelScope.launch {
-            runCatching { repository.saveRawYaml(routeId, save) }.fold(
+            runCatching { repository.saveRawYaml(key, key.name, save, on) }.fold(
                 onSuccess = { question ->
                     _state.update {
                         when {
+                            it.closed -> it.copy(saving = false)
                             question == null -> it.copy(saving = false, saved = true)
                             attempts < MAX_ATTEMPTS -> it.copy(question = question)
                             else -> it.copy(saving = false, error = UiText.of(R.string.routes_raw_error_save))

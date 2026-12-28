@@ -16,7 +16,7 @@ struct MiddlewaresView: View {
     @State private var columns = 1
     @State private var creating = DebugLaunch.form == "new-mw"
     @State private var showTemplates = false
-    @State private var opened: String? = DebugLaunch.route
+    @State private var opened: MiddlewareKey? = DebugLaunch.route.map { MiddlewareKey(type: "http", name: $0, configFile: "") }
     @State private var live: [String: [String]] = [:]
 
     private var store: RoutesStore { app.routes }
@@ -63,15 +63,15 @@ struct MiddlewaresView: View {
                         .accessibilityLabel("Add middleware")
                 }
             }
-            .navigationDestination(for: String.self) { name in
-                MiddlewareDetailView(name: name, usage: usage[name] ?? 0, externalUsers: external[name] ?? [], message: $message)
+            .navigationDestination(for: MiddlewareKey.self) { key in
+                MiddlewareDetailView(key: key, usage: usage[key.used] ?? 0, externalUsers: external[key.used] ?? [], message: $message)
             }
-            .navigationDestination(item: $opened) { name in
-                MiddlewareDetailView(name: name, usage: usage[name] ?? 0, externalUsers: external[name] ?? [], message: $message)
+            .navigationDestination(item: $opened) { key in
+                MiddlewareDetailView(key: key, usage: usage[key.used] ?? 0, externalUsers: external[key.used] ?? [], message: $message)
             }
             .shellSheet(isPresented: $creating) {
                 NavigationStack {
-                    MiddlewareFormView(name: nil) { message = String(localized: "\($0) saved", locale: NumberFormat.locale) }
+                    MiddlewareFormView(key: nil) { message = String(localized: "\($0) saved", locale: NumberFormat.locale) }
                 }
             }
             .shellSheet(isPresented: $showTemplates) {
@@ -117,17 +117,17 @@ struct MiddlewaresView: View {
         } else {
             List {
                 if columns > 1 {
-                    CardRows(visible, id: \.name, columns: columns) { middleware in
-                        Button { opened = middleware.name } label: {
-                            MiddlewareCard(middleware: middleware, usage: usage[middleware.name] ?? 0)
+                    CardRows(visible, id: \.key, columns: columns) { middleware in
+                        Button { opened = middleware.key } label: {
+                            MiddlewareCard(middleware: middleware, usage: usage[middleware.key.used] ?? 0)
                         }
                         .buttonStyle(.plain)
                     }
                 } else {
-                    ForEach(visible, id: \.name) { middleware in
+                    ForEach(visible, id: \.key) { middleware in
                         ZStack {
-                            NavigationLink(value: middleware.name) { EmptyView() }.opacity(0)
-                            MiddlewareCard(middleware: middleware, usage: usage[middleware.name] ?? 0)
+                            NavigationLink(value: middleware.key) { EmptyView() }.opacity(0)
+                            MiddlewareCard(middleware: middleware, usage: usage[middleware.key.used] ?? 0)
                         }
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)

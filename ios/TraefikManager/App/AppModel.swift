@@ -13,6 +13,7 @@ final class AppModel {
     /// Bumped whenever the target server changes so screens reload.
     private(set) var generation = 0 {
         didSet {
+            closeSheet()
             dashboard.reset()
             routes.reset()
             launcher.reset()
@@ -83,6 +84,20 @@ final class AppModel {
         guard let connection else { return nil }
         if connection.demo { return DemoService() }
         return LiveService(client: APIClient(baseURL: connection.baseURL, apiKey: connection.apiKey, agentId: nil))
+    }
+
+    private func closeSheet() {
+        guard let open = sheet else { return }
+        sheet = nil
+        open.onDismiss()
+    }
+
+    func stillOn(_ bound: TMService) throws {
+        guard Self.same(bound, service) else { throw ServerRules.serverChanged }
+    }
+
+    static func same(_ bound: TMService, _ now: TMService?) -> Bool {
+        now.map { $0.isDemo == bound.isDemo && $0.agentId == bound.agentId && $0.address == bound.address } ?? false
     }
 
     /// Service scoped to the active server.

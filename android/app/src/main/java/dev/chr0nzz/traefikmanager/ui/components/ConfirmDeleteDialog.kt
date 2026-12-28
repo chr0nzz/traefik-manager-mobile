@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.components
 
+import dev.chr0nzz.traefikmanager.ui.theme.MonoFamily
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,6 +29,7 @@ fun TypedConfirmDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
     word: String = actionLabel.uppercase(),
+    place: String = "",
 ) {
     var typed by rememberSaveable { mutableStateOf("") }
     val palette = LocalTmPalette.current
@@ -38,6 +40,13 @@ fun TypedConfirmDialog(
         title = { Text(title) },
         text = {
             Column {
+                if (place.isNotEmpty()) {
+                    Text(
+                        text = place,
+                        style = MaterialTheme.typography.labelMedium.copy(fontFamily = MonoFamily),
+                        modifier = Modifier.padding(bottom = TmSpacing.sm),
+                    )
+                }
                 Text(
                     text = stringResource(R.string.common_confirm_type, consequence, word),
                     style = MaterialTheme.typography.bodyMedium,
@@ -70,6 +79,7 @@ fun ConfirmDeleteDialog(
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
     consequence: String = stringResource(R.string.routes_delete_consequence),
+    place: String = "",
 ) {
     TypedConfirmDialog(
         title = stringResource(R.string.common_delete_named_question, routeName),
@@ -77,5 +87,6 @@ fun ConfirmDeleteDialog(
         actionLabel = stringResource(R.string.common_delete),
         onDismiss = onDismiss,
         onConfirm = onConfirm,
+        place = place,
     )
 }

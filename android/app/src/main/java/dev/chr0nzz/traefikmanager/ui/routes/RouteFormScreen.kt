@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.routes
 
+import dev.chr0nzz.traefikmanager.data.model.RouteKey
 import dev.chr0nzz.traefikmanager.data.model.Route38Form
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -80,19 +81,19 @@ import dev.chr0nzz.traefikmanager.ui.components.asString
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RouteFormScreen(
-    routeId: String?,
+    route: RouteKey?,
     onClose: () -> Unit,
     onSaved: () -> Unit,
     viewModel: RouteFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(routeId) {
-        if (routeId != null) viewModel.loadRoute(routeId)
+    LaunchedEffect(route) {
+        if (route != null) viewModel.loadRoute(route)
     }
 
-    LaunchedEffect(state.saved) {
-        if (state.saved) onSaved()
+    LaunchedEffect(state.saved, state.closed) {
+        if (state.saved) onSaved() else if (state.closed) onClose()
     }
 
     Scaffold(
@@ -104,7 +105,7 @@ fun RouteFormScreen(
                     containerColor = MaterialTheme.colorScheme.background,
                     scrolledContainerColor = MaterialTheme.colorScheme.background,
                 ),
-                title = { TopBarTitle(stringResource(if (routeId == null) R.string.routes_add else R.string.routes_edit)) },
+                title = { TopBarTitle(stringResource(if (route == null) R.string.routes_add else R.string.routes_edit)) },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.common_close))

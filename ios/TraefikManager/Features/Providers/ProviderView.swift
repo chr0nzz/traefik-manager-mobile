@@ -58,7 +58,7 @@ struct ProviderView: View {
                 }
             }
             .navigationDestination(item: $selected) { route in
-                RouteDetailView(routeId: route.id, message: $message, fixedRoute: route.asRoute(services: serviceEnvelope))
+                RouteDetailView(routeKey: RouteKey(routeId: route.id, proto: "", enabled: true), message: $message, fixedRoute: route.asRoute(services: serviceEnvelope))
             }
             .toast($message)
             .task(id: "\(page.rawValue)-\(app.generation)") {

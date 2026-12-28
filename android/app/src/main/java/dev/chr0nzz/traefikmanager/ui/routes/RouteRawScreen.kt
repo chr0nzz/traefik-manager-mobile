@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.routes
 
+import dev.chr0nzz.traefikmanager.data.model.RouteKey
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -44,7 +45,7 @@ import dev.chr0nzz.traefikmanager.ui.components.asString
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RouteRawScreen(
-    routeId: String,
+    route: RouteKey,
     onClose: () -> Unit,
     onSaved: () -> Unit,
     viewModel: RouteRawViewModel = hiltViewModel(),
@@ -52,8 +53,10 @@ fun RouteRawScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val palette = LocalTmPalette.current
 
-    LaunchedEffect(routeId) { viewModel.load(routeId) }
-    LaunchedEffect(state.saved) { if (state.saved) onSaved() }
+    LaunchedEffect(route) { viewModel.load(route) }
+    LaunchedEffect(state.saved, state.closed) {
+        if (state.saved) onSaved() else if (state.closed) onClose()
+    }
 
     state.question?.let { question ->
         RawSaveQuestionDialog(
@@ -99,7 +102,7 @@ fun RouteRawScreen(
                 state.loadError != null -> ErrorState(
                     headline = stringResource(R.string.routes_raw_error_load),
                     body = state.loadError?.asString(),
-                    onRetry = { viewModel.load(routeId) },
+                    onRetry = { viewModel.load(route) },
                 )
                 else -> {
                     Row(
@@ -129,6 +132,7 @@ fun RouteRawScreen(
                     }
                     YamlEditor(
                         state = viewModel.content,
+                        readOnly = state.saving,
                         modifier = Modifier.fillMaxSize(),
                     )
                 }

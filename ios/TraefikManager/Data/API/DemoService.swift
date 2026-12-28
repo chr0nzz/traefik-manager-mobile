@@ -5,6 +5,7 @@ struct DemoService: TMService {
     var agentId: String?
 
     var isDemo: Bool { true }
+    var address: String? { nil }
 
     func scoped(to agentId: String?) -> TMService { DemoService(agentId: agentId) }
 

@@ -175,12 +175,13 @@ final class RawSaveFlow {
     typealias Send = (RawRouteSave) async throws -> Void
 
     func start(_ save: RawRouteSave, send: Send) async -> Bool {
+        guard !saving else { return false }
         attempts = 0
         return await run(save, send: send)
     }
 
     func confirm(_ answered: RawSaveQuestion, send: Send) async -> Bool {
-        guard var save = pending else { return false }
+        guard var save = pending, question == answered else { return false }
         switch answered {
         case .shared: save.applyShared = true
         case .copy: save.applyRename = true

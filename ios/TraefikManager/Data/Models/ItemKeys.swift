@@ -1,0 +1,96 @@
+import Foundation
+
+struct RouteKey: Hashable, Codable, Sendable, Identifiable {
+    var routeId: String
+    var proto: String
+    var enabled: Bool
+
+    var id: String { "\(proto)|\(enabled)|\(routeId)" }
+    var name: String { routeId.components(separatedBy: "::").dropFirst().joined(separator: "::").ifEmpty(routeId) }
+}
+
+extension Route {
+    var key: RouteKey { RouteKey(routeId: id, proto: self.protocol.lowercased(), enabled: enabled) }
+
+    var place: String { [self.protocol.uppercased(), configFile].filter { !$0.isEmpty }.joined(separator: " · ") }
+}
+
+extension Array where Element == Route {
+    func exactly(_ key: RouteKey) -> Route? { first { $0.key == key } }
+
+    func chosen(_ key: RouteKey) -> Route? {
+        if let exact = exactly(key) { return exact }
+        let near = filter { $0.id == key.routeId && $0.key.proto == key.proto }
+        return near.count == 1 ? near[0] : nil
+    }
+
+    func twins(of key: RouteKey) -> [Route] { filter { $0.isFileRoute && $0.id == key.routeId && $0.key != key } }
+}
+
+struct MiddlewareKey: Hashable, Codable, Sendable, Identifiable {
+    var type: String
+    var name: String
+    var configFile: String
+
+    var id: String { "\(type)|\(configFile)|\(name)" }
+    var used: String { "\(type):\(name)" }
+}
+
+extension MiddlewareDef {
+    var key: MiddlewareKey { MiddlewareKey(type: type.ifEmpty("http").lowercased(), name: name, configFile: configFile) }
+
+    var place: String { [key.type.uppercased(), configFile].filter { !$0.isEmpty }.joined(separator: " · ") }
+}
+
+extension Array where Element == MiddlewareDef {
+    func chosen(_ key: MiddlewareKey) -> MiddlewareDef? {
+        if let exact = first(where: { $0.key == key }) { return exact }
+        let near = filter { $0.key.used == key.used }
+        return near.count == 1 ? near[0] : nil
+    }
+}
+
+enum ServerRules {
+    private static func atLeast(_ version: String?, _ wanted: [Int]) -> Bool {
+        guard let version, let match = version.trimmed.wholeMatch(of: #/v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?/#),
+              let a = Int(match.1), let b = Int(match.2), let c = Int(match.3) else { return false }
+        return ![a, b, c].lexicographicallyPrecedes(wanted)
+    }
+
+    static func routeDeleteHits(_ version: String?, _ route: Route, in routes: [Route]) -> Route? {
+        if atLeast(version, [2, 0, 0]) { return nil }
+        let others = routes.filter { other in
+            other.isFileRoute && other.key != route.key &&
+                (other.id == route.id || route.configFile.isEmpty && other.name == route.name)
+        }
+        return atLeast(version, [1, 17, 2]) ? others.first { route.enabled && $0.enabled } : others.first
+    }
+
+    static func middlewareDeleteHits(_ version: String?, _ chosen: MiddlewareDef, in all: [MiddlewareDef]) -> MiddlewareDef? {
+        if atLeast(version, [1, 17, 3]) { return nil }
+        return all.first { other in
+            other.key != chosen.key && other.name == chosen.name &&
+                (chosen.configFile.isEmpty || other.configFile == chosen.configFile)
+        }
+    }
+
+    static func toggleHits(_ route: Route, in routes: [Route]) -> Route? {
+        routes.twins(of: route.key).first { route.enabled || $0.enabled && $0.key.proto == route.key.proto }
+    }
+
+    static func refusal(_ route: String, _ twin: Route) -> APIError {
+        .server(String(localized: "Another route named \(route) exists (\(twin.place)). The server cannot tell them apart, so nothing was done. Rename one of them in its config file first."))
+    }
+
+    static func refusal(_ middleware: String, _ twin: MiddlewareDef) -> APIError {
+        .server(String(localized: "Another middleware named \(middleware) exists (\(twin.place)). This server version cannot tell them apart, so nothing was deleted. Update Traefik Manager first."))
+    }
+
+    static func gone(_ name: String) -> APIError {
+        .server(String(localized: "\(name) has changed on the server or is gone, so nothing was done. Refresh and try again."))
+    }
+
+    static var serverChanged: APIError {
+        .server(String(localized: "The active server has changed, so nothing was done. Open it again on the right server."))
+    }
+}

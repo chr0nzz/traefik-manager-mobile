@@ -3,14 +3,19 @@ package dev.chr0nzz.traefikmanager.data.repo
 import dev.chr0nzz.traefikmanager.data.model.fail
 import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.DigestRequest
 import dev.chr0nzz.traefikmanager.data.model.HtpasswdRequest
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareDef
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareForm
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareFormEncoder
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareTemplate
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareUsage
+import dev.chr0nzz.traefikmanager.data.model.ServerRules
 import dev.chr0nzz.traefikmanager.data.model.TemplateBody
+import dev.chr0nzz.traefikmanager.data.model.key
+import dev.chr0nzz.traefikmanager.data.model.place
 import javax.inject.Inject
 import javax.inject.Singleton
 import okhttp3.FormBody
@@ -26,27 +31,40 @@ class MiddlewaresRepository @Inject constructor(
         MiddlewareUsage.liveUsers(apiProvider.ready().api.middlewares())
     }.getOrDefault(emptyMap())
 
-    suspend fun save(form: MiddlewareForm) {
-        val ready = apiProvider.ready()
+    suspend fun save(form: MiddlewareForm, edited: MiddlewareKey?, on: ApiState.Ready) {
+        val ready = apiProvider.stillOn(on)
+        if (edited != null) requireThere(edited, ready)
         val builder = FormBody.Builder()
         MiddlewareFormEncoder.fields(form, ready.agentId).forEach { (key, value) ->
             builder.add(key, value)
         }
-        val result = ready.api.saveMiddleware(builder.build())
+        val result = apiProvider.stillOn(on).api.saveMiddleware(builder.build())
         if (!result.ok) fail(result.message ?: result.error, R.string.middlewares_error_save)
         routesRepository.notifyChangedExternally()
     }
 
-    suspend fun delete(middleware: MiddlewareDef, force: Boolean = false) {
-        val ready = apiProvider.ready()
+    private suspend fun requireThere(chosen: MiddlewareKey, server: ApiState.Ready): List<MiddlewareDef> {
+        val all = routesRepository.middlewaresOn(server)
+        if (all.none { it.key == chosen }) fail(null, R.string.error_item_gone, chosen.name)
+        return all
+    }
+
+    suspend fun delete(middleware: MiddlewareDef, on: ApiState.Ready, force: Boolean = false) {
+        val ready = apiProvider.stillOn(on)
+        val all = requireThere(middleware.key, ready)
+        if (ServerRules.middlewareDeleteHits(null, middleware, all) != null) {
+            ServerRules.middlewareDeleteHits(routesRepository.versionOn(ready), middleware, all)?.let { twin ->
+                fail(null, R.string.error_middleware_twin, middleware.name, twin.place)
+            }
+        }
         val body = FormBody.Builder()
             .add("configFile", middleware.configFile)
-            .add("mwProtocol", middleware.type.ifEmpty { "http" })
+            .add("mwProtocol", middleware.key.type)
             .add("agent_id", ready.agentId.orEmpty())
             .apply { if (force) add("force", "true") }
             .build()
         val result = try {
-            ready.api.deleteMiddleware(middleware.name, body)
+            apiProvider.stillOn(on).api.deleteMiddleware(middleware.name, body)
         } catch (exception: HttpException) {
             throw InUse.from(exception, R.string.middlewares_error_delete)
         }

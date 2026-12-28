@@ -133,12 +133,28 @@ final class RoutesStore {
 
     // MARK: - Writes
 
+    private static func fresh(_ key: RouteKey, service: TMService) async throws -> [Route] {
+        let routes = try await fetch(service: service).routes
+        guard routes.exactly(key) != nil else { throw ServerRules.gone(key.name) }
+        return routes
+    }
+
+    static func requireOnlyOne(_ key: RouteKey, service: TMService) async throws {
+        if let twin = try await fresh(key, service: service).twins(of: key).first { throw ServerRules.refusal(key.name, twin) }
+    }
+
+    static func hostVersion(_ service: TMService) async -> String? {
+        try? await service.scoped(to: nil).managerVersion().version
+    }
+
     func toggle(_ route: Route, service: TMService) async throws {
+        let now = try await Self.fresh(route.key, service: service)
+        if let twin = ServerRules.toggleHits(route, in: now) { throw ServerRules.refusal(route.name, twin) }
         let result = try await service.toggleRoute(route.id, enable: !route.enabled)
         guard result.worked else {
             throw APIError.server(result.message ?? result.error ?? String(localized: "Could not toggle the route"))
         }
-        if var current = snapshot, let index = current.routes.firstIndex(where: { $0.id == route.id }) {
+        if var current = snapshot, let index = current.routes.firstIndex(where: { $0.key == route.key }) {
             current.routes[index].enabled.toggle()
             snapshot = current
         }
@@ -147,22 +163,47 @@ final class RoutesStore {
 
     @discardableResult
     func delete(_ route: Route, service: TMService) async throws -> [CertEntry] {
-        let freed = await CertCleanup.offer(for: route, service: service)
+        let now = try await Self.fresh(route.key, service: service)
+        if ServerRules.routeDeleteHits(nil, route, in: now) != nil,
+           let twin = ServerRules.routeDeleteHits(await Self.hostVersion(service), route, in: now) {
+            throw ServerRules.refusal(route.name, twin)
+        }
+        let freed = now.twins(of: route.key).isEmpty ? await CertCleanup.offer(for: route, service: service) : []
         let result = try await service.deleteRoute(route)
         guard result.worked else {
             throw APIError.server(result.message ?? result.error ?? String(localized: "Could not delete the route"))
         }
-        snapshot?.routes.removeAll { $0.id == route.id }
+        snapshot?.routes.removeAll { $0.key == route.key }
         changes += 1
         return freed
     }
 
-    func saveRaw(routeId: String, save: RawRouteSave, service: TMService) async throws {
-        let result = try await service.saveRouteRaw(routeId, save: save)
+    func raw(_ key: RouteKey, service: TMService) async throws -> RawRoute {
+        try await Self.requireOnlyOne(key, service: service)
+        return try await service.routeRaw(key.routeId)
+    }
+
+    func saveRaw(_ key: RouteKey, save: RawRouteSave, service: TMService) async throws {
+        try await Self.requireOnlyOne(key, service: service)
+        let result = try await service.saveRouteRaw(key.routeId, save: save)
         guard result.worked else {
             throw APIError.server(result.error ?? result.message ?? String(localized: "Could not save the YAML"))
         }
         changes += 1
+    }
+
+    func delete(_ middleware: MiddlewareDef, force: Bool, service: TMService) async throws -> OkResponse {
+        let all = try await Self.fetch(service: service).middlewares
+        guard all.contains(where: { $0.key == middleware.key }) else { throw ServerRules.gone(middleware.name) }
+        if ServerRules.middlewareDeleteHits(nil, middleware, in: all) != nil,
+           let twin = ServerRules.middlewareDeleteHits(await Self.hostVersion(service), middleware, in: all) {
+            throw ServerRules.refusal(middleware.name, twin)
+        }
+        return try await service.deleteMiddleware(middleware, force: force)
+    }
+
+    func health(of route: Route) -> RouteHealth? {
+        routes.twins(of: route.key).isEmpty ? health[route.id] : nil
     }
 
     func noteExternalChange() { changes += 1 }

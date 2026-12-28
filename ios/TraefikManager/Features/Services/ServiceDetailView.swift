@@ -14,6 +14,15 @@ struct ServiceDetailView: View {
     private var row: ServiceRow? { app.services.rows.first { $0.key == key || $0.shortName == key } }
 
     var body: some View {
+        detail.onChange(of: app.generation) {
+            confirmDelete = false
+            editing = nil
+            blocked = nil
+        }
+    }
+
+    @ViewBuilder
+    private var detail: some View {
         if let row {
             content(row)
         } else {

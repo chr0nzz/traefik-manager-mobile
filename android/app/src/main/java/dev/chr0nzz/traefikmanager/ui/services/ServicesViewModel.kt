@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.services
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.LocalizedException
 import androidx.annotation.StringRes
 import androidx.compose.foundation.text.input.TextFieldState
@@ -41,6 +42,7 @@ data class BlockedDelete(
 )
 
 data class ServicesUiState(
+    val server: ApiState.Ready? = null,
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val services: List<ServiceRow> = emptyList(),
@@ -117,8 +119,7 @@ class ServicesViewModel @Inject constructor(
     }
 
     private fun rawByName(envelope: ServiceEnvelope): Map<String, TraefikService> =
-        (envelope.http + envelope.tcp + envelope.udp)
-            .associateBy { it.name.substringBefore('@') }
+        envelope.http.associateBy { it.name.substringBefore('@') }
 
     fun refresh() = load(initial = false)
 
@@ -151,6 +152,8 @@ class ServicesViewModel @Inject constructor(
     fun consumeMessage() = _state.update { it.copy(message = null) }
 
     fun save() {
+        val server = _state.value.server ?: return
+        if (_state.value.busy) return
         val draft = _state.value.editing ?: return
         val problem = draft.problem()
         if (problem != null) {
@@ -159,7 +162,7 @@ class ServicesViewModel @Inject constructor(
         }
         _state.update { it.copy(busy = true, editError = null) }
         viewModelScope.launch {
-            runCatching { repository.save(draft.payload()) }.fold(
+            runCatching { repository.save(draft.payload(), server) }.fold(
                 onSuccess = { name ->
                     _state.update { it.copy(busy = false, editing = null, message = UiText.of(R.string.services_saved, name)) }
                     load(initial = false)
@@ -174,9 +177,11 @@ class ServicesViewModel @Inject constructor(
     }
 
     fun delete(row: ServiceRow, force: Boolean = false) {
+        val server = _state.value.server ?: return
+        if (_state.value.busy) return
         _state.update { it.copy(pendingDelete = null, blockedDelete = null, busy = true) }
         viewModelScope.launch {
-            runCatching { repository.delete(row.shortName, force) }.fold(
+            runCatching { repository.delete(row.shortName, server, force) }.fold(
                 onSuccess = {
                     _state.update { it.copy(busy = false, message = UiText.of(R.string.services_deleted, row.shortName)) }
                     load(initial = false)
@@ -208,9 +213,11 @@ class ServicesViewModel @Inject constructor(
     fun dismissBlockedDelete() = _state.update { it.copy(blockedDelete = null) }
 
     fun setOwnership(row: ServiceRow, adopt: Boolean) {
+        val server = _state.value.server ?: return
+        if (_state.value.busy) return
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
-            runCatching { repository.setOwnership(row.shortName, adopt) }.fold(
+            runCatching { repository.setOwnership(row.shortName, adopt, server) }.fold(
                 onSuccess = { owned ->
                     _state.update {
                         it.copy(
@@ -264,10 +271,12 @@ class ServicesViewModel @Inject constructor(
     private fun load(initial: Boolean) {
         _state.update { it.copy(loading = initial, refreshing = !initial, error = null) }
         viewModelScope.launch {
-            runCatching { repository.load() }.fold(
+            val server = repository.server()
+            runCatching { repository.load(server) }.fold(
                 onSuccess = { envelope ->
                     _state.update {
                         it.copy(
+                            server = server,
                             loading = false,
                             refreshing = false,
                             services = ServiceRows.from(envelope),

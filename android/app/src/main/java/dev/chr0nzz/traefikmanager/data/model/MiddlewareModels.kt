@@ -92,18 +92,18 @@ object MiddlewareUsage {
         val referenced = mutableMapOf<String, Int>()
         routes.forEach { route ->
             val names = (route.middlewareNames + route.entrypointMiddlewares)
-                .map { it.substringBefore('@') }
+                .map { "${route.key.protocol}:${it.substringBefore('@')}" }
                 .toSet()
             names.forEach { name -> referenced[name] = (referenced[name] ?: 0) + 1 }
         }
         val chainMembers = middlewares.flatMap { middleware ->
-            chainRefs(middleware.yaml).map { it.substringBefore('@') to middleware.name }
+            chainRefs(middleware.yaml).map { "${middleware.key.type}:${it.substringBefore('@')}" to middleware.key.used }
         }
         chainMembers.forEach { (member, owner) ->
             val ownerUses = referenced[owner] ?: 0
             if (ownerUses > 0) referenced[member] = (referenced[member] ?: 0) + ownerUses
         }
-        return middlewares.associate { it.name to (referenced[it.name] ?: 0) }
+        return middlewares.associate { it.key.used to (referenced[it.key.used] ?: 0) }
     }
 
     fun liveUsers(envelope: ProtoEnvelope): Map<String, List<String>> = buildMap {
@@ -123,9 +123,8 @@ object MiddlewareUsage {
     ): Map<String, List<String>> {
         val known = routes.map { it.id }.toSet()
         return middlewares.mapNotNull { middleware ->
-            val key = "${middleware.type.ifEmpty { "http" }.lowercase()}:${middleware.name.substringBefore('@')}"
-            val users = live[key].orEmpty().filter { it !in known }.sorted()
-            if (users.isEmpty()) null else middleware.name to users
+            val users = live[middleware.key.used.substringBefore('@')].orEmpty().filter { it !in known }.sorted()
+            if (users.isEmpty()) null else middleware.key.used to users
         }.toMap()
     }
 

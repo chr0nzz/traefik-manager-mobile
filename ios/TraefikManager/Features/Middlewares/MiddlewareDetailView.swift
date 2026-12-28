@@ -4,7 +4,7 @@ import SwiftUI
 struct MiddlewareDetailView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
-    let name: String
+    let key: MiddlewareKey
     let usage: Int
     var externalUsers: [String] = []
     @Binding var message: String?
@@ -13,10 +13,19 @@ struct MiddlewareDetailView: View {
     @State private var confirmDelete = false
     @State private var blocked: (message: String, routers: [String], external: [String])?
 
-    private var middleware: MiddlewareDef? { app.routes.snapshot?.middlewares.first { $0.name == name } }
-    private var liveMiddleware: MiddlewareDef? { app.routes.liveMiddlewares?.first { $0.name == name } }
+    private var middleware: MiddlewareDef? { app.routes.snapshot?.middlewares.chosen(key) }
+    private var liveMiddleware: MiddlewareDef? { app.routes.liveMiddlewares?.chosen(key) }
 
     var body: some View {
+        detail.onChange(of: app.generation) {
+            confirmDelete = false
+            editing = false
+            blocked = nil
+        }
+    }
+
+    @ViewBuilder
+    private var detail: some View {
         if let middleware {
             content(liveMiddleware ?? middleware)
         } else {
@@ -105,13 +114,13 @@ struct MiddlewareDetailView: View {
         }
         .shellSheet(isPresented: $editing) {
             NavigationStack {
-                MiddlewareFormView(name: middleware.name) { message = String(localized: "\($0) saved", locale: NumberFormat.locale) }
+                MiddlewareFormView(key: middleware.key) { message = String(localized: "\($0) saved", locale: NumberFormat.locale) }
             }
         }
         .confirmationDialog(String(localized: "Delete \(middleware.name)?", locale: NumberFormat.locale), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { delete(middleware, force: false) }
         } message: {
-            Text("Any route still referencing it will stop working.")
+            Text(verbatim: middleware.place + "\n\n" + String(localized: "Any route still referencing it will stop working."))
         }
         .alert("Still in use", isPresented: Binding(get: { blocked != nil }, set: { if !$0 { blocked = nil } })) {
             Button("Delete anyway", role: .destructive) { delete(middleware, force: true) }
@@ -127,7 +136,7 @@ struct MiddlewareDetailView: View {
         guard let service = app.service else { return }
         Task {
             do {
-                let result = try await service.deleteMiddleware(middleware, force: force)
+                let result = try await app.routes.delete(middleware, force: force, service: service)
                 guard result.worked else {
                     message = result.message ?? result.error ?? String(localized: "Could not delete the middleware")
                     return

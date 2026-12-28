@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.middlewares
 
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -86,21 +87,21 @@ import dev.chr0nzz.traefikmanager.data.model.UiText
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MiddlewareFormScreen(
-    middlewareName: String?,
+    middleware: MiddlewareKey?,
     onClose: () -> Unit,
     onSaved: (String) -> Unit,
     viewModel: MiddlewareFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(middlewareName) {
-        if (middlewareName != null) viewModel.load(middlewareName)
+    LaunchedEffect(middleware) {
+        if (middleware != null) viewModel.load(middleware)
     }
-    LaunchedEffect(state.saved) {
-        if (state.saved) onSaved(state.form.name)
+    LaunchedEffect(state.saved, state.closed) {
+        if (state.saved) onSaved(state.form.name) else if (state.closed) onClose()
     }
 
-    val waiting = state.loading || (middlewareName != null && !state.form.isEdit && state.error == null)
+    val waiting = state.loading || (middleware != null && !state.form.isEdit && state.error == null)
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -111,7 +112,7 @@ fun MiddlewareFormScreen(
                     containerColor = MaterialTheme.colorScheme.background,
                     scrolledContainerColor = MaterialTheme.colorScheme.background,
                 ),
-                title = { TopBarTitle(stringResource(if (middlewareName == null) R.string.middlewares_add else R.string.middlewares_edit)) },
+                title = { TopBarTitle(stringResource(if (middleware == null) R.string.middlewares_add else R.string.middlewares_edit)) },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.common_close))

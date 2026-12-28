@@ -64,7 +64,7 @@ final class MiddlewareUsageTests: XCTestCase {
             try middleware("limit", "rateLimit: {}"),
             try middleware("lonely", "compress: {}"),
         ])
-        XCTAssertEqual(counts, ["secure": 1, "headers": 1, "limit": 1, "lonely": 0])
+        XCTAssertEqual(counts, ["http:secure": 1, "http:headers": 1, "http:limit": 1, "http:lonely": 0])
     }
 
     func testFormFields() {
@@ -104,7 +104,7 @@ final class MiddlewareExternalUsageTests: XCTestCase {
             routes: [Route(id: "web@docker", name: "web")],
             middlewares: try middlewares(#"[{"name":"auth","type":"http"},{"name":"ipallow","type":"http"},{"name":"unused","type":"http"}]"#)
         )
-        XCTAssertEqual(external, ["auth": ["dash@kubernetescrd"]])
+        XCTAssertEqual(external, ["http:auth": ["dash@kubernetescrd"]])
     }
 
     func testBlockedTextNamesRoutersFromOtherProviders() {

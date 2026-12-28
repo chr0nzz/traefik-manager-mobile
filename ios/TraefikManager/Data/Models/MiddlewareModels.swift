@@ -118,18 +118,18 @@ enum MiddlewareUsage {
     static func counts(routes: [Route], middlewares: [MiddlewareDef]) -> [String: Int] {
         var referenced: [String: Int] = [:]
         for route in routes {
-            for name in Set((route.middlewareNames + route.entrypointMiddlewares).map(RouteDetailView.shortName)) {
+            for name in Set((route.middlewareNames + route.entrypointMiddlewares).map { "\(route.key.proto):\(RouteDetailView.shortName($0))" }) {
                 referenced[name, default: 0] += 1
             }
         }
         let chainMembers = middlewares.flatMap { middleware in
-            chainRefs(middleware.yaml).map { (RouteDetailView.shortName($0), middleware.name) }
+            chainRefs(middleware.yaml).map { ("\(middleware.key.type):\(RouteDetailView.shortName($0))", middleware.key.used) }
         }
         for (member, owner) in chainMembers {
             let ownerUses = referenced[owner] ?? 0
             if ownerUses > 0 { referenced[member, default: 0] += ownerUses }
         }
-        return Dictionary(uniqueKeysWithValues: middlewares.map { ($0.name, referenced[$0.name] ?? 0) })
+        return Dictionary(middlewares.map { ($0.key.used, referenced[$0.key.used] ?? 0) }, uniquingKeysWith: { first, _ in first })
     }
 
     /// Routers from other providers that use a file middleware, keyed `proto:name`.
@@ -151,7 +151,7 @@ enum MiddlewareUsage {
             let users = (live["\(middleware.proto.rawValue):\(RouteDetailView.shortName(middleware.name))"] ?? [])
                 .filter { !known.contains($0) }
                 .sorted()
-            if !users.isEmpty { out[middleware.name] = users }
+            if !users.isEmpty { out[middleware.key.used] = users }
         }
         return out
     }

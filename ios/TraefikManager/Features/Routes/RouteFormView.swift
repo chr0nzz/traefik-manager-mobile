@@ -6,7 +6,7 @@ struct RouteFormView: View {
     @Environment(\.dismiss) private var dismiss
 
     /// nil creates a new route.
-    let routeId: String?
+    let routeKey: RouteKey?
     var onSaved: (String) -> Void = { _ in }
 
     @State private var model = RouteFormModel()
@@ -14,6 +14,7 @@ struct RouteFormView: View {
     @State private var newDomain = ""
     @State private var showLoadBalancing = false
     @State private var showPreset = false
+    @State private var bound: TMService?
 
     var body: some View {
         @Bindable var model = model
@@ -43,7 +44,7 @@ struct RouteFormView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .defaultScrollAnchor(DebugLaunch.scrollToBottom ? .bottom : .top)
-        .navigationTitle(routeId == nil ? String(localized: "New route") : String(localized: "Edit route"))
+        .navigationTitle(routeKey == nil ? String(localized: "New route") : String(localized: "Edit route"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -53,7 +54,7 @@ struct RouteFormView: View {
                 if model.saving {
                     ProgressView()
                 } else {
-                    Button(routeId == nil ? "Create" : "Save") { save() }
+                    Button(routeKey == nil ? "Create" : "Save") { save() }
                         .disabled(model.loading)
                 }
             }
@@ -67,8 +68,9 @@ struct RouteFormView: View {
             ) { model.form.configFile = $0 }
         }
         .task {
-            guard let service = app.service else { return }
-            await model.load(service: service, editing: routeId)
+            guard bound == nil, let service = app.service else { return }
+            bound = service
+            await model.load(service: service, editing: routeKey)
         }
     }
 
@@ -615,9 +617,9 @@ struct RouteFormView: View {
     }
 
     private func save() {
-        guard let service = app.service else { return }
+        guard let service = bound else { return }
         Task {
-            if await model.save(service: service) {
+            if await model.save(service: service, check: { try app.stillOn(service) }) {
                 app.routes.noteExternalChange()
                 await app.refreshRoutes()
                 onSaved(model.form.name)

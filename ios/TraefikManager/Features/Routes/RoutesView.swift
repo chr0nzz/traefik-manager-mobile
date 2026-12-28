@@ -32,9 +32,9 @@ struct RoutesView: View {
     @Kept("routes.status") private var statusFilter: StatusFilter = .all
     @State private var message: String?
     @State private var columns = 1
-    @State private var opened: String? = DebugLaunch.route
+    @State private var opened: RouteKey? = DebugLaunch.route.map { RouteKey(routeId: $0, proto: "http", enabled: true) }
     @State private var creating = DebugLaunch.form == "new"
-    @State private var debugEdit: String? = DebugLaunch.form.flatMap { $0 == "new" ? nil : $0 }
+    @State private var debugEdit: RouteKey? = DebugLaunch.form.flatMap { $0 == "new" ? nil : RouteKey(routeId: $0, proto: "http", enabled: true) }
     @State private var offered: CertOffer?
 
     private var store: RoutesStore { app.routes }
@@ -63,18 +63,18 @@ struct RoutesView: View {
                 }
             }
             .shellSheet(item: $debugEdit) { id in
-                NavigationStack { RouteFormView(routeId: id) }
+                NavigationStack { RouteFormView(routeKey: id) }
             }
             .shellSheet(isPresented: $creating) {
                 NavigationStack {
-                    RouteFormView(routeId: nil) { name in message = String(localized: "\(name) saved", locale: NumberFormat.locale) }
+                    RouteFormView(routeKey: nil) { name in message = String(localized: "\(name) saved", locale: NumberFormat.locale) }
                 }
             }
-            .navigationDestination(for: Route.ID.self) { id in
-                RouteDetailView(routeId: id, message: $message)
+            .navigationDestination(for: RouteKey.self) { id in
+                RouteDetailView(routeKey: id, message: $message)
             }
             .navigationDestination(item: $opened) { id in
-                RouteDetailView(routeId: id, message: $message)
+                RouteDetailView(routeKey: id, message: $message)
             }
             .task(id: app.generation) { await app.refreshRoutes() }
             .task(id: app.generation) {
@@ -151,7 +151,7 @@ struct RoutesView: View {
                 }
                 if columns > 1 {
                     CardRows(visible, id: \.listKey, columns: columns) { route in
-                        Button { opened = route.id } label: { RouteCard(route: route, health: store.health[route.id], iconURLs: iconURLs(route)) }
+                        Button { opened = route.key } label: { RouteCard(route: route, health: store.health(of: route), iconURLs: iconURLs(route)) }
                             .buttonStyle(.plain)
                             .contextMenu {
                                 if route.isFileRoute {
@@ -163,8 +163,8 @@ struct RoutesView: View {
                     ForEach(visible, id: \.listKey) { route in
                         // Hidden link behind the card so the row has no disclosure chevron.
                         ZStack {
-                            NavigationLink(value: route.id) { EmptyView() }.opacity(0)
-                            RouteCard(route: route, health: store.health[route.id], iconURLs: iconURLs(route))
+                            NavigationLink(value: route.key) { EmptyView() }.opacity(0)
+                            RouteCard(route: route, health: store.health(of: route), iconURLs: iconURLs(route))
                         }
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
@@ -228,7 +228,7 @@ struct RoutesView: View {
 
 private extension Route {
     /// Two providers can expose a route with the same id, so the list key includes the protocol.
-    var listKey: String { "\(self.protocol):\(id):\(provider)" }
+    var listKey: String { "\(key.id):\(provider)" }
 }
 
 /// One route row. Port of `RouteCard`.

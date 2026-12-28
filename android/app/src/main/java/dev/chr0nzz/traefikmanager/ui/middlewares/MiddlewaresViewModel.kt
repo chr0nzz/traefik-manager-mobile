@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.middlewares
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
+import dev.chr0nzz.traefikmanager.data.model.key
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -32,6 +34,7 @@ data class BlockedMiddlewareDelete(
 )
 
 data class MiddlewaresUiState(
+    val server: ApiState.Ready? = null,
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val middlewares: List<MiddlewareDef> = emptyList(),
@@ -58,9 +61,9 @@ data class MiddlewaresUiState(
             matchesProtocol && matchesQuery
         }.sortedBy { it.name.lowercase() }
 
-    fun usageFor(name: String): Int = (usage[name] ?: 0) + externalFor(name).size
+    fun usageFor(middleware: MiddlewareDef): Int = (usage[middleware.key.used] ?: 0) + externalFor(middleware).size
 
-    fun externalFor(name: String): List<String> = externalUsers[name].orEmpty()
+    fun externalFor(middleware: MiddlewareDef): List<String> = externalUsers[middleware.key.used].orEmpty()
 }
 
 @HiltViewModel
@@ -90,10 +93,12 @@ class MiddlewaresViewModel @Inject constructor(
     fun dismissBlockedDelete() = _state.update { it.copy(blockedDelete = null) }
 
     fun delete(middleware: MiddlewareDef, force: Boolean = false) {
+        val server = _state.value.server ?: return
+        if (_state.value.deletingName != null) return
         _state.update { it.copy(deletingName = middleware.name, blockedDelete = null) }
         viewModelScope.launch {
             runCatching {
-                middlewaresRepository.delete(middleware, force)
+                middlewaresRepository.delete(middleware, server, force)
             }.fold(
                 onSuccess = {
                     _state.update {
@@ -132,13 +137,19 @@ class MiddlewaresViewModel @Inject constructor(
         }
         viewModelScope.launch {
             val live = async { middlewaresRepository.liveUsers() }
-            runCatching { routesRepository.load() }.fold(
+            val server = routesRepository.server()
+            val before = _state.value.server
+            if (before != null && (before.baseUrl != server.baseUrl || before.agentId != server.agentId || before.demo != server.demo)) {
+                _state.update { it.copy(server = server, middlewares = emptyList(), blockedDelete = null, loading = true) }
+            }
+            runCatching { routesRepository.loadOn(server) }.fold(
                 onSuccess = { snapshot ->
                     val external = MiddlewareUsage.externalUsersFor(live.await(), snapshot.routes, snapshot.middlewares)
                     _state.update {
                         it.copy(
                             loading = false,
                             refreshing = false,
+                            server = server,
                             middlewares = snapshot.middlewares,
                             usage = MiddlewareUsage.countsFor(snapshot.routes, snapshot.middlewares),
                             externalUsers = external,

@@ -5,7 +5,7 @@ struct HomeView: View {
     @Environment(AppModel.self) private var app
     @State private var providerFilter: String?
     @State private var editingApp: LauncherApp?
-    @State private var infoRoute: String?
+    @State private var infoRoute: RouteKey?
     @State private var showSettings = false
     @State private var showNotifications = DebugLaunch.form == "history"
     @State private var message: String?
@@ -70,7 +70,7 @@ struct HomeView: View {
             DashboardSettingsSheet { message = $0 }
         }
         .navigationDestination(item: $infoRoute) { id in
-            RouteDetailView(routeId: id, message: $message)
+            RouteDetailView(routeKey: id, message: $message)
         }
         .toast($message)
         .task(id: app.generation) { await refreshAll() }
@@ -130,7 +130,7 @@ struct HomeView: View {
                     LauncherSection(
                         columns: compact ? 1 : 2,
                         onEdit: { editingApp = $0 },
-                        onInfo: { infoRoute = $0.id }
+                        onInfo: { infoRoute = $0.route.key }
                     )
                 }
             }

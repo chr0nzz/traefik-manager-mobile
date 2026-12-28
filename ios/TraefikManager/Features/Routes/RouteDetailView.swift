@@ -13,7 +13,7 @@ struct RouteDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
-    let routeId: String
+    let routeKey: RouteKey
     @Binding var message: String?
     @State private var showRaw = false
     @State private var editing = false
@@ -24,9 +24,18 @@ struct RouteDetailView: View {
     @State private var confirmDelete = false
     @State private var working = false
 
-    private var route: Route? { fixedRoute ?? app.routes.routes.first { $0.id == routeId } }
+    private var route: Route? { fixedRoute ?? app.routes.routes.chosen(routeKey) }
 
     var body: some View {
+        detail.onChange(of: app.generation) {
+            confirmDelete = false
+            showRaw = false
+            editing = false
+        }
+    }
+
+    @ViewBuilder
+    private var detail: some View {
         if let route {
             content(route)
         } else {
@@ -46,7 +55,7 @@ struct RouteDetailView: View {
                 if route.protocol == "http" && !route.hosts.isEmpty {
                     reachability(route)
                 }
-                if let health = app.routes.health[route.id], health.known || health.note != nil {
+                if let health = app.routes.health(of: route), health.known || health.note != nil {
                     healthSection(health)
                 }
                 detailsSection(route)
@@ -65,7 +74,7 @@ struct RouteDetailView: View {
         .task { if !app.services.loaded { await app.refreshServices() } }
         .shellSheet(isPresented: $showRaw) {
             NavigationStack {
-                RouteRawView(routeId: route.id) { saved in
+                RouteRawView(routeKey: route.key) { saved in
                     showRaw = false
                     if saved {
                         message = String(localized: "Saved")
@@ -76,7 +85,7 @@ struct RouteDetailView: View {
         }
         .shellSheet(isPresented: $editing) {
             NavigationStack {
-                RouteFormView(routeId: route.id) { name in message = String(localized: "\(name) saved", locale: NumberFormat.locale) }
+                RouteFormView(routeKey: route.key) { name in message = String(localized: "\(name) saved", locale: NumberFormat.locale) }
             }
         }
         .confirmationDialog(
@@ -86,7 +95,7 @@ struct RouteDetailView: View {
         ) {
             Button("Delete", role: .destructive) { delete(route) }
         } message: {
-            Text("This removes the router and its service from the config file.")
+            Text(verbatim: route.place + "\n\n" + String(localized: "This removes the router and its service from the config file."))
         }
     }
 

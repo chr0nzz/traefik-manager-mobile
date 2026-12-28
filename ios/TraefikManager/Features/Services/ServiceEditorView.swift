@@ -8,6 +8,7 @@ struct ServiceEditorView: View {
     var onSaved: (String) -> Void
 
     @State private var saving = false
+    @State private var bound: TMService?
     @State private var error: String?
 
     private var serviceOptions: [String] {
@@ -84,7 +85,8 @@ struct ServiceEditorView: View {
             }
         }
         .task {
-            if let service = app.service, await service.supports38() { draft.streamBodyShown = true }
+            bound = bound ?? app.service
+            if let service = bound, await service.supports38() { draft.streamBodyShown = true }
         }
         .disabled(saving)
         .navigationTitle(draft.adding ? String(localized: "New service") : String(localized: "Edit service"))
@@ -172,12 +174,13 @@ struct ServiceEditorView: View {
             error = problem
             return
         }
-        guard let service = app.service else { return }
+        guard !saving, let service = bound else { return }
         saving = true
         error = nil
         Task {
             defer { saving = false }
             do {
+                try app.stillOn(service)
                 let name = try await app.services.save(draft, service: service)
                 await app.refreshServices()
                 app.routes.noteExternalChange()

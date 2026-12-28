@@ -18,6 +18,7 @@ final class RouteFormModel {
     private(set) var saving = false
     var error: String?
 
+    private var edited: RouteKey?
     private var ownServices = ServicesByProtocol()
     private var providerServices = ServicesByProtocol()
 
@@ -27,7 +28,7 @@ final class RouteFormModel {
         middlewareOptions.filter { $0.type.ifEmpty("http") == form.protocol.rawValue }
     }
 
-    func load(service: TMService, editing routeId: String?) async {
+    func load(service: TMService, editing key: RouteKey?) async {
         let host = service.scoped(to: nil)
         async let settings = (try? host.settings()) ?? ServerSettings()
         async let configs = (try? service.configs()) ?? ConfigsResponse()
@@ -54,7 +55,11 @@ final class RouteFormModel {
         middlewareOptions = loadedSnapshot?.middlewares ?? []
         domainOptions = Self.mergedDomains(loadedSettings.domains, routes: loadedSnapshot?.routes ?? [])
 
-        if let routeId, let route = loadedSnapshot?.routes.first(where: { $0.id == routeId }) {
+        edited = key
+        if let key, loadedSnapshot?.routes.exactly(key) == nil {
+            error = ServerRules.gone(key.name).localizedDescription
+        } else if let key, let route = loadedSnapshot?.routes.exactly(key) {
+            if let twin = loadedSnapshot?.routes.twins(of: key).first { error = ServerRules.refusal(key.name, twin).localizedDescription }
             form = RouteFormParsing.form(from: route, knownDomains: domainOptions)
             form.options38 = Route38Form.from(route, supported: await supports38)
             form.transportTls = TransportTlsForm.from(
@@ -123,7 +128,8 @@ final class RouteFormModel {
         if form.backends.isEmpty { form.backends = [BackendServer()] }
     }
 
-    func save(service: TMService) async -> Bool {
+    func save(service: TMService, check: () throws -> Void = {}) async -> Bool {
+        guard !saving, edited == nil || form.isEdit else { return false }
         if let problem = form.validationError {
             error = problem
             return false
@@ -132,6 +138,8 @@ final class RouteFormModel {
         error = nil
         defer { saving = false }
         do {
+            try check()
+            if let edited { try await RoutesStore.requireOnlyOne(edited, service: service) }
             let result = try await service.saveRoute(form)
             guard result.worked else {
                 error = result.message ?? result.error ?? String(localized: "Could not save the route")

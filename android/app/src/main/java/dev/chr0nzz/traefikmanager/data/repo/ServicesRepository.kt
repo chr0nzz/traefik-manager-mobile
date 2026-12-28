@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.data.repo
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.failHttp
 import dev.chr0nzz.traefikmanager.data.model.fail
 import dev.chr0nzz.traefikmanager.R
@@ -18,34 +19,34 @@ import retrofit2.HttpException
 class ServicesRepository @Inject constructor(
     private val apiProvider: ApiProvider,
     private val dashboardRepository: DashboardRepository,
-    private val serverScope: ServerScope,
 ) {
-
-    private fun agent(): String? = serverScope.activeAgentId.value
 
     fun cached(): ServiceEnvelope? = dashboardRepository.raw.value?.services
 
-    suspend fun load(): ServiceEnvelope = try {
-        apiProvider.api().services(agentId = agent())
+    suspend fun server(): ApiState.Ready = apiProvider.ready()
+
+    suspend fun load(on: ApiState.Ready? = null): ServiceEnvelope = try {
+        val server = on ?: server()
+        server.api.services(agentId = server.agentId)
     } catch (exception: HttpException) {
         failHttp(upstreamMessage(exception), R.string.common_error_traefik_unreachable, exception.code())
     }
 
     suspend fun supports38(): Boolean = apiProvider.supports38()
 
-    suspend fun save(payload: ServicePayload): String = try {
-        val response = apiProvider.api().saveService(payload.copy(agentId = agent().orEmpty()))
+    suspend fun save(payload: ServicePayload, on: ApiState.Ready): String = try {
+        val response = apiProvider.stillOn(on).api.saveService(payload.copy(agentId = on.agentId.orEmpty()))
         if (!response.ok) fail(response.error, R.string.services_error_save)
         response.name.ifBlank { payload.name }
     } catch (exception: HttpException) {
         failHttp(upstreamMessage(exception), R.string.services_error_save, exception.code())
     }
 
-    suspend fun delete(name: String, force: Boolean = false) {
+    suspend fun delete(name: String, on: ApiState.Ready, force: Boolean = false) {
         try {
-            apiProvider.api().deleteService(
+            apiProvider.stillOn(on).api.deleteService(
                 name = name,
-                agentId = agent(),
+                agentId = on.agentId,
                 force = if (force) "1" else null,
             )
         } catch (exception: HttpException) {
@@ -53,9 +54,9 @@ class ServicesRepository @Inject constructor(
         }
     }
 
-    suspend fun setOwnership(name: String, adopt: Boolean): Boolean = try {
-        val response = apiProvider.api()
-            .setServiceOwnership(name, ServiceOwnershipRequest(adopt), agentId = agent())
+    suspend fun setOwnership(name: String, adopt: Boolean, on: ApiState.Ready): Boolean = try {
+        val response = apiProvider.stillOn(on).api
+            .setServiceOwnership(name, ServiceOwnershipRequest(adopt), agentId = on.agentId)
         if (!response.ok) fail(response.error, R.string.services_error_ownership)
         response.owned
     } catch (exception: HttpException) {

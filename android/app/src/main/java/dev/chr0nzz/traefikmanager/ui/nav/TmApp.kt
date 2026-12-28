@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.nav
 
+import dev.chr0nzz.traefikmanager.data.model.RouteKey
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
 import dev.chr0nzz.traefikmanager.data.store.MigrationNotice
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -370,18 +372,18 @@ private fun ConnectedApp(
                     initialRouteId = entry.arguments?.getString("id"),
                     onOpenDrawer = { scope.launch { drawerState.open() } },
                     onCreateRoute = { navController.navigate(ROUTE_FORM) },
-                    onEditRoute = { routeId ->
-                        navController.navigate("$ROUTE_FORM?routeId=${Uri.encode(routeId)}")
+                    onEditRoute = { key ->
+                        navController.navigate("$ROUTE_FORM?route=${Uri.encode(key.encode())}")
                     },
-                    onEditYaml = { routeId ->
-                        navController.navigate("$ROUTE_RAW/${Uri.encode(routeId)}")
+                    onEditYaml = { key ->
+                        navController.navigate("$ROUTE_RAW/${Uri.encode(key.encode())}")
                     },
                 )
             }
             composable(
-                route = "$ROUTE_FORM?routeId={routeId}",
+                route = "$ROUTE_FORM?route={route}",
                 arguments = listOf(
-                    navArgument("routeId") {
+                    navArgument("route") {
                         type = NavType.StringType
                         nullable = true
                         defaultValue = null
@@ -389,17 +391,18 @@ private fun ConnectedApp(
                 ),
             ) { entry ->
                 RouteFormScreen(
-                    routeId = entry.arguments?.getString("routeId"),
+                    route = RouteKey.decode(entry.arguments?.getString("route")),
                     onClose = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
                 )
             }
             composable(
-                route = "$ROUTE_RAW/{routeId}",
-                arguments = listOf(navArgument("routeId") { type = NavType.StringType }),
+                route = "$ROUTE_RAW/{route}",
+                arguments = listOf(navArgument("route") { type = NavType.StringType }),
             ) { entry ->
+                val route = RouteKey.decode(entry.arguments?.getString("route")) ?: return@composable
                 RouteRawScreen(
-                    routeId = entry.arguments?.getString("routeId").orEmpty(),
+                    route = route,
                     onClose = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
                 )
@@ -408,14 +411,14 @@ private fun ConnectedApp(
                 MiddlewaresScreen(
                     onOpenDrawer = { scope.launch { drawerState.open() } },
                     onCreate = { navController.navigate(MW_FORM) },
-                    onEdit = { name -> navController.navigate("$MW_FORM?name=${Uri.encode(name)}") },
+                    onEdit = { key -> navController.navigate("$MW_FORM?middleware=${Uri.encode(key.encode())}") },
                     onOpenTemplates = { navController.navigate(MW_TEMPLATES) },
                 )
             }
             composable(
-                route = "$MW_FORM?name={name}",
+                route = "$MW_FORM?middleware={middleware}",
                 arguments = listOf(
-                    navArgument("name") {
+                    navArgument("middleware") {
                         type = NavType.StringType
                         nullable = true
                         defaultValue = null
@@ -423,7 +426,7 @@ private fun ConnectedApp(
                 ),
             ) { entry ->
                 MiddlewareFormScreen(
-                    middlewareName = entry.arguments?.getString("name"),
+                    middleware = MiddlewareKey.decode(entry.arguments?.getString("middleware")),
                     onClose = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
                 )

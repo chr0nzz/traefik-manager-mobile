@@ -6,9 +6,10 @@ struct MiddlewareFormView: View {
     @Environment(\.dismiss) private var dismiss
 
     /// nil creates a new middleware.
-    let name: String?
+    let key: MiddlewareKey?
     var onSaved: (String) -> Void = { _ in }
 
+    @State private var bound: TMService?
     @State private var model = MiddlewareFormModel()
     @State private var showConfigPicker = false
     @State private var showTemplatePicker = false
@@ -41,7 +42,7 @@ struct MiddlewareFormView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(name == nil ? String(localized: "Add middleware") : String(localized: "Edit middleware"))
+        .navigationTitle(key == nil ? String(localized: "Add middleware") : String(localized: "Edit middleware"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -49,7 +50,7 @@ struct MiddlewareFormView: View {
                 if model.saving {
                     ProgressView()
                 } else {
-                    Button(name == nil ? "Create" : "Save", action: save).disabled(model.loading)
+                    Button(key == nil ? "Create" : "Save", action: save).disabled(model.loading)
                 }
             }
         }
@@ -63,9 +64,10 @@ struct MiddlewareFormView: View {
             TemplatePicker(customTemplates: model.customTemplates, traefik38: model.traefik38, selected: model.templateId) { model.selectTemplate($0) }
         }
         .task {
-            guard let service = app.service else { return }
-            await model.load(service: service, editing: name, middlewares: app.routes.liveMiddlewares)
-            if name == nil, let template = DebugLaunch.template { model.selectTemplate(template) }
+            guard bound == nil, let service = app.service else { return }
+            bound = service
+            await model.load(service: service, editing: key, middlewares: app.routes.liveMiddlewares)
+            if key == nil, let template = DebugLaunch.template { model.selectTemplate(template) }
         }
     }
 
@@ -247,9 +249,9 @@ struct MiddlewareFormView: View {
     }
 
     private func save() {
-        guard let service = app.service else { return }
+        guard let service = bound else { return }
         Task {
-            if await model.save(service: service) {
+            if await model.save(service: service, check: { try app.stillOn(service) }) {
                 app.routes.noteExternalChange()
                 await app.refreshRoutes()
                 onSaved(model.form.name)

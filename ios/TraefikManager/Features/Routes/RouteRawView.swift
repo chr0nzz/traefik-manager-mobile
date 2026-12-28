@@ -4,7 +4,7 @@ import SwiftUI
 struct RouteRawView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
-    let routeId: String
+    let routeKey: RouteKey
     /// Called with `true` after a successful save, `false` on cancel.
     var onFinish: (Bool) -> Void
 
@@ -13,6 +13,7 @@ struct RouteRawView: View {
     @State private var loading = true
     @State private var fingerprints: JSONObject = [:]
     @State private var flow = RawSaveFlow()
+    @State private var bound: TMService?
     @State private var loadError: String?
 
     var body: some View {
@@ -69,9 +70,10 @@ struct RouteRawView: View {
     }
 
     private func load() async {
-        guard let service = app.service else { return }
+        guard bound == nil, let service = app.service else { return }
+        bound = service
         do {
-            let raw = try await service.routeRaw(routeId)
+            let raw = try await app.routes.raw(routeKey, service: service)
             content = raw.raw
             configFile = raw.configFile
             fingerprints = raw.fingerprints
@@ -91,9 +93,12 @@ struct RouteRawView: View {
     }
 
     private func send(_ attempt: @escaping (RawSaveFlow.Send) async -> Bool) {
-        guard let service = app.service else { return }
+        guard let service = bound else { return }
         Task {
-            let saved = await attempt { try await app.routes.saveRaw(routeId: routeId, save: $0, service: service) }
+            let saved = await attempt {
+                try app.stillOn(service)
+                try await app.routes.saveRaw(routeKey, save: $0, service: service)
+            }
             if saved { finish(true) }
         }
     }

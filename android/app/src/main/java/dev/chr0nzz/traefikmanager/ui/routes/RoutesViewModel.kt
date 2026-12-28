@@ -1,5 +1,9 @@
 package dev.chr0nzz.traefikmanager.ui.routes
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
+import dev.chr0nzz.traefikmanager.data.model.RouteKey
+import dev.chr0nzz.traefikmanager.data.model.key
+import dev.chr0nzz.traefikmanager.data.model.twinsOf
 import dev.chr0nzz.traefikmanager.data.model.LocalizedException
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
@@ -52,8 +56,9 @@ data class CertOffer(
 )
 
 data class RoutesUiState(
+    val server: ApiState.Ready? = null,
     val certOffer: CertOffer? = null,
-    val pingResults: Map<String, PingState> = emptyMap(),
+    val pingResults: Map<RouteKey, PingState> = emptyMap(),
     val icons: dev.chr0nzz.traefikmanager.data.repo.IconContext = dev.chr0nzz.traefikmanager.data.repo.IconContext(),
     val loading: Boolean = true,
     val refreshing: Boolean = false,
@@ -69,6 +74,9 @@ data class RoutesUiState(
     val error: UiText? = null,
     val message: UiText? = null,
 ) {
+    fun healthOf(route: Route): RouteHealth? =
+        health[route.id].takeIf { routes.twinsOf(route.key).isEmpty() }
+
     val visible: List<Route>
         get() = routes.filter { route ->
             val matchesProtocol = when (protocol) {
@@ -111,10 +119,12 @@ class RoutesViewModel @Inject constructor(
             _state.update { it.copy(icons = icons) }
         }
         viewModelScope.launch {
+            val server = repository.server()
             val stored = runCatching { repository.cached() }.getOrNull()
             if (stored != null && _state.value.routes.isEmpty()) {
                 _state.update {
                     it.copy(
+                        server = server,
                         loading = false,
                         refreshing = true,
                         routes = stored.routes,
@@ -157,7 +167,7 @@ class RoutesViewModel @Inject constructor(
     fun onStatusChange(value: StatusFilter) = _state.update { it.copy(status = value) }
 
     fun ping(route: Route) {
-        _state.update { it.copy(pingResults = it.pingResults + (route.id to PingState(running = true))) }
+        _state.update { it.copy(pingResults = it.pingResults + (route.key to PingState(running = true))) }
         viewModelScope.launch {
             val result = runCatching { repository.ping(route) }
             val next = result.fold(
@@ -184,23 +194,24 @@ class RoutesViewModel @Inject constructor(
                     PingState(running = false, ok = false, detail = UiText.failure(throwable, R.string.routes_ping_failed))
                 },
             )
-            _state.update { it.copy(pingResults = it.pingResults + (route.id to next)) }
+            _state.update { it.copy(pingResults = it.pingResults + (route.key to next)) }
         }
     }
 
     fun consumeMessage() = _state.update { it.copy(message = null) }
 
     fun toggle(route: Route) {
+        val server = _state.value.server ?: return
         if (_state.value.togglingId != null) return
         _state.update { it.copy(togglingId = route.id) }
         viewModelScope.launch {
-            runCatching { repository.toggle(route.id, !route.enabled) }.fold(
+            runCatching { repository.toggle(route, server) }.fold(
                 onSuccess = {
                     _state.update { current ->
                         current.copy(
                             togglingId = null,
                             routes = current.routes.map {
-                                if (it.id == route.id) it.copy(enabled = !route.enabled) else it
+                                if (it.key == route.key) it.copy(enabled = !route.enabled) else it
                             },
                             message = UiText.of(
                                 if (route.enabled) R.string.routes_disabled_named else R.string.routes_enabled_named,
@@ -220,10 +231,12 @@ class RoutesViewModel @Inject constructor(
     }
 
     fun delete(route: Route) {
+        val server = _state.value.server ?: return
+        if (_state.value.togglingId != null) return
         _state.update { it.copy(togglingId = route.id) }
         viewModelScope.launch {
             val freed = runCatching { certsFreedBy(route) }.getOrNull().orEmpty()
-            runCatching { repository.delete(route) }.fold(
+            runCatching { repository.delete(route, server) }.fold(
                 onSuccess = {
                     _state.update {
                         it.copy(
@@ -245,7 +258,8 @@ class RoutesViewModel @Inject constructor(
 
     private suspend fun certsFreedBy(route: Route): List<CertEntry> {
         val hosts = CertCleanup.hostsOf(route)
-        if (hosts.isEmpty() || !certificates.manage().available) return emptyList()
+        if (hosts.isEmpty() || _state.value.routes.twinsOf(route.key).isNotEmpty()) return emptyList()
+        if (!certificates.manage().available) return emptyList()
         val usage = certificates.usage(listOf(route.id)) ?: return emptyList()
         return CertCleanup.freedBy(hosts, certificates.load().certs, usage)
     }
@@ -295,15 +309,24 @@ class RoutesViewModel @Inject constructor(
         }
     }
 
+    private fun RoutesUiState.on(next: ApiState.Ready): RoutesUiState {
+        val before = server ?: return this
+        if (before.baseUrl == next.baseUrl && before.agentId == next.agentId && before.demo == next.demo) return this
+        return copy(server = next, certOffer = null, routes = emptyList(), health = emptyMap(), pingResults = emptyMap(), loading = true)
+    }
+
     private fun load(initial: Boolean) {
         _state.update { it.copy(loading = initial && it.routes.isEmpty(), refreshing = !initial, error = null) }
         viewModelScope.launch {
-            runCatching { repository.load() }.fold(
+            val server = repository.server()
+            _state.update { it.on(server) }
+            runCatching { repository.loadOn(server) }.fold(
                 onSuccess = { snapshot ->
                     loadHealth()
                     loadServices()
                     _state.update {
                         it.copy(
+                            server = server,
                             loading = false,
                             refreshing = false,
                             routes = snapshot.routes,

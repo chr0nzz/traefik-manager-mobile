@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.routemap
 
+import dev.chr0nzz.traefikmanager.data.model.RouteKey
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -25,6 +26,7 @@ import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -72,7 +74,8 @@ fun RouteMapScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val palette = LocalTmPalette.current
     var filterMenuOpen by rememberSaveable { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<String?>(null) }
+    var editing by remember { mutableStateOf<RouteKey?>(null) }
+    var visits by remember { mutableIntStateOf(0) }
 
     LifecycleResumeEffect(Unit) {
         viewModel.setActive(true)
@@ -152,8 +155,8 @@ fun RouteMapScreen(
                     )
                 }
 
-                editing?.let { id ->
-                    RouteMapEditSheet(routeId = id, onClose = { editing = null })
+                editing?.let { key ->
+                    RouteMapEditSheet(route = key, visit = visits, onClose = { editing = null })
                 }
 
                 state.focus?.let { node ->
@@ -163,6 +166,7 @@ fun RouteMapScreen(
                         onDismiss = { viewModel.focus(null) },
                         onEdit = { id ->
                             viewModel.focus(null)
+                            visits++
                             editing = id
                         },
                         live = state,
@@ -231,9 +235,14 @@ private fun LiveBar(state: RouteMapUiState, onToggle: () -> Unit) {
 }
 
 @Composable
-private fun RouteMapEditSheet(routeId: String, onClose: () -> Unit) {
+private fun RouteMapEditSheet(route: RouteKey, visit: Int, onClose: () -> Unit) {
     ModalSideSheet(visible = true, onDismiss = onClose) {
-        RouteFormScreen(routeId = routeId, onClose = onClose, onSaved = onClose)
+        RouteFormScreen(
+            route = route,
+            onClose = onClose,
+            onSaved = onClose,
+            viewModel = hiltViewModel(key = "route-map-edit-$visit"),
+        )
     }
 }
 

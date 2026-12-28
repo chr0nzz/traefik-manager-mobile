@@ -3,8 +3,11 @@ package dev.chr0nzz.traefikmanager
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.test.core.app.ApplicationProvider
 import dev.chr0nzz.traefikmanager.data.model.RawSaveQuestion
+import dev.chr0nzz.traefikmanager.data.model.RouteKey
 import dev.chr0nzz.traefikmanager.ui.routes.RouteRawUiState
 import dev.chr0nzz.traefikmanager.ui.routes.RouteRawViewModel
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,8 +23,10 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -53,6 +58,15 @@ class RawEditorSaveTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(Dispatchers.Unconfined)
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                if (!request.path.orEmpty().substringBefore('?').endsWith("/raw")) {
+                    return answer("""{"apps":[{"id":"a.yml::web","name":"web","protocol":"http","enabled":true}]}""")
+                }
+                raws.put(request)
+                return answers.poll(10, TimeUnit.SECONDS) ?: answer("{}", 500)
+            }
+        }
         server.start()
     }
 
@@ -63,9 +77,13 @@ class RawEditorSaveTest {
         Dispatchers.resetMain()
     }
 
-    private fun reply(body: String, code: Int = 200) = server.enqueue(
-        MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(body),
-    )
+    private val answers = LinkedBlockingQueue<MockResponse>()
+    private val raws = LinkedBlockingQueue<RecordedRequest>()
+
+    private fun answer(body: String, code: Int = 200): MockResponse =
+        MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(body)
+
+    private fun reply(body: String, code: Int = 200) = answers.put(answer(body, code))
 
     private suspend fun RouteRawViewModel.await(done: (RouteRawUiState) -> Boolean): RouteRawUiState =
         withTimeout(10_000) { state.first(done) }
@@ -75,14 +93,14 @@ class RawEditorSaveTest {
         wiring.connections.save(server.url("/").toString(), "tm-key")
         reply(load)
         val model = RouteRawViewModel(wiring.routes)
-        model.load("a.yml::web")
+        model.load(RouteKey("a.yml::web", "http", true))
         model.await { !it.loading }
-        server.takeRequest()
+        raws.poll(10, TimeUnit.SECONDS)!!
         model.content.setTextAndPlaceCursorAtEnd("http: {edited: 1}")
         return model
     }
 
-    private fun sent(): JsonObject = Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
+    private fun sent(): JsonObject = Json.parseToJsonElement(raws.poll(10, TimeUnit.SECONDS)!!.body.readUtf8()).jsonObject
 
     private fun JsonObject.flag(name: String): Boolean = this[name]?.jsonPrimitive?.boolean ?: false
 
@@ -155,7 +173,7 @@ class RawEditorSaveTest {
         assertFalse(state.saving)
         assertFalse(state.saved)
         assertEquals("http: {edited: 1}", model.content.text.toString())
-        assertEquals(3, server.requestCount)
+        assertEquals(2, raws.size)
         repeat(2) { sent() }
         reply("""{"ok":true}""")
         model.save()
@@ -189,6 +207,6 @@ class RawEditorSaveTest {
         val state = model.await { it.error != null }
         assertNull(state.question)
         assertFalse(state.saving)
-        assertEquals(4, server.requestCount)
+        assertEquals(3, raws.size)
     }
 }

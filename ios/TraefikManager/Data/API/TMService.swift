@@ -5,6 +5,7 @@ import Foundation
 protocol TMService: Sendable {
     var isDemo: Bool { get }
     var agentId: String? { get }
+    var address: String? { get }
 
     /// A copy of this service whose agent-scoped calls go to `agentId` (nil = host).
     func scoped(to agentId: String?) -> TMService
@@ -151,6 +152,7 @@ struct LiveService: TMService {
 
     var isDemo: Bool { false }
     var agentId: String? { client.agentId }
+    var address: String? { client.baseURL.absoluteString }
 
     func scoped(to agentId: String?) -> TMService {
         LiveService(client: client.scoped(to: agentId))
@@ -188,7 +190,7 @@ struct LiveService: TMService {
     func deleteRoute(_ route: Route) async throws -> OkResponse {
         try await client.postForm(
             "delete/\(APIClient.segment(route.id))",
-            fields: [("configFile", route.configFile), ("protocol", route.protocol), ("enabled", String(route.enabled)),
+            fields: [("configFile", route.configFile), ("protocol", route.key.proto), ("enabled", String(route.enabled)),
                      ("agent_id", agentId ?? "")]
         )
     }
@@ -255,7 +257,7 @@ struct LiveService: TMService {
     }
 
     func deleteMiddleware(_ middleware: MiddlewareDef, force: Bool) async throws -> OkResponse {
-        var fields = [("configFile", middleware.configFile), ("mwProtocol", middleware.type.isEmpty ? "http" : middleware.type),
+        var fields = [("configFile", middleware.configFile), ("mwProtocol", middleware.key.type),
                       ("agent_id", agentId ?? "")]
         if force { fields.append(("force", "true")) }
         return try await client.postForm("delete-middleware/\(APIClient.segment(middleware.name))", fields: fields)
