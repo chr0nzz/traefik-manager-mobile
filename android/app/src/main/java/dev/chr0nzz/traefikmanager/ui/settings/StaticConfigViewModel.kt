@@ -86,7 +86,7 @@ class StaticConfigViewModel @Inject constructor(
             val version = async { repository.traefikVersion() }
             val supports38 = async { repository.supports38() }
             val tlsGate = async { repository.transportTlsGate() }
-            runCatching { repository.read() }.fold(
+            runCatching { repository.read(server.await()) }.fold(
                 onSuccess = { doc ->
                     val traefikVersion = version.await()
                     val traefik38 = supports38.await()
@@ -192,8 +192,7 @@ class StaticConfigViewModel @Inject constructor(
         _state.update { it.copy(restarting = true) }
         viewModelScope.launch {
             runCatching {
-                repository.stillOn(server.await())
-                repository.restart()
+                repository.restart(server.await())
             }.fold(
                 onSuccess = {
                     _state.update {

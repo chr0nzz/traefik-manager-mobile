@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.data.repo
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.fail
 import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
@@ -42,6 +43,12 @@ class CrowdSecRepository @Inject constructor(
 
     private fun key(): String = serverScope.activeAgentId.value ?: HOST_KEY
 
+    suspend fun server(): ApiState.Ready = apiProvider.ready()
+
+    fun stillOn(server: ApiState.Ready): Boolean = runCatching { apiProvider.stillOn(server) }.isSuccess
+
+    private fun key(on: ApiState.Ready): String = on.agentId ?: HOST_KEY
+
     fun cached(): CrowdSecSnapshot? = cache[key()]?.snapshot
 
     suspend fun restore(): CrowdSecSnapshot? {
@@ -69,22 +76,21 @@ class CrowdSecRepository @Inject constructor(
 
     fun forget() = cache.clear()
 
-    suspend fun load(full: Boolean): CrowdSecSnapshot {
-        val previous = cache[key()]?.snapshot
-        val snapshot = CrowdSecReader.read(apiProvider.api(), full, previous)
+    suspend fun load(full: Boolean, on: ApiState.Ready): CrowdSecSnapshot {
+        val previous = cache[key(on)]?.snapshot
+        val snapshot = CrowdSecReader.read(on.api, full, previous)
         if (previous != null && snapshot === previous) {
-            cache[key()] = CachedRead(snapshot, System.currentTimeMillis())
+            cache[key(on)] = CachedRead(snapshot, System.currentTimeMillis())
             snapshot.alerts.valueOrNull()?.let { navCounts.report(NavCountsStore.CROWDSEC, it.size) }
             return snapshot
         }
         if (snapshot.decisions.ok || snapshot.alerts.ok) {
-            cache[key()] = CachedRead(snapshot, System.currentTimeMillis())
-            val ready = apiProvider.ready()
-            if (!ready.demo) {
+            cache[key(on)] = CachedRead(snapshot, System.currentTimeMillis())
+            if (!on.demo) {
                 val complete = snapshot.decisions.ok && snapshot.alerts.ok
                 snapshots.write(
                     SNAPSHOT,
-                    snapshots.keyFor(ready.baseUrl, ready.agentId),
+                    snapshots.keyFor(on.baseUrl, on.agentId),
                     StoredCrowdSec(
                         decisions = snapshot.decisionList,
                         alerts = snapshot.alertList,
@@ -105,16 +111,16 @@ class CrowdSecRepository @Inject constructor(
         runCatching { CrowdSecReader.search(apiProvider.api(), query, page, CsDecisionFeed.PER) }
             .getOrElse { CsRead.Failed(UiText.failure(it, R.string.crowdsec_error_decisions), null) }
 
-    suspend fun addDecision(request: AddDecisionRequest) {
-        val response = apiProvider.api().crowdSecAddDecision(request)
+    suspend fun addDecision(request: AddDecisionRequest, on: ApiState.Ready) {
+        val response = apiProvider.stillOn(on).api.crowdSecAddDecision(request)
         if (!response.isSuccessful) fail(CrowdSecReader.errorMessage(response), R.string.crowdsec_error_add)
-        cache.remove(key())
+        cache.remove(key(on))
     }
 
-    suspend fun deleteDecision(id: Long) {
-        val response = apiProvider.api().crowdSecDeleteDecision(id)
+    suspend fun deleteDecision(id: Long, on: ApiState.Ready) {
+        val response = apiProvider.stillOn(on).api.crowdSecDeleteDecision(id)
         if (!response.isSuccessful) fail(CrowdSecReader.errorMessage(response), R.string.crowdsec_error_delete)
-        cache.remove(key())
+        cache.remove(key(on))
     }
 
     private companion object {

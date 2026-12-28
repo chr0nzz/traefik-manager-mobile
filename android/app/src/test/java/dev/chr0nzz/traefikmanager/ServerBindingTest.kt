@@ -10,6 +10,17 @@ import dev.chr0nzz.traefikmanager.ui.routes.RouteFormViewModel
 import dev.chr0nzz.traefikmanager.ui.routes.RouteRawViewModel
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import dev.chr0nzz.traefikmanager.data.model.AddDecisionRequest
+import dev.chr0nzz.traefikmanager.data.model.CertRef
+import dev.chr0nzz.traefikmanager.data.model.LocalizedException
+import dev.chr0nzz.traefikmanager.data.repo.AgentsRepository
+import dev.chr0nzz.traefikmanager.data.repo.BackupsRepository
+import dev.chr0nzz.traefikmanager.data.repo.CertificatesRepository
+import dev.chr0nzz.traefikmanager.data.repo.CrowdSecRepository
+import dev.chr0nzz.traefikmanager.data.repo.NavCountsStore
+import dev.chr0nzz.traefikmanager.data.repo.ServersRepository
+import dev.chr0nzz.traefikmanager.data.repo.StaticConfigRepository
+import org.junit.Assert.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -138,6 +149,53 @@ class ServerBindingTest {
         wiring.toAgent()
         model.save()
         delay(500)
+        assertEquals(emptyList<String>(), manager.writes.toList())
+    }
+
+    @Test
+    fun `a middleware that could not be loaded is not saved as a new one`() = runBlocking {
+        val wiring = wiring()
+        manager.middlewares.clear()
+        val model = MiddlewareFormViewModel(MiddlewaresRepository(wiring.provider, wiring.routes), wiring.routes)
+        model.open()
+        until { model.state.value.error != null }
+        manager.middlewares += FakeMiddleware("gzip", "http")
+        model.update { it.copy(name = "gzip", configFile = "a.yml") }
+        model.content.setTextAndPlaceCursorAtEnd("compress: {}")
+        model.save()
+        delay(500)
+        assertEquals(emptyList<String>(), manager.writes.toList())
+    }
+
+    @Test
+    fun `backups, bans, certificates and plugins stay with their server`() = runBlocking {
+        val wiring = wiring()
+        val agents = ServersRepository(wiring.provider, AgentsRepository(wiring.provider), wiring.preferences)
+        val backups = BackupsRepository(wiring.provider, agents, wiring.routes)
+        val crowdSec = CrowdSecRepository(wiring.provider, wiring.snapshots, wiring.serverScope, NavCountsStore(wiring.serverScope))
+        val certs = CertificatesRepository(wiring.provider, wiring.snapshots, NavCountsStore(wiring.serverScope))
+        val static = StaticConfigRepository(wiring.provider, wiring.serverScope)
+        val on = wiring.routes.server()
+        wiring.toAgent()
+        val writes = listOf<suspend () -> Any?>(
+            { backups.create(on) },
+            { backups.createStatic(on) },
+            { backups.delete("x", on) },
+            { backups.restore("x", on) },
+            { backups.restartTraefik(on) },
+            { backups.gitPush("x", on) },
+            { backups.gitRestore("x", on) },
+            { crowdSec.addDecision(AddDecisionRequest(value = "10.0.0.1", type = "ban", duration = "4h", reason = "x"), on) },
+            { crowdSec.deleteDecision(1, on) },
+            { certs.remove(listOf(CertRef("le", "x")), on) },
+            { static.install("a: b", "", "", on) },
+            { static.savePlugin("x", "x", "m", "v1", on) },
+            { static.removePlugin("x", on) },
+            { static.restart(on) },
+        )
+        writes.forEachIndexed { index, write ->
+            assertTrue("write $index", runCatching { write() }.exceptionOrNull() is LocalizedException)
+        }
         assertEquals(emptyList<String>(), manager.writes.toList())
     }
 }

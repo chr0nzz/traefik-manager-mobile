@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.certs
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -35,6 +36,7 @@ enum class CertFilter(@StringRes val label: Int) {
 }
 
 data class CertificatesUiState(
+    val server: ApiState.Ready? = null,
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val certs: List<CertRow> = emptyList(),
@@ -154,10 +156,11 @@ class CertificatesViewModel @Inject constructor(
     fun consumeMessage() = _state.update { it.copy(message = null) }
 
     fun remove(rows: List<CertRow>) {
+        val on = _state.value.server ?: return
         if (rows.isEmpty() || _state.value.removing) return
         _state.update { it.copy(removing = true) }
         viewModelScope.launch {
-            val message = runCatching { repository.remove(rows.map { CertRef(it.resolver, it.main) }) }.fold(
+            val message = runCatching { repository.remove(rows.map { CertRef(it.resolver, it.main) }, on) }.fold(
                 onSuccess = { response -> CertCleanup.outcome(response, rows.size) },
                 onFailure = { throwable -> UiText.failure(throwable, R.string.certs_error_remove) },
             )
@@ -169,9 +172,12 @@ class CertificatesViewModel @Inject constructor(
     private fun load(initial: Boolean) {
         _state.update { it.copy(loading = initial && it.certs.isEmpty(), refreshing = !initial, loadError = null) }
         viewModelScope.launch {
-            runCatching { repository.load() }.fold(
+            val server = repository.server()
+            _state.update { it.copy(server = server) }
+            runCatching { repository.load(server) }.fold(
                 onSuccess = { response ->
                     _state.update {
+                        if (it.server?.place != server.place) return@update it
                         it.copy(
                             loading = false,
                             refreshing = false,

@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.plugins
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -22,6 +23,7 @@ import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.model.UiText
 
 data class PluginsUiState(
+    val server: ApiState.Ready? = null,
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val plugins: List<PluginEntry> = emptyList(),
@@ -106,11 +108,14 @@ class PluginsViewModel @Inject constructor(
     private fun load(initial: Boolean) {
         _state.update { it.copy(loading = initial && it.plugins.isEmpty(), refreshing = !initial, loadError = null) }
         viewModelScope.launch {
+            val server = staticConfig.server()
+            _state.update { it.copy(server = server) }
             val manageable = staticConfig.manageable()
             runCatching { repository.load() }.fold(
                 onSuccess = { snapshot ->
                     val catalog = if (snapshot.plugins.isEmpty()) emptyMap() else staticConfig.catalog()
                     _state.update {
+                        if (it.server?.place != server.place) return@update it
                         it.copy(
                             loading = false,
                             refreshing = false,
@@ -176,17 +181,26 @@ class PluginsViewModel @Inject constructor(
 
     fun install() {
         val draft = _state.value.installing ?: return
+        val on = _state.value.server ?: return
+        if (_state.value.busy) return
         if (draft.staticYaml.isBlank()) {
             _state.update { it.copy(formError = UiText.of(R.string.plugins_error_no_snippet)) }
             return
         }
         _state.update { it.copy(busy = true, formError = null) }
         viewModelScope.launch {
-            val result = staticConfig.install(
-                staticYaml = draft.staticYaml,
-                middlewareYaml = draft.middlewareYaml,
-                middlewareFile = draft.middlewareFile.trim(),
-            )
+            val result = runCatching {
+                staticConfig.install(
+                    staticYaml = draft.staticYaml,
+                    middlewareYaml = draft.middlewareYaml,
+                    middlewareFile = draft.middlewareFile.trim(),
+                    on = on,
+                )
+            }.getOrElse { throwable ->
+                _state.update { it.copy(busy = false, formError = UiText.failure(throwable, R.string.plugins_error_install)) }
+                return@launch
+            }
+            if (_state.value.server?.place != on.place) return@launch
             if (result.ok) {
                 val names = result.plugins.joinToString(", ")
                 val wrote = result.middlewareFile
@@ -214,6 +228,8 @@ class PluginsViewModel @Inject constructor(
 
     fun saveEdit() {
         val draft = _state.value.editing ?: return
+        val on = _state.value.server ?: return
+        if (_state.value.busy) return
         if (draft.name.isBlank() || draft.moduleName.isBlank() || draft.version.isBlank()) {
             _state.update { it.copy(formError = UiText.of(R.string.plugins_error_required)) }
             return
@@ -226,6 +242,7 @@ class PluginsViewModel @Inject constructor(
                     oldName = draft.oldName,
                     moduleName = draft.moduleName.trim(),
                     version = draft.version.trim(),
+                    on = on,
                 )
             }.fold(
                 onSuccess = {
@@ -246,9 +263,11 @@ class PluginsViewModel @Inject constructor(
     }
 
     fun delete(plugin: PluginEntry) {
+        val on = _state.value.server ?: return
+        if (_state.value.busy) return
         _state.update { it.copy(pendingDelete = null, busy = true) }
         viewModelScope.launch {
-            runCatching { staticConfig.removePlugin(plugin.name) }.fold(
+            runCatching { staticConfig.removePlugin(plugin.name, on) }.fold(
                 onSuccess = {
                     _state.update {
                         it.copy(busy = false, message = UiText.of(R.string.plugins_removed))
@@ -263,9 +282,10 @@ class PluginsViewModel @Inject constructor(
     }
 
     fun restart() {
+        val on = _state.value.server ?: return
         _state.update { it.copy(restarting = true) }
         viewModelScope.launch {
-            runCatching { staticConfig.restart() }.fold(
+            runCatching { staticConfig.restart(on) }.fold(
                 onSuccess = {
                     _state.update {
                         it.copy(restarting = false, restartPending = false, message = UiText.of(R.string.common_traefik_restarted))

@@ -268,10 +268,11 @@ class RoutesViewModel @Inject constructor(
 
     fun removeOfferedCerts() {
         val offer = _state.value.certOffer ?: return
+        val on = _state.value.server ?: return
         _state.update { it.copy(certOffer = null) }
         viewModelScope.launch {
             val message = runCatching {
-                certificates.remove(offer.certs.map { CertRef(it.resolver, it.main) })
+                certificates.remove(offer.certs.map { CertRef(it.resolver, it.main) }, on)
             }.fold(
                 onSuccess = { response -> CertCleanup.outcome(response, offer.certs.size) },
                 onFailure = { throwable -> UiText.failure(throwable, R.string.certs_error_remove) },

@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.backups
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.LocalizedException
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
@@ -25,6 +26,7 @@ import dev.chr0nzz.traefikmanager.data.model.UiText
 enum class BackupsTab { Dynamic, Static, Certs, Git }
 
 data class BackupsUiState(
+    val server: ApiState.Ready? = null,
     val tab: BackupsTab = BackupsTab.Dynamic,
     val loading: Boolean = true,
     val refreshing: Boolean = false,
@@ -89,13 +91,16 @@ class BackupsViewModel @Inject constructor(
     private fun load(initial: Boolean) {
         _state.update { it.copy(loading = initial && it.entries.isEmpty(), refreshing = !initial, error = null) }
         viewModelScope.launch {
-            runCatching { repository.list() }.fold(
+            val server = repository.server()
+            _state.update { it.copy(server = server) }
+            runCatching { repository.list(server) }.fold(
                 onSuccess = { snapshot ->
                     _state.update {
+                        if (it.server?.place != server.place) return@update it
                         it.copy(
                             loading = false,
                             refreshing = false,
-                            onHost = repository.onHost,
+                            onHost = server.agentId == null,
                             entries = snapshot.entries,
                             staticConfigured = snapshot.staticConfigured ?: true,
                             kindKnown = snapshot.kindKnown,
@@ -119,12 +124,13 @@ class BackupsViewModel @Inject constructor(
         _state.update { it.copy(gitLoading = it.gitStatus == null, gitError = null) }
         viewModelScope.launch {
             runCatching {
-                val status = repository.gitStatus()
-                val commits = if (status.configured) repository.gitCommits() else emptyList()
-                status to commits
+                val server = repository.server()
+                val status = repository.gitStatus(server)
+                val commits = if (status.configured) repository.gitCommits(server) else emptyList()
+                Triple(server.place, status, commits)
             }.fold(
-                onSuccess = { (status, commits) ->
-                    _state.update { it.copy(gitLoading = false, gitStatus = status, gitCommits = commits) }
+                onSuccess = { (place, status, commits) ->
+                    _state.update { if (it.server != null && it.server.place != place) it else it.copy(gitLoading = false, gitStatus = status, gitCommits = commits) }
                 },
                 onFailure = { throwable ->
                     _state.update {
@@ -135,8 +141,8 @@ class BackupsViewModel @Inject constructor(
         }
     }
 
-    fun createBackup() = run(R.string.backups_error_create) {
-        val response = repository.create()
+    fun createBackup() = run(R.string.backups_error_create) { on ->
+        val response = repository.create(on)
         if (!response.worked) error(response.error.orEmpty())
         val created = response.created
         when {
@@ -146,28 +152,28 @@ class BackupsViewModel @Inject constructor(
         }
     }
 
-    fun createStaticBackup() = run(R.string.backups_error_create_static) {
-        val response = repository.createStatic()
+    fun createStaticBackup() = run(R.string.backups_error_create_static) { on ->
+        val response = repository.createStatic(on)
         if (!response.worked) error(response.error.orEmpty())
         UiText.of(R.string.backups_created_static)
     }
 
-    fun delete(entry: BackupEntry) = run(R.string.backups_error_delete) {
-        repository.delete(entry.name)
+    fun delete(entry: BackupEntry) = run(R.string.backups_error_delete) { on ->
+        repository.delete(entry.name, on)
         UiText.of(R.string.backups_deleted, entry.name)
     }
 
-    fun restore(entry: BackupEntry) = run(R.string.backups_error_restore) {
-        val response = repository.restore(entry.name)
+    fun restore(entry: BackupEntry) = run(R.string.backups_error_restore) { on ->
+        val response = repository.restore(entry.name, on)
         when {
             entry.kind == BackupKind.Static -> {
-                _state.update { it.copy(restartPending = BackupKind.Static) }
+                askRestart(BackupKind.Static, on)
                 UiText.of(R.string.backups_restored_static)
             }
             entry.kind != BackupKind.Certs -> UiText.of(R.string.backups_restored, entry.name)
             response.restarted == true -> UiText.of(R.string.backups_restored_certs)
             else -> {
-                _state.update { it.copy(restartPending = BackupKind.Certs) }
+                askRestart(BackupKind.Certs, on)
                 response.restartError.ifBlank { null }
                     ?.let { UiText.of(R.string.backups_restored_certs_no_restart_reason, it) }
                     ?: UiText.of(R.string.backups_restored_certs_no_restart)
@@ -175,26 +181,30 @@ class BackupsViewModel @Inject constructor(
         }
     }
 
-    fun restartTraefik() = run(R.string.common_error_restart) {
-        repository.restartTraefik()
+    private fun askRestart(kind: BackupKind, on: ApiState.Ready) =
+        _state.update { if (it.server?.place == on.place) it.copy(restartPending = kind) else it }
+
+    fun restartTraefik() = run(R.string.common_error_restart) { on ->
+        repository.restartTraefik(on)
         _state.update { it.copy(restartPending = null) }
         UiText.of(R.string.common_traefik_restarted)
     }
 
-    fun push(message: String) = run(R.string.backups_git_error_push) {
-        repository.gitPush(message)
+    fun push(message: String) = run(R.string.backups_git_error_push) { on ->
+        repository.gitPush(message, on)
         UiText.of(R.string.backups_git_pushed)
     }
 
-    fun restoreCommit(commit: GitCommit) = run(R.string.backups_git_error_restore) {
-        repository.gitRestore(commit.sha)
+    fun restoreCommit(commit: GitCommit) = run(R.string.backups_git_error_restore) { on ->
+        repository.gitRestore(commit.sha, on)
         UiText.of(R.string.backups_restored, commit.shaShort)
     }
 
     fun openDiff(commit: GitCommit) {
+        val on = _state.value.server ?: return
         _state.update { it.copy(diffFor = commit, diff = null, diffLoading = true) }
         viewModelScope.launch {
-            runCatching { repository.gitDiff(commit.sha) }.fold(
+            runCatching { repository.gitDiff(commit.sha, on) }.fold(
                 onSuccess = { diff -> _state.update { it.copy(diff = diff, diffLoading = false) } },
                 onFailure = { throwable ->
                     _state.update {
@@ -210,11 +220,12 @@ class BackupsViewModel @Inject constructor(
 
     fun closeDiff() = _state.update { it.copy(diffFor = null, diff = null, diffLoading = false) }
 
-    private fun run(@StringRes failure: Int, block: suspend () -> UiText) {
+    private fun run(@StringRes failure: Int, block: suspend (ApiState.Ready) -> UiText) {
         if (_state.value.busy) return
+        val on = _state.value.server ?: return
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
-            val result = runCatching { block() }
+            val result = runCatching { block(on) }
             _state.update {
                 it.copy(busy = false, message = result.getOrNull() ?: result.readableFailure(failure))
             }

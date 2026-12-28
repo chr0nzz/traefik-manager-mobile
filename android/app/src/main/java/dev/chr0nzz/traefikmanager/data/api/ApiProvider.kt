@@ -31,7 +31,9 @@ sealed interface ApiState {
         val demo: Boolean,
         val agentId: String?,
         val apiKey: String? = null,
-    ) : ApiState
+    ) : ApiState {
+        val place: String get() = "$demo|$baseUrl|$agentId"
+    }
 }
 
 @Singleton
@@ -70,8 +72,8 @@ class ApiProvider @Inject constructor(
 
     suspend fun api(): TmApi = ready().api
 
-    private fun sameServer(server: ApiState.Ready, now: ApiState): Boolean = now is ApiState.Ready &&
-        now.demo == server.demo && now.baseUrl == server.baseUrl && now.agentId == server.agentId
+    private fun sameServer(server: ApiState.Ready, now: ApiState): Boolean =
+        now is ApiState.Ready && now.place == server.place
 
     fun stillOn(server: ApiState.Ready): ApiState.Ready =
         if (sameServer(server, state.value)) server else fail(null, R.string.error_server_changed)

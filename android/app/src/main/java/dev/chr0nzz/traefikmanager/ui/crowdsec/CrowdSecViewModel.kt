@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.crowdsec
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -35,6 +36,7 @@ import dev.chr0nzz.traefikmanager.data.model.UiText
 enum class CrowdSecView { Evidence, Bans }
 
 data class CrowdSecUiState(
+    val server: ApiState.Ready? = null,
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val snapshot: CrowdSecSnapshot = CrowdSecSnapshot(),
@@ -265,6 +267,7 @@ class CrowdSecViewModel @Inject constructor(
     }
 
     fun addDecision(value: String, type: String, duration: String, reason: String) {
+        val on = _state.value.server ?: return
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
             runCatching {
@@ -275,6 +278,7 @@ class CrowdSecViewModel @Inject constructor(
                         duration = duration,
                         reason = reason.ifBlank { "manual ban from Traefik Manager" },
                     ),
+                    on,
                 )
             }.fold(
                 onSuccess = {
@@ -293,8 +297,9 @@ class CrowdSecViewModel @Inject constructor(
     }
 
     fun deleteDecision(decision: CsDecision) {
+        val on = _state.value.server ?: return
         viewModelScope.launch {
-            runCatching { repository.deleteDecision(decision.id) }.fold(
+            runCatching { repository.deleteDecision(decision.id, on) }.fold(
                 onSuccess = {
                     _state.update { it.copy(message = UiText.of(R.string.crowdsec_unbanned, decision.value), decisionFeed = null) }
                     load(initial = false, full = true)
@@ -342,8 +347,12 @@ class CrowdSecViewModel @Inject constructor(
         _state.update { it.copy(loading = initial, refreshing = !initial, loadError = null) }
         viewModelScope.launch {
             if (!loadLock.tryLock()) return@launch
+            val server = repository.server()
             try {
-                runCatching { repository.load(full) }.fold(
+                _state.update { it.copy(server = server) }
+                val result = runCatching { repository.load(full, server) }
+                if (!repository.stillOn(server)) return@launch
+                result.fold(
                     onSuccess = { snapshot ->
                         val notConfigured = snapshot.decisions is CsRead.NotConfigured &&
                             snapshot.alerts is CsRead.NotConfigured
@@ -372,6 +381,7 @@ class CrowdSecViewModel @Inject constructor(
                 syncDecisions()
             } finally {
                 loadLock.unlock()
+                if (!repository.stillOn(server)) load(initial = true, full = full)
             }
         }
     }

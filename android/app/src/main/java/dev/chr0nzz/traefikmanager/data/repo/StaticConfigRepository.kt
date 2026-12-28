@@ -45,8 +45,8 @@ class StaticConfigRepository @Inject constructor(
 
     suspend fun transportTlsGate(): TransportTlsGate = apiProvider.transportTlsGate()
 
-    suspend fun read(): StaticConfigResponse = try {
-        apiProvider.apiFor(null).staticConfig(server = agent())
+    suspend fun read(on: ApiState.Ready? = null): StaticConfigResponse = try {
+        apiProvider.apiFor(null).staticConfig(server = (on ?: server()).agentId)
     } catch (exception: HttpException) {
         failHttp(message(exception), R.string.static_error_load, exception.code())
     }
@@ -70,9 +70,10 @@ class StaticConfigRepository @Inject constructor(
         }
     }
 
-    suspend fun restart() {
+    suspend fun restart(on: ApiState.Ready) {
+        val server = apiProvider.stillOn(on)
         try {
-            apiProvider.api().restartTraefik()
+            server.api.restartTraefik()
         } catch (exception: HttpException) {
             val message = message(exception)
             if (!RestartDrop.proxyReply(exception.code(), message)) {
@@ -91,12 +92,14 @@ class StaticConfigRepository @Inject constructor(
         staticYaml: String,
         middlewareYaml: String,
         middlewareFile: String,
+        on: ApiState.Ready,
     ): PluginInstallResponse {
+        val target = apiProvider.stillOn(on)
         val request = PluginInstallRequest(
             staticYaml = staticYaml,
             middlewareYaml = middlewareYaml,
             middlewareFile = middlewareFile,
-            server = agent().orEmpty(),
+            server = target.agentId.orEmpty(),
         )
         return try {
             apiProvider.apiFor(null).installPlugin(request)
@@ -108,8 +111,9 @@ class StaticConfigRepository @Inject constructor(
         }
     }
 
-    suspend fun savePlugin(name: String, oldName: String, moduleName: String, version: String) =
+    suspend fun savePlugin(name: String, oldName: String, moduleName: String, version: String, on: ApiState.Ready) =
         section(
+            on = on,
             action = "edit",
             name = name,
             oldName = oldName,
@@ -119,8 +123,8 @@ class StaticConfigRepository @Inject constructor(
             },
         )
 
-    suspend fun removePlugin(name: String) =
-        section(action = "remove", name = name, oldName = name, data = JsonObject(emptyMap()))
+    suspend fun removePlugin(name: String, on: ApiState.Ready) =
+        section(on = on, action = "remove", name = name, oldName = name, data = JsonObject(emptyMap()))
 
     suspend fun applySection(
         section: String,
@@ -148,9 +152,9 @@ class StaticConfigRepository @Inject constructor(
         return response
     }
 
-    private suspend fun section(action: String, name: String, oldName: String, data: JsonObject) {
-        val server = server()
-        val currentRaw = if (server.agentId != null) read().raw.takeIf { it.isNotBlank() } else null
+    private suspend fun section(on: ApiState.Ready, action: String, name: String, oldName: String, data: JsonObject) {
+        val server = apiProvider.stillOn(on)
+        val currentRaw = if (server.agentId != null) read(server).raw.takeIf { it.isNotBlank() } else null
         val response = try {
             apiProvider.apiFor(null).staticSection(
                 StaticSectionRequest(

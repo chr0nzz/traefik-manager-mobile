@@ -121,7 +121,7 @@ fun CertificatesScreen(
     val scope = rememberCoroutineScope()
     val palette = LocalTmPalette.current
 
-    var pendingRemoval by remember { mutableStateOf<List<CertRow>?>(null) }
+    var pendingRemoval by remember(state.server?.place) { mutableStateOf<List<CertRow>?>(null) }
     var filterMenuOpen by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(viewModel.queryState) {

@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.data.repo
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.failHttp
 import dev.chr0nzz.traefikmanager.data.model.fail
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
@@ -32,8 +33,10 @@ class CertificatesRepository @Inject constructor(
         )
     }
 
-    suspend fun load(): CertsResponse {
-        val ready = apiProvider.ready()
+    suspend fun server(): ApiState.Ready = apiProvider.ready()
+
+    suspend fun load(on: ApiState.Ready? = null): CertsResponse {
+        val ready = on ?: server()
         val response = ready.api.certs()
         navCounts.report(NavCountsStore.CERTIFICATES, response.certs.size)
         if (!ready.demo) {
@@ -61,8 +64,8 @@ class CertificatesRepository @Inject constructor(
         return response.body()?.takeIf { response.isSuccessful }
     }
 
-    suspend fun remove(certs: List<CertRef>): CertDeleteResponse {
-        val ready = apiProvider.ready()
+    suspend fun remove(certs: List<CertRef>, on: ApiState.Ready): CertDeleteResponse {
+        val ready = apiProvider.stillOn(on)
         val response = try {
             ready.api.deleteCerts(CertDeleteRequest(server = ready.agentId.orEmpty(), certs = certs))
         } catch (exception: IOException) {
