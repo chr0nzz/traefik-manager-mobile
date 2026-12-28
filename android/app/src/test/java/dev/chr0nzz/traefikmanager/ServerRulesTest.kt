@@ -73,6 +73,43 @@ class ServerRulesTest {
     }
 
     @Test
+    fun `the version is found in the real descriptions`() {
+        val v1 = """
+            openapi: 3.1.0
+            info:
+              title: Traefik Manager API
+              version: 1.17.3
+              description: |
+                REST API powering the Traefik Manager web UI and official mobile app.
+
+                            originalProtocol: { type: string, enum: [http, tcp, udp], description: The type the edited route has now. Needed when several routes have this ID }
+        """.trimIndent()
+        val v2 = """
+            openapi: 3.1.0
+            info:
+              title: Traefik Manager API
+              version: 2.0.0-beta.2
+              description: |
+                REST API powering the Traefik Manager web UI and official mobile app.
+
+                            originalProtocol: { type: string, enum: [http, tcp, udp], description: The type the edited route has now. Needed when several routes have this ID }
+        """.trimIndent()
+        assertEquals(true, ServerRules.knowsRouteType(v1, "1.17.3"))
+        assertEquals(true, ServerRules.knowsRouteType(v2, "2.0.0-beta.2"))
+        assertEquals(false, ServerRules.knowsRouteType(v1, "2.0.0-beta.2"))
+        assertEquals(false, ServerRules.knowsRouteType(v2, "1.17.3"))
+    }
+
+    @Test
+    fun `a long description without a version is answered quickly`() {
+        val long = "info:\n" + "    more text\n".repeat(400) + "      originalProtocol: x\n"
+        val started = System.nanoTime()
+        assertEquals(false, ServerRules.knowsRouteType(long, "1.17.3"))
+        val seconds = (System.nanoTime() - started) / 1e9
+        assertEquals("took $seconds s", true, seconds < 5)
+    }
+
+    @Test
     fun `a known type leaves only a twin of the same kind`() {
         assertEquals(http, ServerRules.editHits(tcp.key, listOf(http, tcp), typed = false))
         assertNull(ServerRules.editHits(tcp.key, listOf(http, tcp), typed = true))

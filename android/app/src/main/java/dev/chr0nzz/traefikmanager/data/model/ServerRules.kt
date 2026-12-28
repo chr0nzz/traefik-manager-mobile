@@ -6,7 +6,7 @@ object ServerRules {
 
     private val TYPE_FIELD = Regex("""^\s+originalProtocol:""", RegexOption.MULTILINE)
 
-    private val DESCRIBED_VERSION = Regex("""^info:[ \t]*\n(?:[ \t]+[^\n]*\n)*?[ \t]+version:[ \t]*(\S+)[ \t]*$""", RegexOption.MULTILINE)
+    private val DESCRIBED_VERSION = Regex("""^info:[ \t]*\n(?:[ \t][^\n]*\n)*?[ \t]+version:[ \t]*(\S+)[ \t]*$""", RegexOption.MULTILINE)
 
     fun knowsRouteType(description: String?, hostVersion: String?): Boolean =
         description != null && !hostVersion.isNullOrBlank() &&
