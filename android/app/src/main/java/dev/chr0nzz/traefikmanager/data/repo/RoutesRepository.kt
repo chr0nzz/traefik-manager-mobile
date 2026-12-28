@@ -188,7 +188,7 @@ class RoutesRepository @Inject constructor(
     private fun refuse(name: String, twin: Route): Nothing = fail(null, R.string.error_route_twin, name, twin.place)
 
     private suspend fun knowsType(server: ApiState.Ready): Boolean =
-        ServerRules.knowsRouteType(runCatching { server.api.description().string() }.getOrNull())
+        ServerRules.knowsRouteType(runCatching { server.api.description().string() }.getOrNull(), hostVersion(server))
 
     suspend fun hitBesides(chosen: RouteKey, routes: List<Route>, server: ApiState.Ready): Route? {
         if (routes.twinsOf(chosen).isEmpty()) return null

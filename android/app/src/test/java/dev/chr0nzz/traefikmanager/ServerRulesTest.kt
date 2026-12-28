@@ -59,10 +59,17 @@ class ServerRulesTest {
 
     @Test
     fun `only a described field proves that a server reads the type`() {
-        assertEquals(true, ServerRules.knowsRouteType("a:\n                originalProtocol: { type: string }\n"))
-        listOf(null, "", "originalProtocol", "text: originalProtocol: x", "<p>originalProtocol</p>").forEach {
-            assertEquals(it, false, ServerRules.knowsRouteType(it))
+        val head = "openapi: 3.1.0\ninfo:\n  title: API\n  version: 2.0.0-beta.3\n  description: |\n    text\n\n"
+        val field = "                originalProtocol: { type: string }\n"
+        assertEquals(true, ServerRules.knowsRouteType(head + field, "2.0.0-beta.3"))
+        listOf(null, "", head, field, head + "text: originalProtocol: x", "<p>originalProtocol</p>").forEach {
+            assertEquals(it, false, ServerRules.knowsRouteType(it, "2.0.0-beta.3"))
         }
+        listOf(null, "", "2.0.0-beta.2", "2.0.0", "v2.0.0-beta.3", "2.0.0-beta.30").forEach {
+            assertEquals(it, false, ServerRules.knowsRouteType(head + field, it))
+        }
+        val elsewhere = "info:\n  title: API\npaths:\n  version: 1.0.0\n"
+        assertEquals(false, ServerRules.knowsRouteType(elsewhere + field, "1.0.0"))
     }
 
     @Test

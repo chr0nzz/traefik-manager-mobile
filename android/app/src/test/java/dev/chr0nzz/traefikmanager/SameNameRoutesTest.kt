@@ -201,6 +201,32 @@ class SameNameRoutesTest {
         nothingFor(on, "http", enabled = false)
     }
 
+    private fun staleYes(agent: Boolean) = runBlocking {
+        val on = connect(http, tcp, typed = true, agent = agent)
+        listOf("1.17.4", "2.0.0", "v1.17.3", "1.17.3-beta.1", "\"1.17.3\"", "").forEach {
+            manager.describes = it
+            nothingFor(on, "tcp")
+            assertEquals(it, R.string.error_route_twin, (refused { on.repo.delete(on.route("tcp"), on.server) } as UiText.Res).id)
+        }
+        manager.describes = null
+        everyCall(on, "tcp")
+    }
+
+    @Test
+    fun `a description of another version proves nothing`() = staleYes(agent = false)
+
+    @Test
+    fun `a description of another version proves nothing for an agent`() = staleYes(agent = true)
+
+    @Test
+    fun `a host that does not tell its version proves nothing`() = runBlocking {
+        val on = connect(http, tcp, typed = true)
+        listOf(500 to "{}", 200 to "{}", 200 to """{"version":""}""").forEach { (code, body) ->
+            manager.before = { request -> if (request.path.orEmpty().startsWith("/api/manager/version")) manager.ok(body, code) else null }
+            nothingFor(on, "tcp")
+        }
+    }
+
     @Test
     fun `the description is asked again for every action`() = runBlocking {
         val asked = mutableListOf<String?>()

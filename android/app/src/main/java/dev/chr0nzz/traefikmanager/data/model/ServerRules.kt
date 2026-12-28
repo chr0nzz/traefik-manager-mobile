@@ -6,7 +6,12 @@ object ServerRules {
 
     private val TYPE_FIELD = Regex("""^\s+originalProtocol:""", RegexOption.MULTILINE)
 
-    fun knowsRouteType(description: String?): Boolean = description != null && TYPE_FIELD.containsMatchIn(description)
+    private val DESCRIBED_VERSION = Regex("""^info:[ \t]*\n(?:[ \t]+[^\n]*\n)*?[ \t]+version:[ \t]*(\S+)[ \t]*$""", RegexOption.MULTILINE)
+
+    fun knowsRouteType(description: String?, hostVersion: String?): Boolean =
+        description != null && !hostVersion.isNullOrBlank() &&
+            TYPE_FIELD.containsMatchIn(description) &&
+            DESCRIBED_VERSION.find(description)?.groupValues?.get(1) == hostVersion
 
     private fun atLeast(version: String?, major: Int, minor: Int, patch: Int): Boolean {
         val (a, b, c) = version?.trim()?.let(VERSION::matchEntire)?.destructured ?: return false

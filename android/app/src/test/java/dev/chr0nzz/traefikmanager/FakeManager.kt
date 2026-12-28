@@ -37,6 +37,9 @@ class FakeManager(private val version: String?) {
     var spec: (() -> MockResponse)? = null
 
     @Volatile
+    var describes: String? = null
+
+    @Volatile
     var saving: (() -> MockResponse)? = null
 
     @Volatile
@@ -92,7 +95,7 @@ class FakeManager(private val version: String?) {
             path.startsWith("/delete-middleware/") ->
                 deleteMiddleware(path.removePrefix("/delete-middleware/"), request.formFields().also { forms += it })
             path.endsWith("/toggle") -> toggle(path.removePrefix("/api/routes/").removeSuffix("/toggle"), request.body.readUtf8())
-            path == "/openapi.yaml" -> spec?.invoke() ?: ok("openapi: 3\ninfo:\n  description: no originalProtocol: here\n" + if (typed) "                originalProtocol: { type: string }\n" else "")
+            path == "/openapi.yaml" -> spec?.invoke() ?: ok("openapi: 3\ninfo:\n  title: API\n  version: ${describes ?: version}\n  description: no originalProtocol: here\n" + if (typed) "                originalProtocol: { type: string }\n" else "")
             path == "/save" -> {
                 forms += request.formFields()
                 saving?.invoke() ?: ok("""{"ok":true}""")
