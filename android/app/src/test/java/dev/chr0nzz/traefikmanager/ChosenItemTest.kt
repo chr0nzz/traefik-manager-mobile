@@ -15,6 +15,13 @@ import dev.chr0nzz.traefikmanager.ui.routes.RouteRawScreen
 import dev.chr0nzz.traefikmanager.ui.routes.RouteRawViewModel
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import android.net.Uri
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.ComposeNavigator
+import androidx.navigation.compose.composable
+import androidx.navigation.createGraph
+import androidx.test.core.app.ApplicationProvider
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -41,6 +48,7 @@ class ChosenItemTest {
     private val started = mutableListOf<FakeManager>()
     private val hosts = mutableListOf<ScreenHost>()
     private var edited = ""
+    private var encoded = ""
 
     @After
     fun tearDown() {
@@ -64,7 +72,7 @@ class ChosenItemTest {
             CertificatesRepository(w.provider, w.snapshots, NavCountsStore(w.serverScope)),
             services(w, dashboard),
         )
-        return ScreenHost { RoutesScreen(onEditRoute = { edited = it.toString() }, viewModel = model) }.also { hosts += it }
+        return ScreenHost { RoutesScreen(onEditRoute = { edited = it.toString(); encoded = it.encode() }, viewModel = model) }.also { hosts += it }
     }
 
     private fun services(w: ServerWiring, dashboard: DashboardRepository) = ServicesRepository(w.provider, dashboard)
@@ -72,7 +80,7 @@ class ChosenItemTest {
     private fun middlewaresScreen(manager: FakeManager): ScreenHost {
         val w = wiring(manager)
         val model = MiddlewaresViewModel(w.routes, MiddlewaresRepository(w.provider, w.routes))
-        return ScreenHost { MiddlewaresScreen(onEdit = { edited = it.toString() }, viewModel = model) }.also { hosts += it }
+        return ScreenHost { MiddlewaresScreen(onEdit = { edited = it.toString(); encoded = it.encode() }, viewModel = model) }.also { hosts += it }
     }
 
     private fun ScreenHost.delete(button: String) {
@@ -204,5 +212,37 @@ class ChosenItemTest {
         screen.await("a locked editor") { !screen.editable() }
         gate.countDown()
         screen.await("the refusal") { screen.shows("no") && screen.editable() }
+    }
+
+    @Test
+    fun `names with special characters open and edit the right item`() {
+        listOf("50% off", "a/b c", "web@home", "x::y", "100%2Fz", "a?b#c&d=e").forEach { name ->
+            val manager = manager("2.0.0-beta.2", FakeRoute(name, "http"), FakeRoute(name, "tcp"))
+            manager.middlewares += listOf(FakeMiddleware(name, "http", "dir/m 1%.yml"), FakeMiddleware(name, "tcp", "dir/m 1%.yml"))
+            val screen = routesScreen(manager)
+            screen.tap("t-tcp-on")
+            screen.await("the TCP detail of $name") { screen.shows("R-tcp") && !screen.shows("R-http") }
+            screen.tap("Edit route")
+            assertEquals(RouteKey("a.yml::$name", "tcp", true), carried(RouteKey::decode))
+
+            val list = middlewaresScreen(manager)
+            list.await("both cards of $name") { list.texts().count { it == name } == 2 }
+            list.tap(name, last = true)
+            list.await("the TCP detail of $name") { list.shows("Delete middleware") && list.shows("TCP") }
+            list.tap("Edit middleware")
+            assertEquals(MiddlewareKey("tcp", name, "dir/m 1%.yml"), carried(MiddlewareKey::decode))
+        }
+    }
+
+    private fun <K> carried(decode: (String?) -> K?): K? {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val controller = NavHostController(context).apply { navigatorProvider.addNavigator(ComposeNavigator()) }
+        controller.graph = controller.createGraph(startDestination = "start") {
+            composable("start") {}
+            composable("item/{key}") {}
+        }
+        controller.navigate("item/${Uri.encode(encoded)}")
+        val arrived = controller.currentBackStackEntry?.arguments?.getString("key")
+        return decode(arrived)
     }
 }
