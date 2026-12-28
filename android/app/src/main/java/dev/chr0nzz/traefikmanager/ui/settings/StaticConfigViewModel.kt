@@ -26,6 +26,7 @@ import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.model.UiText
 
 data class StaticConfigUiState(
+    val closed: Boolean = false,
     val loading: Boolean = true,
     val saving: Boolean = false,
     val restarting: Boolean = false,
@@ -69,8 +70,14 @@ class StaticConfigViewModel @Inject constructor(
 
     val dirty: Boolean get() = content.text.toString() != original
 
+    private val server = viewModelScope.async { repository.server() }
+
     init {
         load()
+        viewModelScope.launch {
+            repository.awaitLeft(server.await())
+            _state.update { it.copy(closed = true) }
+        }
     }
 
     fun load() {
@@ -154,10 +161,11 @@ class StaticConfigViewModel @Inject constructor(
     }
 
     fun save() {
+        if (_state.value.saving) return
         val body = content.text.toString()
         _state.update { it.copy(saving = true, saveError = null) }
         viewModelScope.launch {
-            runCatching { repository.write(body) }.fold(
+            runCatching { repository.write(body, server.await()) }.fold(
                 onSuccess = {
                     original = body
                     _state.update {
@@ -183,7 +191,10 @@ class StaticConfigViewModel @Inject constructor(
     fun restart() {
         _state.update { it.copy(restarting = true) }
         viewModelScope.launch {
-            runCatching { repository.restart() }.fold(
+            runCatching {
+                repository.stillOn(server.await())
+                repository.restart()
+            }.fold(
                 onSuccess = {
                     _state.update {
                         it.copy(restarting = false, restartPending = false, message = UiText.of(R.string.common_traefik_restarted))

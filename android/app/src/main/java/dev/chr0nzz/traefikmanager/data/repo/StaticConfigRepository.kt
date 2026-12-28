@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.data.repo
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.failHttp
 import dev.chr0nzz.traefikmanager.data.model.fail
 import dev.chr0nzz.traefikmanager.R
@@ -50,13 +51,19 @@ class StaticConfigRepository @Inject constructor(
         failHttp(message(exception), R.string.static_error_load, exception.code())
     }
 
-    suspend fun write(content: String) {
-        val agent = agent()
+    suspend fun server(): ApiState.Ready = apiProvider.ready()
+
+    fun stillOn(server: ApiState.Ready): ApiState.Ready = apiProvider.stillOn(server)
+
+    suspend fun awaitLeft(server: ApiState.Ready) = apiProvider.awaitLeft(server)
+
+    suspend fun write(content: String, on: ApiState.Ready) {
+        val server = apiProvider.stillOn(on)
         try {
-            if (agent == null) {
-                apiProvider.apiFor(null).saveStaticConfig(StaticSaveRequest(content))
+            if (server.agentId == null) {
+                server.api.saveStaticConfig(StaticSaveRequest(content))
             } else {
-                apiProvider.api().saveAgentStaticConfig(StaticSaveRequest(content))
+                server.api.saveAgentStaticConfig(StaticSaveRequest(content))
             }
         } catch (exception: HttpException) {
             failHttp(message(exception), R.string.error_could_not_save_the_static_config, exception.code())
@@ -142,7 +149,8 @@ class StaticConfigRepository @Inject constructor(
     }
 
     private suspend fun section(action: String, name: String, oldName: String, data: JsonObject) {
-        val currentRaw = if (agent() != null) read().raw.takeIf { it.isNotBlank() } else null
+        val server = server()
+        val currentRaw = if (server.agentId != null) read().raw.takeIf { it.isNotBlank() } else null
         val response = try {
             apiProvider.apiFor(null).staticSection(
                 StaticSectionRequest(
@@ -160,7 +168,7 @@ class StaticConfigRepository @Inject constructor(
         if (!response.ok || response.raw.isBlank()) {
             fail(response.error, R.string.error_could_not_change_the_plugin)
         }
-        write(response.raw)
+        write(response.raw, server)
     }
 
     private fun message(exception: HttpException): String? {
