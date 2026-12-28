@@ -349,6 +349,40 @@ final class SameNameRoutesTests: XCTestCase {
         XCTAssertFalse(ServerRules.knowsRouteType("info:\n  title: API\npaths:\n  version: 1.0.0\n" + field, hostVersion: "1.0.0"))
     }
 
+    func testTheVersionIsFoundInTheRealDescriptions() {
+        let v1 = """
+        openapi: 3.1.0
+        info:
+          title: Traefik Manager API
+          version: 1.17.3
+          description: |
+            REST API powering the Traefik Manager web UI and official mobile app.
+
+                        originalProtocol: { type: string, enum: [http, tcp, udp], description: The type the edited route has now. Needed when several routes have this ID }
+        """
+        let v2 = """
+        openapi: 3.1.0
+        info:
+          title: Traefik Manager API
+          version: 2.0.0-beta.2
+          description: |
+            REST API powering the Traefik Manager web UI and official mobile app.
+
+                        originalProtocol: { type: string, enum: [http, tcp, udp], description: The type the edited route has now. Needed when several routes have this ID }
+        """
+        XCTAssertTrue(ServerRules.knowsRouteType(v1, hostVersion: "1.17.3"))
+        XCTAssertTrue(ServerRules.knowsRouteType(v2, hostVersion: "2.0.0-beta.2"))
+        XCTAssertFalse(ServerRules.knowsRouteType(v1, hostVersion: "2.0.0-beta.2"))
+        XCTAssertFalse(ServerRules.knowsRouteType(v2, hostVersion: "1.17.3"))
+    }
+
+    func testALongDescriptionWithoutAVersionIsAnsweredQuickly() {
+        let long = "info:\n" + String(repeating: "    more text\n", count: 400) + "      originalProtocol: x\n"
+        let started = Date()
+        XCTAssertFalse(ServerRules.knowsRouteType(long, hostVersion: "1.17.3"))
+        XCTAssertLessThan(Date().timeIntervalSince(started), 5)
+    }
+
     func testOnlyADescribedFieldProvesThatAServerReadsTheType() async throws {
         Fake.routes = [("http", true), ("tcp", true)]
         for spec in ["", "originalProtocol", "text: originalProtocol: x", "<p>originalProtocol</p>"] {
