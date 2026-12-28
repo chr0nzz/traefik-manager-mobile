@@ -75,7 +75,7 @@ struct AppearanceView: View {
                     get: { app.launcher.density },
                     set: { value in
                         guard let service = app.service else { return }
-                        Task { await app.launcher.setDensity(value, service: service) }
+                        Task { try? await app.launcher.setDensity(value, service: service) }
                     }
                 )) {
                     Text("Rows").tag(LauncherDensity.list)

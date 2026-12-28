@@ -140,7 +140,8 @@ struct DashboardSettingsSheet: View {
     var onMessage: (String) -> Void
 
     @State private var newGroup = ""
-    @State private var error: String?
+    @State private var errors = EditErrors()
+    @State private var running = 0
 
     private var store: LauncherStore { app.launcher }
 
@@ -151,10 +152,8 @@ struct DashboardSettingsSheet: View {
                     Picker("Layout", selection: Binding(
                         get: { store.density },
                         set: { value in
-                            guard let service = app.service else { return }
-                            Task {
-                                await store.setDensity(value, service: service)
-                                onMessage(String(localized: "Layout saved"))
+                            run(String(localized: "Layout saved")) { service, _ in
+                                try await store.setDensity(value, service: service)
                             }
                         }
                     )) {
@@ -213,7 +212,7 @@ struct DashboardSettingsSheet: View {
                     Text("Hidden apps stay off the dashboard only. They keep running and still appear on the Routes tab.")
                 }
 
-                if let error {
+                if let error = errors.text {
                     Section { Text(error).foregroundStyle(Palette.red).font(.footnote) }
                 }
             }
@@ -227,13 +226,15 @@ struct DashboardSettingsSheet: View {
 
     private func run(_ success: String, _ action: @escaping (TMService, [Route]) async throws -> Void) {
         guard let service = app.service else { return }
+        errors.started(others: running > 0)
+        running += 1
         Task {
+            defer { running -= 1 }
             do {
                 try await action(service, app.routes.routes)
-                error = nil
                 onMessage(success)
             } catch {
-                self.error = error.localizedDescription
+                errors.failed(error.localizedDescription)
             }
         }
     }

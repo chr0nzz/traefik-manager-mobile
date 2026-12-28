@@ -8,6 +8,16 @@ struct LauncherCache: Codable, Sendable {
     var density: String
 }
 
+struct EditErrors {
+    private(set) var text: String?
+
+    mutating func started(others: Bool) {
+        if !others { text = nil }
+    }
+
+    mutating func failed(_ reason: String) { text = reason }
+}
+
 /// Dashboard app launcher for the active server. Port of `LauncherRepository` + `LauncherViewModel`.
 @MainActor
 @Observable
@@ -96,11 +106,17 @@ final class LauncherStore {
         }
     }
 
-    func setDensity(_ value: LauncherDensity, service: TMService) async {
+    func setDensity(_ value: LauncherDensity, service: TMService) async throws {
+        let before = density
         density = value
-        guard var prefs = try? await service.uiPrefs().uiPrefs else { return }
-        prefs.dashPodDensity = value.rawValue
-        _ = try? await service.saveUIPrefs(prefs)
+        do {
+            var prefs = try await service.uiPrefs().uiPrefs
+            prefs.dashPodDensity = value.rawValue
+            _ = try await service.saveUIPrefs(prefs)
+        } catch {
+            if density == value { density = before }
+            throw error
+        }
     }
 
     private func save(service: TMService, routes: [Route], change: @escaping (inout DashboardConfig) -> Void) async throws {

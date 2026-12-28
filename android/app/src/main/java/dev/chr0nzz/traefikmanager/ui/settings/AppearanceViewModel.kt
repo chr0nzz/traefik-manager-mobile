@@ -37,7 +37,7 @@ class AppearanceViewModel @Inject constructor(
     }
 
     fun setDensity(value: String) {
-        viewModelScope.launch { runCatching { launcherRepository.setDensity(value) } }
+        viewModelScope.launch { runCatching { launcherRepository.setDensity(value, launcherRepository.server()) } }
     }
 
     val preferences: StateFlow<TmPreferences> = preferencesStore.preferences

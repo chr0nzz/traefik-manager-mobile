@@ -189,11 +189,13 @@ class LauncherRepository @Inject constructor(
         )
     }
 
-    suspend fun setDensity(density: String) {
+    suspend fun server(): ApiState.Ready = apiProvider.ready()
+
+    suspend fun setDensity(density: String, on: ApiState.Ready?) {
+        val ready = apiProvider.stillOn(on ?: fail(null, R.string.dashboard_not_loaded))
         _density.value = density
-        val ready = apiProvider.ready()
         val current = runCatching { ready.api.uiPrefs().uiPrefs }.getOrDefault(UiPrefs())
-        ready.api.saveUiPrefs(UiPrefsRequest(current.copy(dashPodDensity = density)))
+        apiProvider.stillOn(ready).api.saveUiPrefs(UiPrefsRequest(current.copy(dashPodDensity = density)))
     }
 
     suspend fun setHidden(shown: LauncherSnapshot, routeId: String, hidden: Boolean) = save(shown) { config ->

@@ -45,6 +45,7 @@ class LauncherViewModel @Inject constructor(
     private val _state = MutableStateFlow(LauncherUiState())
     private val writes = Mutex()
     private var waiting = 0
+    private var failed: UiText? = null
     val state: StateFlow<LauncherUiState> = _state.asStateFlow()
 
     init {
@@ -75,7 +76,10 @@ class LauncherViewModel @Inject constructor(
 
     fun openSettings(open: Boolean) = _state.update { it.copy(settingsOpen = open) }
 
-    fun consumeMessage() = _state.update { it.copy(message = null) }
+    fun consumeMessage() {
+        failed = null
+        _state.update { it.copy(message = null) }
+    }
 
     private fun load() {
         _state.update { it.copy(loading = it.snapshot.groups.isEmpty()) }
@@ -85,8 +89,8 @@ class LauncherViewModel @Inject constructor(
         }
     }
 
-    fun setDensity(density: LauncherDensity) = write(UiText.of(R.string.dashboard_saved_layout)) {
-        repository.setDensity(if (density == LauncherDensity.Icons) "icons" else "list")
+    fun setDensity(density: LauncherDensity) = write(UiText.of(R.string.dashboard_saved_layout)) { shown ->
+        repository.setDensity(if (density == LauncherDensity.Icons) "icons" else "list", shown.server)
     }
 
     fun saveOverride(routeId: String, override: RouteOverride) = write(UiText.of(R.string.dashboard_saved_card), closes = routeId) { shown ->
@@ -112,11 +116,13 @@ class LauncherViewModel @Inject constructor(
         viewModelScope.launch {
             val result = writes.withLock { runCatching { block(shown) } }
             waiting--
+            val failure = result.exceptionOrNull()?.let { UiText.failure(it, R.string.error_could_not_save_the_dashboard) }
+            if (failure != null) failed = failure
             _state.update {
                 it.copy(
                     saving = waiting > 0,
                     editing = it.editing?.takeIf { app -> app.id != closes },
-                    message = result.exceptionOrNull()?.let { UiText.failure(it, R.string.error_could_not_save_the_dashboard) } ?: success,
+                    message = failed ?: success,
                 )
             }
             if (waiting == 0) load()

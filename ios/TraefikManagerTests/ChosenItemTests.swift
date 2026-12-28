@@ -9,6 +9,7 @@ final class FakeManagerProtocol: URLProtocol {
     nonisolated(unsafe) static var middlewares: [(name: String, type: String)] = []
     nonisolated(unsafe) static var dashboard: (Int, String) = (200, "{}")
     nonisolated(unsafe) static var dashboardDelay = 0.0
+    nonisolated(unsafe) static var prefsStatus = 200
     nonisolated(unsafe) static var keepsDashboard = false
     nonisolated(unsafe) static var writes: [(path: String, body: String)] = []
 
@@ -18,6 +19,7 @@ final class FakeManagerProtocol: URLProtocol {
         middlewares = []
         dashboard = (200, "{}")
         dashboardDelay = 0
+        prefsStatus = 200
         keepsDashboard = false
         writes = []
     }
@@ -50,6 +52,8 @@ final class FakeManagerProtocol: URLProtocol {
             answer = (200, #"{"apps":[\#(apps.joined(separator: ","))],"middlewares":[\#(mws.joined(separator: ","))]}"#)
         case "/api/manager/version":
             answer = Self.version.map { (200, #"{"version":"\#($0)"}"#) } ?? (500, "{}")
+        case "/api/settings/ui" where get:
+            answer = (Self.prefsStatus, #"{"ok":true,"ui_prefs":{}}"#)
         case "/api/dashboard/config" where get:
             answer = Self.dashboard
         case "/api/dashboard/config":
@@ -278,6 +282,47 @@ final class ChosenItemTests: XCTestCase {
 
     private func bar(in view: UIView) -> UINavigationBar? {
         (view as? UINavigationBar) ?? view.subviews.lazy.compactMap { self.bar(in: $0) }.first
+    }
+
+    func testACertificateOfferStaysWithItsServer() async throws {
+        let host = service()
+        let agent = service(agent: "a1")
+        let store = RoutesStore()
+        let cert = try JSONDecoder().decode(CertEntry.self, from: Data(#"{"resolver":"le","main":"x.example.com"}"#.utf8))
+        store.offer([cert], routeName: "x", from: host, now: agent)
+        XCTAssertNil(store.certOffer)
+        store.offer([], routeName: "x", from: host, now: host)
+        XCTAssertNil(store.certOffer)
+        store.offer([cert], routeName: "x", from: host, now: host)
+        let offer = try XCTUnwrap(store.certOffer)
+        await refused("The active server has changed") { _ = try await store.removeOffered(offer, now: agent) }
+        await refused("The active server has changed") { _ = try await store.removeOffered(offer, now: nil) }
+        XCTAssertTrue(FakeManagerProtocol.writes.isEmpty)
+        _ = try await store.removeOffered(offer, now: host)
+        XCTAssertEqual(FakeManagerProtocol.writes.map(\.path), ["/api/certs/delete"])
+    }
+
+    func testALaterSuccessDoesNotHideAnEarlierFailure() {
+        var errors = EditErrors()
+        errors.started(others: false)
+        errors.started(others: true)
+        errors.failed("first")
+        XCTAssertEqual(errors.text, "first")
+        errors.started(others: true)
+        XCTAssertEqual(errors.text, "first")
+        errors.started(others: false)
+        XCTAssertNil(errors.text)
+    }
+
+    func testTheLayoutIsOnlySavedAfterItWasRead() async throws {
+        let store = LauncherStore()
+        let live = service()
+        try await store.setDensity(.icons, service: live)
+        XCTAssertEqual(FakeManagerProtocol.writes.map(\.path), ["/api/settings/ui"])
+        FakeManagerProtocol.prefsStatus = 500
+        await refused("") { try await store.setDensity(.list, service: live) }
+        XCTAssertEqual(store.density, .icons)
+        XCTAssertEqual(FakeManagerProtocol.writes.count, 1)
     }
 
     func testASecondRawSaveWhileOneRunsDoesNothing() async throws {

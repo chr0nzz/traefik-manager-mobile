@@ -2,6 +2,7 @@ package dev.chr0nzz.traefikmanager
 
 import java.net.URLDecoder
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonObject
@@ -11,10 +12,10 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 
-data class FakeRoute(val name: String, val protocol: String, val enabled: Boolean = true, val file: String = "a.yml") {
+data class FakeRoute(val name: String, val protocol: String, val enabled: Boolean = true, val file: String = "a.yml", val host: String = "") {
     val id: String get() = "$file::$name"
     val json: String
-        get() = """{"id":"$id","name":"$name","protocol":"$protocol","enabled":$enabled,"configFile":"$file","provider":"file","rule":"R-$protocol","target":"t-$protocol-${if (enabled) "on" else "off"}"}"""
+        get() = """{"id":"$id","name":"$name","protocol":"$protocol","enabled":$enabled,"configFile":"$file","provider":"file","tls":${host.isNotEmpty()},"rule":"${if (host.isEmpty()) "R-$protocol" else "Host(`$host`)"}","target":"t-$protocol-${if (enabled) "on" else "off"}"}"""
 }
 
 data class FakeMiddleware(val name: String, val type: String, val file: String = "a.yml") {
@@ -36,6 +37,14 @@ class FakeManager(private val version: String?) {
 
     @Volatile
     var dashboardDelay = 0L
+
+    val dashboardFailures = AtomicInteger()
+
+    @Volatile
+    var deleting: (() -> MockResponse?)? = null
+
+    @Volatile
+    var installing: (() -> MockResponse)? = null
     var raw: (String) -> MockResponse = { ok("""{"ok":true}""") }
     val server = MockWebServer()
     val url: String get() = server.url("/").toString()
@@ -59,6 +68,13 @@ class FakeManager(private val version: String?) {
             path.endsWith("/routes") && request.method == "GET" ->
                 ok("""{"apps":[${routes.joinToString(",") { it.json }}],"middlewares":[${middlewares.joinToString(",") { it.json }}],"configErrors":[]}""")
             path == "/api/manager/version" -> version?.let { ok("""{"version":"$it"}""") } ?: ok("{}", 500)
+            path == "/api/plugins/install" -> installing?.invoke() ?: ok("{}")
+            path == "/api/agents" -> ok("""{"agents":[{"id":"a1","name":"Edge","url":"http://edge:8090"}]}""")
+            path.startsWith("/delete") && deleting != null ->
+                deleting?.invoke() ?: ok("""{"ok":true}""")
+            path == "/api/certs/manage" -> ok("""{"available":true,"writable":true}""")
+            path == "/api/certs/usage" -> ok("""{"unused_known":true,"certs":[{"key":"le|x.example.com","resolver":"le","main":"x.example.com","unused":true}]}""")
+            path.endsWith("/traefik/certs") -> ok("""{"certs":[{"resolver":"le","main":"x.example.com"}]}""")
             path.startsWith("/delete/") -> deleteRoute(path.removePrefix("/delete/"), request.formFields().also { forms += it })
             path.startsWith("/delete-middleware/") ->
                 deleteMiddleware(path.removePrefix("/delete-middleware/"), request.formFields().also { forms += it })
@@ -67,7 +83,7 @@ class FakeManager(private val version: String?) {
                 ok("""{"raw":"http: {}","configFile":"a.yml","proto":"http","fingerprints":{}}""")
             path.endsWith("/raw") -> raw(request.body.readUtf8())
             path == "/api/dashboard/config" && request.method == "GET" -> {
-                val now = dashboard?.clone() ?: ok(dashboardStore ?: "{}")
+                val now = if (dashboardFailures.getAndUpdate { maxOf(0, it - 1) } > 0) ok("{}", 500) else dashboard?.clone() ?: ok(dashboardStore ?: "{}")
                 Thread.sleep(dashboardDelay)
                 now
             }
