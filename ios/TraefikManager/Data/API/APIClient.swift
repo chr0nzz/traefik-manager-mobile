@@ -86,7 +86,7 @@ struct APIClient: Sendable {
 
     func text(_ path: String) async throws -> String {
         var request = try makeRequest(.get, path, query: [])
-        request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         return String(decoding: try await perform(request), as: UTF8.self)
     }
 

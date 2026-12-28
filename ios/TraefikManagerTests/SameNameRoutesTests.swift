@@ -4,6 +4,10 @@ import XCTest
 final class TypedManagerProtocol: URLProtocol {
     nonisolated(unsafe) static var typed = false
     nonisolated(unsafe) static var spec: (Int, String)?
+    nonisolated(unsafe) static var describes = "1.17.3"
+    nonisolated(unsafe) static var version = (200, #"{"version":"1.17.3"}"#)
+    nonisolated(unsafe) static var shown: String?
+    nonisolated(unsafe) static var policies: [URLRequest.CachePolicy] = []
     nonisolated(unsafe) static var refusal: (path: String, body: String)?
     nonisolated(unsafe) static var routes: [(proto: String, enabled: Bool)] = []
     nonisolated(unsafe) static var writes: [(path: String, body: String)] = []
@@ -12,6 +16,10 @@ final class TypedManagerProtocol: URLProtocol {
     static func reset() {
         typed = false
         spec = nil
+        describes = "1.17.3"
+        version = (200, #"{"version":"1.17.3"}"#)
+        shown = nil
+        policies = []
         refusal = nil
         routes = []
         writes = []
@@ -38,6 +46,7 @@ final class TypedManagerProtocol: URLProtocol {
     }
 
     private func raw() -> (Int, String) {
+        if let shown = Self.shown { return (200, #"{"raw":"x: {}","configFile":"a.yml"\#(shown),"fingerprints":{}}"#) }
         let sent = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "protocol" }?.value
         let live = Self.routes.filter(\.enabled).map(\.proto).sorted()
         guard let proto = Self.typed && sent != nil ? live.first(where: { $0 == sent }) : live.first else {
@@ -50,12 +59,13 @@ final class TypedManagerProtocol: URLProtocol {
         let path = request.url?.path ?? ""
         let get = request.httpMethod == "GET"
         if get { Self.reads.append(request.url?.absoluteString ?? "") } else { Self.writes.append((path, sentBody)) }
+        if path == "/openapi.yaml" { Self.policies.append(request.cachePolicy) }
         let answer: (Int, String)
         switch path {
         case _ where !get && Self.refusal.map { path.hasSuffix($0.path) } == true:
             answer = (409, Self.refusal!.body)
         case "/openapi.yaml":
-            answer = Self.spec ?? (200, "openapi: 3\ninfo:\n  description: no originalProtocol: here\n" + (Self.typed ? "                originalProtocol: { type: string }\n" : ""))
+            answer = Self.spec ?? (200, "openapi: 3\ninfo:\n  title: API\n  version: \(Self.describes)\n  description: no originalProtocol: here\n" + (Self.typed ? "                originalProtocol: { type: string }\n" : ""))
         case _ where path.hasSuffix("/raw") && get:
             answer = raw()
         case _ where path.hasSuffix("/routes") && get:
@@ -64,7 +74,7 @@ final class TypedManagerProtocol: URLProtocol {
             }
             answer = (200, #"{"apps":[\#(apps.joined(separator: ","))],"middlewares":[]}"#)
         case "/api/manager/version":
-            answer = (200, #"{"version":"1.17.3"}"#)
+            answer = Self.version
         default:
             answer = (200, get ? "{}" : #"{"ok":true}"#)
         }
@@ -251,6 +261,56 @@ final class SameNameRoutesTests: XCTestCase {
         XCTAssertEqual(flow.error, text)
         XCTAssertNil(flow.question)
         XCTAssertEqual(Fake.writes.count, 1)
+    }
+
+    func testADescriptionOfAnotherVersionProvesNothing() async throws {
+        Fake.typed = true
+        for agent in [nil, "a1"] {
+            for version in ["1.17.4", "2.0.0", "v1.17.3", "1.17.3-beta.1", "\"1.17.3\"", ""] {
+                Fake.routes = [("http", true), ("tcp", true)]
+                Fake.describes = version
+                try await nothing("tcp", true, service(agent))
+                let store = await loaded(service(agent))
+                let tcp = try XCTUnwrap(store.routes.last)
+                do {
+                    try await store.delete(tcp, service: service(agent))
+                    XCTFail("deleted with \(version)")
+                } catch {
+                    XCTAssertTrue(error.localizedDescription.hasPrefix(twinText), error.localizedDescription)
+                }
+                Fake.writes = []
+            }
+            Fake.describes = "1.17.3"
+            try await everyCall("tcp", service(agent))
+            Fake.writes = []
+        }
+    }
+
+    func testAHostThatDoesNotTellItsVersionProvesNothing() async throws {
+        Fake.typed = true
+        Fake.routes = [("http", true), ("tcp", true)]
+        for version in [(500, "{}"), (200, "{}"), (200, #"{"version":""}"#)] {
+            Fake.version = version
+            try await nothing("tcp", true, service())
+        }
+    }
+
+    func testTheDescriptionSkipsEveryCache() async throws {
+        Fake.typed = true
+        Fake.routes = [("http", true), ("tcp", true)]
+        try await everyCall("tcp", service())
+        XCTAssertFalse(Fake.policies.isEmpty)
+        XCTAssertTrue(Fake.policies.allSatisfy { $0 == .reloadIgnoringLocalAndRemoteCacheData })
+    }
+
+    func testTheVersionIsReadFromTheInfoBlock() {
+        let head = "openapi: 3.1.0\ninfo:\n  title: API\n  version: 2.0.0-beta.3\n  description: |\n    text\n\n"
+        let field = "                originalProtocol: { type: string }\n"
+        XCTAssertTrue(ServerRules.knowsRouteType(head + field, hostVersion: "2.0.0-beta.3"))
+        for version in [nil, "", "2.0.0-beta.2", "2.0.0", "v2.0.0-beta.3", "2.0.0-beta.30"] {
+            XCTAssertFalse(ServerRules.knowsRouteType(head + field, hostVersion: version))
+        }
+        XCTAssertFalse(ServerRules.knowsRouteType("info:\n  title: API\npaths:\n  version: 1.0.0\n" + field, hostVersion: "1.0.0"))
     }
 
     func testOnlyADescribedFieldProvesThatAServerReadsTheType() async throws {

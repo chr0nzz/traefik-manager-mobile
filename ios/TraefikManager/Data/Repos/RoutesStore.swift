@@ -140,7 +140,7 @@ final class RoutesStore {
     }
 
     private static func knowsType(_ service: TMService) async -> Bool {
-        ServerRules.knowsRouteType(try? await service.apiDescription())
+        ServerRules.knowsRouteType(try? await service.apiDescription(), hostVersion: await hostVersion(service))
     }
 
     static func hitBesides(_ key: RouteKey, in routes: [Route], service: TMService) async -> Route? {
