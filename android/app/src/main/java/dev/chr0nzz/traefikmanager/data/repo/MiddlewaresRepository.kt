@@ -27,8 +27,8 @@ class MiddlewaresRepository @Inject constructor(
     private val routesRepository: RoutesRepository,
 ) {
 
-    suspend fun liveUsers(): Map<String, List<String>> = runCatching {
-        MiddlewareUsage.liveUsers(apiProvider.ready().api.middlewares())
+    suspend fun liveUsers(on: ApiState.Ready): Map<String, List<String>> = runCatching {
+        MiddlewareUsage.liveUsers(on.api.middlewares())
     }.getOrDefault(emptyMap())
 
     suspend fun save(form: MiddlewareForm, edited: MiddlewareKey?, on: ApiState.Ready) {

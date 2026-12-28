@@ -292,9 +292,10 @@ class RoutesViewModel @Inject constructor(
         }
     }
 
-    private fun loadServices() {
+    private fun loadServices(server: ApiState.Ready) {
         viewModelScope.launch {
-            val envelope = runCatching { servicesRepository.load() }.getOrNull() ?: return@launch
+            val envelope = runCatching { servicesRepository.load(server) }.getOrNull() ?: return@launch
+            if (!repository.isOn(server)) return@launch
             _state.update { state ->
                 state.copy(
                     services = ServiceRows.from(envelope).associateBy { BackendHealth.key(it.proto.name, it.shortName) },
@@ -303,9 +304,9 @@ class RoutesViewModel @Inject constructor(
         }
     }
 
-    private fun loadHealth() {
+    private fun loadHealth(server: ApiState.Ready) {
         viewModelScope.launch {
-            val snapshot = routeHealth.refresh() ?: return@launch
+            val snapshot = routeHealth.refresh(server) ?: return@launch
             _state.update {
                 it.copy(health = snapshot.routes, healthCheckedAt = snapshot.checkedAt)
             }
@@ -315,7 +316,7 @@ class RoutesViewModel @Inject constructor(
     private fun RoutesUiState.on(next: ApiState.Ready): RoutesUiState {
         val before = server ?: return this
         if (before.place == next.place) return this
-        return copy(server = next, certOffer = null, routes = emptyList(), health = emptyMap(), pingResults = emptyMap(), loading = true)
+        return copy(server = next, certOffer = null, routes = emptyList(), health = emptyMap(), services = emptyMap(), configErrors = emptyList(), pingResults = emptyMap(), loading = true)
     }
 
     private fun load(initial: Boolean) {
@@ -323,10 +324,12 @@ class RoutesViewModel @Inject constructor(
         viewModelScope.launch {
             val server = repository.server()
             _state.update { it.on(server) }
-            runCatching { repository.loadOn(server) }.fold(
+            val result = runCatching { repository.loadOn(server) }
+            if (!repository.isOn(server)) return@launch
+            result.fold(
                 onSuccess = { snapshot ->
-                    loadHealth()
-                    loadServices()
+                    loadHealth(server)
+                    loadServices(server)
                     _state.update {
                         it.copy(
                             server = server,

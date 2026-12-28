@@ -75,8 +75,10 @@ class ApiProvider @Inject constructor(
     private fun sameServer(server: ApiState.Ready, now: ApiState): Boolean =
         now is ApiState.Ready && now.place == server.place
 
+    fun isOn(server: ApiState.Ready): Boolean = sameServer(server, state.value)
+
     fun stillOn(server: ApiState.Ready): ApiState.Ready =
-        if (sameServer(server, state.value)) server else fail(null, R.string.error_server_changed)
+        if (isOn(server)) server else fail(null, R.string.error_server_changed)
 
     suspend fun awaitLeft(server: ApiState.Ready) {
         state.first { it !is ApiState.Loading && !sameServer(server, it) }

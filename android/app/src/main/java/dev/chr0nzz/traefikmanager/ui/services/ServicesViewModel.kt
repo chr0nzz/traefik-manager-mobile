@@ -275,7 +275,9 @@ class ServicesViewModel @Inject constructor(
         _state.update { it.copy(loading = initial, refreshing = !initial, error = null) }
         viewModelScope.launch {
             val server = repository.server()
-            runCatching { repository.load(server) }.fold(
+            val result = runCatching { repository.load(server) }
+            if (!repository.isOn(server)) return@launch
+            result.fold(
                 onSuccess = { envelope ->
                     _state.update {
                         it.copy(

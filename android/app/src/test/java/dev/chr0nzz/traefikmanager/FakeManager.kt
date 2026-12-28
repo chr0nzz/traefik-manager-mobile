@@ -44,6 +44,9 @@ class FakeManager(private val version: String?) {
     var deleting: (() -> MockResponse?)? = null
 
     @Volatile
+    var before: ((RecordedRequest) -> MockResponse?)? = null
+
+    @Volatile
     var installing: (() -> MockResponse)? = null
     var raw: (String) -> MockResponse = { ok("""{"ok":true}""") }
     val server = MockWebServer()
@@ -56,7 +59,7 @@ class FakeManager(private val version: String?) {
 
     init {
         server.dispatcher = object : Dispatcher() {
-            override fun dispatch(request: RecordedRequest): MockResponse = answer(request)
+            override fun dispatch(request: RecordedRequest): MockResponse = before?.invoke(request) ?: answer(request)
         }
         server.start()
     }

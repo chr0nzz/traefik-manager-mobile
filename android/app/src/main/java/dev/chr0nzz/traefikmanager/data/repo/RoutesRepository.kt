@@ -130,7 +130,7 @@ class RoutesRepository @Inject constructor(
         report: Boolean,
     ): RoutesSnapshot {
         val apps = if (agentId != null) response.apps.filter(::isFileRoute) else response.apps
-        if (report) {
+        if (report && apiProvider.isOn(ready)) {
             navCounts.report(NavCountsStore.ROUTES, apps.count { isFileRoute(it) && it.enabled })
             navCounts.report(NavCountsStore.MIDDLEWARES, response.middlewares.size)
         }
@@ -163,6 +163,8 @@ class RoutesRepository @Inject constructor(
     }
 
     suspend fun server(): ApiState.Ready = apiProvider.ready()
+
+    fun isOn(server: ApiState.Ready): Boolean = apiProvider.isOn(server)
 
     suspend fun awaitLeft(server: ApiState.Ready) = apiProvider.awaitLeft(server)
 

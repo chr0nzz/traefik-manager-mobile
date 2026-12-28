@@ -137,15 +137,17 @@ class MiddlewaresViewModel @Inject constructor(
             it.copy(loading = initial && it.middlewares.isEmpty(), refreshing = !initial, error = null)
         }
         viewModelScope.launch {
-            val live = async { middlewaresRepository.liveUsers() }
             val server = routesRepository.server()
+            val live = async { middlewaresRepository.liveUsers(server) }
             val before = _state.value.server
             if (before != null && before.place != server.place) {
                 _state.update { it.copy(server = server, middlewares = emptyList(), blockedDelete = null, loading = true) }
             }
-            runCatching { routesRepository.loadOn(server) }.fold(
-                onSuccess = { snapshot ->
-                    val external = MiddlewareUsage.externalUsersFor(live.await(), snapshot.routes, snapshot.middlewares)
+            val result = runCatching { routesRepository.loadOn(server) to live.await() }
+            if (!routesRepository.isOn(server)) return@launch
+            result.fold(
+                onSuccess = { (snapshot, users) ->
+                    val external = MiddlewareUsage.externalUsersFor(users, snapshot.routes, snapshot.middlewares)
                     _state.update {
                         it.copy(
                             loading = false,

@@ -12,6 +12,7 @@ import dev.chr0nzz.traefikmanager.ui.dashboard.LauncherDensity
 import dev.chr0nzz.traefikmanager.ui.dashboard.LauncherViewModel
 import dev.chr0nzz.traefikmanager.ui.middlewares.MiddlewaresViewModel
 import dev.chr0nzz.traefikmanager.ui.routes.RoutesViewModel
+import dev.chr0nzz.traefikmanager.ui.services.ServicesViewModel
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import dev.chr0nzz.traefikmanager.data.repo.AgentsRepository
@@ -59,7 +60,7 @@ class LateAnswerTest {
 
     @After
     fun tearDown() {
-        gate.countDown()
+        listOf(gate, hostGate, agentGate).forEach { it.countDown() }
         scope.cancel()
         manager.server.shutdown()
         Dispatchers.resetMain()
@@ -192,4 +193,156 @@ class LateAnswerTest {
         assertEquals("Host: Plugin \"geoblock\" saved to the static config.", shown)
         assertEquals(false, model.state.value.restartPending)
     }
+
+    private val hostGate = CountDownLatch(1)
+    private val agentGate = CountDownLatch(1)
+
+    private fun lists(host: Pair<Int, String>, agent: String) {
+        manager.before = { request ->
+            val path = request.path.orEmpty()
+            val list = path.contains("/routes?") || path.endsWith("/routes") || path.contains("/traefik/services")
+            when {
+                !list -> null
+                path.contains("a1") -> {
+                    agentGate.await(20, TimeUnit.SECONDS)
+                    manager.ok(agent)
+                }
+                else -> {
+                    hostGate.await(20, TimeUnit.SECONDS)
+                    manager.ok(host.second, host.first)
+                }
+            }
+        }
+    }
+
+    private suspend fun switched(
+        host: Pair<Int, String>,
+        agent: String,
+        shown: () -> List<String>,
+        idle: () -> Boolean,
+        error: () -> Any?,
+        start: suspend (ServerWiring) -> Unit,
+    ) {
+        lists(host, agent)
+        val wiring = wiring()
+        start(wiring)
+        until { manager.server.requestCount > 0 }
+        delay(200)
+        wiring.toAgent()
+        hostGate.countDown()
+        delay(500)
+        assertEquals("before the new list", emptyList<String>(), shown())
+        assertNull(error())
+        agentGate.countDown()
+        until { shown() == listOf("edge") }
+        until { idle() }
+        assertNull(error())
+    }
+
+    private suspend fun overtaken(
+        host: Pair<Int, String>,
+        agent: String,
+        shown: () -> List<String>,
+        idle: () -> Boolean,
+        error: () -> Any?,
+        start: suspend (ServerWiring) -> Unit,
+    ) {
+        agentGate.countDown()
+        lists(host, agent)
+        val wiring = wiring()
+        start(wiring)
+        until { manager.server.requestCount > 0 }
+        delay(200)
+        wiring.toAgent()
+        until { shown() == listOf("edge") && idle() }
+        hostGate.countDown()
+        delay(500)
+        assertEquals("after the new list", listOf("edge"), shown())
+        assertNull(error())
+        assertTrue(idle())
+    }
+
+    private val hostApps = """{"apps":[{"id":"a::home","name":"home","provider":"file"}],"middlewares":[{"name":"home","type":"http"}]}"""
+    private val agentApps = """{"apps":[{"id":"a::edge","name":"edge","provider":"file"}],"middlewares":[{"name":"edge","type":"http"}]}"""
+    private val hostServices = """{"http":[{"name":"home@file","provider":"file"}]}"""
+    private val agentServices = """{"http":[{"name":"edge@file","provider":"file"}]}"""
+
+    private lateinit var routes: RoutesViewModel
+    private lateinit var middlewares: MiddlewaresViewModel
+    private lateinit var services: ServicesViewModel
+
+    private suspend fun checkRoutes(
+        host: Pair<Int, String>,
+        check: suspend (Pair<Int, String>, String, () -> List<String>, () -> Boolean, () -> Any?, suspend (ServerWiring) -> Unit) -> Unit,
+    ) = check(
+        host,
+        agentApps,
+        { routes.state.value.routes.map { it.name } },
+        { !routes.state.value.loading && !routes.state.value.refreshing },
+        { routes.state.value.error },
+        { routes = routesModel(it) },
+    )
+
+    private suspend fun checkMiddlewares(
+        host: Pair<Int, String>,
+        check: suspend (Pair<Int, String>, String, () -> List<String>, () -> Boolean, () -> Any?, suspend (ServerWiring) -> Unit) -> Unit,
+    ) = check(
+        host,
+        agentApps,
+        { middlewares.state.value.middlewares.map { it.name } },
+        { !middlewares.state.value.loading && !middlewares.state.value.refreshing },
+        { middlewares.state.value.error },
+        { middlewares = MiddlewaresViewModel(it.routes, MiddlewaresRepository(it.provider, it.routes)) },
+    )
+
+    private suspend fun checkServices(
+        host: Pair<Int, String>,
+        check: suspend (Pair<Int, String>, String, () -> List<String>, () -> Boolean, () -> Any?, suspend (ServerWiring) -> Unit) -> Unit,
+    ) = check(
+        host,
+        agentServices,
+        { services.state.value.services.map { it.shortName } },
+        { !services.state.value.loading && !services.state.value.refreshing },
+        { services.state.value.error },
+        { w ->
+            val dashboard = DashboardRepository(w.provider, w.snapshots, w.serverScope, scope)
+            services = ServicesViewModel(ServicesRepository(w.provider, dashboard), w.serverScope)
+        },
+    )
+
+    @Test
+    fun `a late route list is dropped before the new one`() = runBlocking { checkRoutes(200 to hostApps, ::switched) }
+
+    @Test
+    fun `a late route list is dropped after the new one`() = runBlocking { checkRoutes(200 to hostApps, ::overtaken) }
+
+    @Test
+    fun `a late route error is dropped before the new list`() = runBlocking { checkRoutes(500 to "{}", ::switched) }
+
+    @Test
+    fun `a late route error is dropped after the new list`() = runBlocking { checkRoutes(500 to "{}", ::overtaken) }
+
+    @Test
+    fun `a late middleware list is dropped before the new one`() = runBlocking { checkMiddlewares(200 to hostApps, ::switched) }
+
+    @Test
+    fun `a late middleware list is dropped after the new one`() = runBlocking { checkMiddlewares(200 to hostApps, ::overtaken) }
+
+    @Test
+    fun `a late middleware error is dropped before the new list`() = runBlocking { checkMiddlewares(500 to "{}", ::switched) }
+
+    @Test
+    fun `a late middleware error is dropped after the new list`() = runBlocking { checkMiddlewares(500 to "{}", ::overtaken) }
+
+    @Test
+    fun `a late service list is dropped before the new one`() = runBlocking { checkServices(200 to hostServices, ::switched) }
+
+    @Test
+    fun `a late service list is dropped after the new one`() = runBlocking { checkServices(200 to hostServices, ::overtaken) }
+
+    @Test
+    fun `a late service error is dropped before the new list`() = runBlocking { checkServices(500 to "{}", ::switched) }
+
+    @Test
+    fun `a late service error is dropped after the new list`() = runBlocking { checkServices(500 to "{}", ::overtaken) }
 }

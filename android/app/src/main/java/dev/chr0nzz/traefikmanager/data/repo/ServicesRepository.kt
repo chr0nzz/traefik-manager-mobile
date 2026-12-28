@@ -25,6 +25,8 @@ class ServicesRepository @Inject constructor(
 
     suspend fun server(): ApiState.Ready = apiProvider.ready()
 
+    fun isOn(server: ApiState.Ready): Boolean = apiProvider.isOn(server)
+
     suspend fun load(on: ApiState.Ready? = null): ServiceEnvelope = try {
         val server = on ?: server()
         server.api.services(agentId = server.agentId)

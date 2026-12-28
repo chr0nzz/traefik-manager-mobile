@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.data.repo
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.fail
 import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
@@ -31,14 +32,17 @@ class RouteHealthRepository @Inject constructor(
         }
     }
 
-    suspend fun refresh(): RouteHealthSnapshot? = try {
-        apiProvider.api().routeHealth(agentId = serverScope.activeAgentId.value)
-            .also {
+    suspend fun refresh(): RouteHealthSnapshot? = refresh(apiProvider.ready())
+
+    suspend fun refresh(on: ApiState.Ready): RouteHealthSnapshot? = try {
+        on.api.routeHealth(agentId = on.agentId)
+            .takeIf { apiProvider.isOn(on) }
+            ?.also {
                 _snapshot.value = it
                 _supported.value = true
             }
     } catch (exception: HttpException) {
-        if (exception.code() == 404) _supported.value = false
+        if (exception.code() == 404 && apiProvider.isOn(on)) _supported.value = false
         null
     } catch (exception: Exception) {
         null
