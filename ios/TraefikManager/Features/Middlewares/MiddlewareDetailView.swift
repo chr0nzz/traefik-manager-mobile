@@ -127,7 +127,7 @@ struct MiddlewareDetailView: View {
         guard let service = app.service else { return }
         Task {
             do {
-                let result = try await service.deleteMiddleware(middleware.name, configFile: middleware.configFile, force: force)
+                let result = try await service.deleteMiddleware(middleware, force: force)
                 guard result.worked else {
                     message = result.message ?? result.error ?? String(localized: "Could not delete the middleware")
                     return

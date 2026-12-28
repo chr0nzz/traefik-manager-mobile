@@ -225,7 +225,7 @@ struct DemoService: TMService {
         return OkResponse(ok: true)
     }
 
-    func deleteMiddleware(_ name: String, configFile: String, force: Bool) async throws -> OkResponse {
+    func deleteMiddleware(_ middleware: MiddlewareDef, force: Bool) async throws -> OkResponse {
         await settle()
         return OkResponse(ok: true)
     }

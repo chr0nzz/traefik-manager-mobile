@@ -162,6 +162,8 @@ class RoutesRepository @Inject constructor(
         val ready = apiProvider.ready()
         val body = FormBody.Builder()
             .add("configFile", route.configFile)
+            .add("protocol", route.protocol)
+            .add("enabled", route.enabled.toString())
             .add("agent_id", ready.agentId.orEmpty())
             .build()
         val result = reporting(R.string.routes_error_delete) { ready.api.deleteRoute(route.id, body) }

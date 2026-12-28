@@ -93,7 +93,7 @@ class MiddlewaresViewModel @Inject constructor(
         _state.update { it.copy(deletingName = middleware.name, blockedDelete = null) }
         viewModelScope.launch {
             runCatching {
-                middlewaresRepository.delete(middleware.name, middleware.configFile, force)
+                middlewaresRepository.delete(middleware, force)
             }.fold(
                 onSuccess = {
                     _state.update {

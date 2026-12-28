@@ -5,6 +5,7 @@ import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
 import dev.chr0nzz.traefikmanager.data.model.DigestRequest
 import dev.chr0nzz.traefikmanager.data.model.HtpasswdRequest
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareDef
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareForm
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareFormEncoder
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareTemplate
@@ -36,15 +37,16 @@ class MiddlewaresRepository @Inject constructor(
         routesRepository.notifyChangedExternally()
     }
 
-    suspend fun delete(name: String, configFile: String, force: Boolean = false) {
+    suspend fun delete(middleware: MiddlewareDef, force: Boolean = false) {
         val ready = apiProvider.ready()
         val body = FormBody.Builder()
-            .add("configFile", configFile)
+            .add("configFile", middleware.configFile)
+            .add("mwProtocol", middleware.type.ifEmpty { "http" })
             .add("agent_id", ready.agentId.orEmpty())
             .apply { if (force) add("force", "true") }
             .build()
         val result = try {
-            ready.api.deleteMiddleware(name, body)
+            ready.api.deleteMiddleware(middleware.name, body)
         } catch (exception: HttpException) {
             throw InUse.from(exception, R.string.middlewares_error_delete)
         }

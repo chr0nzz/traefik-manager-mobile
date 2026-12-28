@@ -49,7 +49,7 @@ protocol TMService: Sendable {
 
     // Middlewares
     func saveMiddleware(_ form: MiddlewareForm) async throws -> OkResponse
-    func deleteMiddleware(_ name: String, configFile: String, force: Bool) async throws -> OkResponse
+    func deleteMiddleware(_ middleware: MiddlewareDef, force: Bool) async throws -> OkResponse
     func middlewareTemplates() async throws -> MiddlewareTemplatesResponse
     func createMiddlewareTemplate(name: String, yaml: String) async throws -> OkResponse
     func updateMiddlewareTemplate(id: String, name: String, yaml: String) async throws -> OkResponse
@@ -188,7 +188,8 @@ struct LiveService: TMService {
     func deleteRoute(_ route: Route) async throws -> OkResponse {
         try await client.postForm(
             "delete/\(APIClient.segment(route.id))",
-            fields: [("configFile", route.configFile), ("agent_id", agentId ?? "")]
+            fields: [("configFile", route.configFile), ("protocol", route.protocol), ("enabled", String(route.enabled)),
+                     ("agent_id", agentId ?? "")]
         )
     }
 
@@ -252,10 +253,11 @@ struct LiveService: TMService {
         try await client.postForm("save-middleware", fields: form.fields(agentId: agentId))
     }
 
-    func deleteMiddleware(_ name: String, configFile: String, force: Bool) async throws -> OkResponse {
-        var fields = [("configFile", configFile), ("agent_id", agentId ?? "")]
+    func deleteMiddleware(_ middleware: MiddlewareDef, force: Bool) async throws -> OkResponse {
+        var fields = [("configFile", middleware.configFile), ("mwProtocol", middleware.type.isEmpty ? "http" : middleware.type),
+                      ("agent_id", agentId ?? "")]
         if force { fields.append(("force", "true")) }
-        return try await client.postForm("delete-middleware/\(APIClient.segment(name))", fields: fields)
+        return try await client.postForm("delete-middleware/\(APIClient.segment(middleware.name))", fields: fields)
     }
 
     func middlewareTemplates() async throws -> MiddlewareTemplatesResponse { try await client.get("api/mw/templates") }
