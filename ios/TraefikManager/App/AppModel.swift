@@ -211,7 +211,8 @@ final class AppModel {
         await refreshListCounts()
     }
 
-    func reportCount(_ destination: Destination, _ count: Int) {
+    func reportCount(_ destination: Destination, _ count: Int, from bound: TMService) {
+        guard Self.same(bound, service) else { return }
         if listCounts[destination] != count { listCounts[destination] = count }
     }
 
@@ -219,8 +220,8 @@ final class AppModel {
         guard let service else { return }
         async let certs = try? service.certs()
         async let plugins = try? service.plugins()
-        if let certs = await certs { reportCount(.certificates, certs.certs.count) }
-        if let plugins = await plugins { reportCount(.plugins, plugins.plugins.count) }
+        if let certs = await certs { reportCount(.certificates, certs.certs.count, from: service) }
+        if let plugins = await plugins { reportCount(.plugins, plugins.plugins.count, from: service) }
     }
 
     func switchServer(to agentId: String?) async {
