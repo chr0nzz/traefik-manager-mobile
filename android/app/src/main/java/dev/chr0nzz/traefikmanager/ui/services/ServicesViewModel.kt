@@ -130,9 +130,8 @@ class ServicesViewModel @Inject constructor(
 
     fun startEdit(row: ServiceRow) {
         if (!_state.value.authorable) return
-        _state.update {
-            it.copy(editing = ServiceDraft.of(row.name, it.raw[row.shortName]), editError = null)
-        }
+        val definition = _state.value.raw[row.shortName] ?: return
+        _state.update { it.copy(editing = ServiceDraft.of(row.name, definition), editError = null) }
         showStreamBody()
     }
 

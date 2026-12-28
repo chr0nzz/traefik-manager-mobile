@@ -247,6 +247,7 @@ class MiddlewareFormViewModel @Inject constructor(
 
     fun save() {
         if (_state.value.saving) return
+        if (editKey != null && !_state.value.form.isEdit) return
         if (_state.value.mode == MiddlewareMode.Wizard) regenerate()
         val form = _state.value.form.copy(yaml = content.text.toString())
         val problem = validate(form)

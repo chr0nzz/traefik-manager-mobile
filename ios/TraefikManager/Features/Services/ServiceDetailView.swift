@@ -145,7 +145,8 @@ struct ServiceDetailView: View {
                 }
                 if canAuthor && (row.owned || !row.isComposite) {
                     Button {
-                        editing = ServiceDraft.from(name: row.name, service: app.services.raw[row.shortName])
+                        guard let definition = app.services.raw[row.shortName] else { return }
+                        editing = ServiceDraft.from(name: row.name, service: definition)
                     } label: { Label("Edit service", systemImage: "pencil") }
                     Button(role: .destructive) { confirmDelete = true } label: { Label("Delete service", systemImage: "trash") }
                 }
