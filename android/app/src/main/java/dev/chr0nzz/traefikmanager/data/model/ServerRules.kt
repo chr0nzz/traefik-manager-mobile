@@ -4,6 +4,10 @@ object ServerRules {
 
     private val VERSION = Regex("""v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?""")
 
+    private val TYPE_FIELD = Regex("""^\s+originalProtocol:""", RegexOption.MULTILINE)
+
+    fun knowsRouteType(description: String?): Boolean = description != null && TYPE_FIELD.containsMatchIn(description)
+
     private fun atLeast(version: String?, major: Int, minor: Int, patch: Int): Boolean {
         val (a, b, c) = version?.trim()?.let(VERSION::matchEntire)?.destructured ?: return false
         val found = listOf(a, b, c).map { it.toIntOrNull() ?: return false }
@@ -30,6 +34,9 @@ object ServerRules {
                 (chosen.configFile.isEmpty() || other.configFile == chosen.configFile)
         }
     }
+
+    fun editHits(chosen: RouteKey, routes: List<Route>, typed: Boolean): Route? =
+        routes.twinsOf(chosen).firstOrNull { !typed || it.key.protocol == chosen.protocol }
 
     fun toggleHits(route: Route, routes: List<Route>): Route? = routes.twinsOf(route.key)
         .firstOrNull { route.enabled || it.enabled && it.key.protocol == route.key.protocol }

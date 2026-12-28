@@ -193,6 +193,7 @@ data class RoutesResponse(
 data class ToggleRequest(
     val enable: Boolean,
     @SerialName("agent_id") val agentId: String = "",
+    val protocol: String = "",
 )
 
 @Serializable

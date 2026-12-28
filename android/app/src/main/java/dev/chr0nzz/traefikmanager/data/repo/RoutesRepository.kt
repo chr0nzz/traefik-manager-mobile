@@ -187,15 +187,27 @@ class RoutesRepository @Inject constructor(
 
     private fun refuse(name: String, twin: Route): Nothing = fail(null, R.string.error_route_twin, name, twin.place)
 
-    suspend fun requireOnlyOne(chosen: RouteKey, name: String, server: ApiState.Ready) {
-        freshRoutes(server, chosen, name).twinsOf(chosen).firstOrNull()?.let { refuse(name, it) }
+    private suspend fun knowsType(server: ApiState.Ready): Boolean =
+        ServerRules.knowsRouteType(runCatching { server.api.description().string() }.getOrNull())
+
+    suspend fun hitBesides(chosen: RouteKey, routes: List<Route>, server: ApiState.Ready): Route? {
+        if (routes.twinsOf(chosen).isEmpty()) return null
+        return ServerRules.editHits(chosen, routes, knowsType(server))
+    }
+
+    private suspend fun requireChosen(chosen: RouteKey, name: String, server: ApiState.Ready) {
+        hitBesides(chosen, freshRoutes(server, chosen, name), server)?.let { refuse(name, it) }
     }
 
     suspend fun toggle(route: Route, on: ApiState.Ready) {
         val server = apiProvider.stillOn(on)
         val result = reporting(R.string.error_could_not_change_the_route) {
-            ServerRules.toggleHits(route, freshRoutes(server, route.key, route.name))?.let { refuse(route.name, it) }
-            apiProvider.stillOn(on).api.toggleRoute(route.id, ToggleRequest(!route.enabled, server.agentId.orEmpty()))
+            val routes = freshRoutes(server, route.key, route.name)
+            if (ServerRules.toggleHits(route, routes) != null) {
+                hitBesides(route.key, routes, server)?.let { refuse(route.name, it) }
+            }
+            apiProvider.stillOn(on).api
+                .toggleRoute(route.id, ToggleRequest(!route.enabled, server.agentId.orEmpty(), route.key.protocol))
         }
         if (!result.ok) fail(result.message ?: result.error, R.string.routes_error_toggle)
     }
@@ -206,9 +218,10 @@ class RoutesRepository @Inject constructor(
             RouteFormEncoder.fields(form, server.agentId).forEach { (name, value) ->
                 add(name, value)
             }
+            if (edited != null) add("originalProtocol", edited.protocol)
         }.build()
         val result = reporting(R.string.routes_error_save) {
-            if (edited != null) requireOnlyOne(edited, form.originalName, server)
+            if (edited != null) requireChosen(edited, form.originalName, server)
             apiProvider.stillOn(on).api.saveRoute(body)
         }
         if (!result.ok) fail(result.message ?: result.error, R.string.routes_error_save)
@@ -225,7 +238,7 @@ class RoutesRepository @Inject constructor(
             .build()
         val result = reporting(R.string.routes_error_delete) {
             val routes = freshRoutes(server, route.key, route.name)
-            if (ServerRules.routeDeleteHits(null, route, routes) != null) {
+            if (ServerRules.routeDeleteHits(null, route, routes) != null && !knowsType(server)) {
                 ServerRules.routeDeleteHits(hostVersion(server), route, routes)?.let { refuse(route.name, it) }
             }
             apiProvider.stillOn(on).api.deleteRoute(route.id, body)
@@ -237,15 +250,15 @@ class RoutesRepository @Inject constructor(
     suspend fun rawYaml(route: RouteKey, name: String, on: ApiState.Ready): RawRoute =
         reporting(R.string.routes_raw_error_load) {
             val server = apiProvider.stillOn(on)
-            requireOnlyOne(route, name, server)
-            server.api.routeRaw(route.id)
+            requireChosen(route, name, server)
+            server.api.routeRaw(route.id, route.protocol)
         }
 
     suspend fun saveRawYaml(route: RouteKey, name: String, save: RawRouteSave, on: ApiState.Ready): RawSaveQuestion? {
         val server = apiProvider.stillOn(on)
-        reporting(R.string.routes_raw_error_save) { requireOnlyOne(route, name, server) }
+        reporting(R.string.routes_raw_error_save) { requireChosen(route, name, server) }
         val result = try {
-            apiProvider.stillOn(on).api.saveRouteRaw(route.id, save)
+            apiProvider.stillOn(on).api.saveRouteRaw(route.id, save.copy(protocol = route.protocol))
         } catch (exception: HttpException) {
             val body = runCatching { exception.response()?.errorBody()?.string() }.getOrNull().orEmpty()
             if (exception.code() == 409) RawSaveQuestion.from(body)?.let { return it }

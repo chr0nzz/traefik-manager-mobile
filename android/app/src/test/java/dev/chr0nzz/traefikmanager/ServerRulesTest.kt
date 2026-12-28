@@ -58,6 +58,21 @@ class ServerRulesTest {
     }
 
     @Test
+    fun `only a described field proves that a server reads the type`() {
+        assertEquals(true, ServerRules.knowsRouteType("a:\n                originalProtocol: { type: string }\n"))
+        listOf(null, "", "originalProtocol", "text: originalProtocol: x", "<p>originalProtocol</p>").forEach {
+            assertEquals(it, false, ServerRules.knowsRouteType(it))
+        }
+    }
+
+    @Test
+    fun `a known type leaves only a twin of the same kind`() {
+        assertEquals(http, ServerRules.editHits(tcp.key, listOf(http, tcp), typed = false))
+        assertNull(ServerRules.editHits(tcp.key, listOf(http, tcp), typed = true))
+        assertEquals(off, ServerRules.editHits(http.key, listOf(http, off, tcp), typed = true))
+    }
+
+    @Test
     fun `middlewares need 1_17_3`() {
         val a = MiddlewareDef(name = "m", type = "http", configFile = "a")
         val b = MiddlewareDef(name = "m", type = "tcp", configFile = "a")

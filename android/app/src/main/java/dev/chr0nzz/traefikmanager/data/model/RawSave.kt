@@ -20,6 +20,7 @@ data class RawRouteSave(
     val applyShared: Boolean = false,
     val applyRename: Boolean = false,
     val fingerprints: JsonObject = JsonObject(emptyMap()),
+    val protocol: String = "",
 )
 
 @Serializable

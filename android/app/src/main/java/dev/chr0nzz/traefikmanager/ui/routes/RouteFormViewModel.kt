@@ -2,7 +2,6 @@ package dev.chr0nzz.traefikmanager.ui.routes
 
 import dev.chr0nzz.traefikmanager.data.model.RouteKey
 import dev.chr0nzz.traefikmanager.data.model.exactly
-import dev.chr0nzz.traefikmanager.data.model.twinsOf
 import dev.chr0nzz.traefikmanager.data.model.place
 import dev.chr0nzz.traefikmanager.data.repo.RoutesSnapshot
 import androidx.lifecycle.ViewModel
@@ -96,9 +95,9 @@ class RouteFormViewModel @Inject constructor(
         }
     }
 
-    private fun find(key: RouteKey, snapshot: RoutesSnapshot?) {
+    private suspend fun find(key: RouteKey, snapshot: RoutesSnapshot?) {
         pendingRoute = snapshot?.routes?.exactly(key)
-        val twin = snapshot?.routes?.twinsOf(key)?.firstOrNull()
+        val twin = snapshot?.let { routesRepository.hitBesides(key, it.routes, server.await()) }
         val name = key.id.substringAfter("::")
         val problem = when {
             pendingRoute == null -> UiText.of(R.string.error_item_gone, name)
