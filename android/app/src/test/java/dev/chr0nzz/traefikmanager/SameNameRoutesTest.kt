@@ -227,6 +227,50 @@ class SameNameRoutesTest {
         }
     }
 
+    private fun answeredType(shown: String) {
+        manager.before = { request ->
+            if (request.method == "GET" && request.path.orEmpty().contains("/raw")) {
+                manager.ok("""{"raw":"x: {}","configFile":"a.yml"$shown,"fingerprints":{}}""")
+            } else {
+                null
+            }
+        }
+    }
+
+    @Test
+    fun `raw YAML of another type does not open`() = runBlocking {
+        val on = connect(http, tcp, typed = true)
+        answeredType(""","proto":"http"""")
+        val model = RouteRawViewModel(on.repo).also { models += it }
+        model.load(on.route("tcp").key)
+        until { !model.state.value.loading }
+        assertEquals(UiText.of(R.string.error_item_gone, "web"), model.state.value.loadError)
+        assertEquals("", model.content.text.toString())
+        manager.routes.remove(http)
+        refused { on.route("tcp").let { on.repo.rawYaml(it.key, it.name, on.server) } }
+        Unit
+    }
+
+    @Test
+    fun `raw YAML without a type or in capitals opens as before`() = runBlocking {
+        val on = connect(tcp)
+        val route = on.route("tcp")
+        listOf("", ""","proto":""""", ""","proto":null""", ""","proto":"TCP"""").forEach {
+            answeredType(it)
+            assertEquals("x: {}", on.repo.rawYaml(route.key, route.name, on.server).raw)
+        }
+    }
+
+    @Test
+    fun `raw YAML of every demo route opens`() = runBlocking {
+        val wiring = ServerWiring(folder, scope)
+        wiring.connections.enterDemo()
+        val server = withTimeout(10_000) { wiring.routes.server() }
+        val routes = wiring.routes.loadOn(server).routes
+        assertTrue(routes.any { it.protocol != "http" })
+        routes.forEach { assertTrue(it.id, wiring.routes.rawYaml(it.key, it.name, server).raw.isNotEmpty()) }
+    }
+
     @Test
     fun `the description is asked again for every action`() = runBlocking {
         val asked = mutableListOf<String?>()

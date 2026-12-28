@@ -251,7 +251,11 @@ class RoutesRepository @Inject constructor(
         reporting(R.string.routes_raw_error_load) {
             val server = apiProvider.stillOn(on)
             requireChosen(route, name, server)
-            server.api.routeRaw(route.id, route.protocol)
+            server.api.routeRaw(route.id, route.protocol).also { raw ->
+                if (raw.proto.isNotBlank() && !raw.proto.equals(route.protocol, ignoreCase = true)) {
+                    fail(null, R.string.error_item_gone, name)
+                }
+            }
         }
 
     suspend fun saveRawYaml(route: RouteKey, name: String, save: RawRouteSave, on: ApiState.Ready): RawSaveQuestion? {
