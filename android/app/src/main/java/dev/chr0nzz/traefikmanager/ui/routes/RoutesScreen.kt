@@ -97,7 +97,7 @@ fun RoutesScreen(
     var selectedText by rememberSaveable { mutableStateOf<String?>(null) }
     val selectedKey = remember(selectedText) { RouteKey.decode(selectedText) }
     val selected = state.routes.chosen(selectedKey)
-    var pendingDelete by remember(state.server?.baseUrl, state.server?.agentId) { mutableStateOf<Route?>(null) }
+    var pendingDelete by remember(state.server?.place) { mutableStateOf<Route?>(null) }
 
     LaunchedEffect(initialRouteId, state.routes.size) {
         val wanted = initialRouteId ?: return@LaunchedEffect

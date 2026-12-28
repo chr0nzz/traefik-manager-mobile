@@ -163,7 +163,10 @@ class ServicesViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { repository.save(draft.payload(), server) }.fold(
                 onSuccess = { name ->
-                    _state.update { it.copy(busy = false, editing = null, message = UiText.of(R.string.services_saved, name)) }
+                    _state.update {
+                        if (it.server?.place != server.place) return@update it
+                        it.copy(busy = false, editing = null, message = UiText.of(R.string.services_saved, name))
+                    }
                     load(initial = false)
                 },
                 onFailure = { throwable ->
@@ -188,6 +191,7 @@ class ServicesViewModel @Inject constructor(
                 onFailure = { throwable ->
                     if (throwable is InUseException) {
                         _state.update {
+                            if (it.server?.place != server.place) return@update it
                             it.copy(
                                 busy = false,
                                 blockedDelete = BlockedDelete(

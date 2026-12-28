@@ -108,6 +108,7 @@ class MiddlewaresViewModel @Inject constructor(
                 onFailure = { throwable ->
                     if (throwable is InUseException) {
                         _state.update {
+                            if (it.server?.place != server.place) return@update it.copy(deletingName = null)
                             it.copy(
                                 deletingName = null,
                                 blockedDelete = BlockedMiddlewareDelete(
@@ -139,7 +140,7 @@ class MiddlewaresViewModel @Inject constructor(
             val live = async { middlewaresRepository.liveUsers() }
             val server = routesRepository.server()
             val before = _state.value.server
-            if (before != null && (before.baseUrl != server.baseUrl || before.agentId != server.agentId || before.demo != server.demo)) {
+            if (before != null && before.place != server.place) {
                 _state.update { it.copy(server = server, middlewares = emptyList(), blockedDelete = null, loading = true) }
             }
             runCatching { routesRepository.loadOn(server) }.fold(

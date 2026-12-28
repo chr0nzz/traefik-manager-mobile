@@ -357,7 +357,7 @@ struct RouteDetailView: View {
                 message = String(localized: "\(route.name) deleted", locale: NumberFormat.locale)
                 dismiss()
                 await app.refreshRoutes()
-                if !freed.isEmpty { app.routes.certOffer = CertOffer(routeName: route.name, certs: freed) }
+                app.routes.offer(freed, routeName: route.name, from: service, now: app.service)
             } catch {
                 message = error.localizedDescription
             }

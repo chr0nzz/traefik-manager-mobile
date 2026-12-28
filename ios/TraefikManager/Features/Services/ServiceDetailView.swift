@@ -170,6 +170,7 @@ struct ServiceDetailView: View {
                 await app.refreshServices()
                 app.routes.noteExternalChange()
             } catch let APIError.inUse(text, routers, parents, _) {
+                guard AppModel.same(service, app.service) else { return }
                 blocked = (text ?? String(localized: "Could not delete the service"), routers, parents)
             } catch {
                 message = error.localizedDescription

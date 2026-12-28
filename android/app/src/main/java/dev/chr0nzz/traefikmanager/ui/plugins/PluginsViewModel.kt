@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.plugins
 
+import dev.chr0nzz.traefikmanager.data.model.PluginInstallResponse
+import dev.chr0nzz.traefikmanager.data.repo.ServersRepository
 import dev.chr0nzz.traefikmanager.data.api.ApiState
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
@@ -88,6 +90,7 @@ const val DEFAULT_MIDDLEWARE_SNIPPET = """http:
 class PluginsViewModel @Inject constructor(
     private val repository: PluginsRepository,
     private val staticConfig: StaticConfigRepository,
+    private val servers: ServersRepository,
     private val serverScope: ServerScope,
 ) : ViewModel() {
 
@@ -197,32 +200,46 @@ class PluginsViewModel @Inject constructor(
                     on = on,
                 )
             }.getOrElse { throwable ->
-                _state.update { it.copy(busy = false, formError = UiText.failure(throwable, R.string.plugins_error_install)) }
+                val reason = UiText.failure(throwable, R.string.plugins_error_install)
+                if (!onScreen(on)) return@launch announce(on, reason)
+                _state.update { it.copy(busy = false, formError = reason) }
                 return@launch
             }
-            if (_state.value.server?.place != on.place) return@launch
+            if (!onScreen(on)) return@launch announce(on, outcome(result))
             if (result.ok) {
-                val names = result.plugins.joinToString(", ")
-                val wrote = result.middlewareFile
                 _state.update {
                     it.copy(
                         busy = false,
                         installing = null,
                         restartPending = true,
-                        restartDetail = if (wrote.isNullOrBlank()) {
-                            UiText.plural(R.plurals.plugins_installed, result.plugins.size, names)
-                        } else {
-                            UiText.plural(R.plurals.plugins_installed_with_middleware, result.plugins.size, names, wrote)
-                        },
+                        restartDetail = outcome(result),
                         message = result.warning?.let(UiText::Raw),
                     )
                 }
                 load(initial = false)
             } else {
                 _state.update {
-                    it.copy(busy = false, formError = UiText.messageOr(result.error, R.string.plugins_error_install))
+                    it.copy(busy = false, formError = outcome(result))
                 }
             }
+        }
+    }
+
+    private fun onScreen(server: ApiState.Ready): Boolean = _state.value.server?.place == server.place
+
+    private suspend fun announce(server: ApiState.Ready, result: UiText) {
+        val name = servers.servers(probeHealth = false).firstOrNull { it.id == server.agentId }?.label
+            ?: UiText.Raw(server.baseUrl)
+        _state.update { it.copy(message = UiText.join(listOf(name, result), ": ")) }
+    }
+
+    private fun outcome(result: PluginInstallResponse): UiText {
+        val names = result.plugins.joinToString(", ")
+        val wrote = result.middlewareFile
+        return when {
+            !result.ok -> UiText.messageOr(result.error, R.string.plugins_error_install)
+            wrote.isNullOrBlank() -> UiText.plural(R.plurals.plugins_installed, result.plugins.size, names)
+            else -> UiText.plural(R.plurals.plugins_installed_with_middleware, result.plugins.size, names, wrote)
         }
     }
 

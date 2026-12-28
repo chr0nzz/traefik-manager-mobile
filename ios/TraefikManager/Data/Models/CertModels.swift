@@ -238,6 +238,7 @@ struct CertDeleteResponse: Decodable, Sendable {
 }
 
 struct CertOffer: Identifiable {
+    let service: TMService
     let routeName: String
     let certs: [CertEntry]
 

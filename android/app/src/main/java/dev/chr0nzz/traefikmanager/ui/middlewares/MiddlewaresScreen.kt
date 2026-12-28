@@ -116,7 +116,7 @@ fun MiddlewaresScreen(
     val scope = rememberCoroutineScope()
     var selectedText by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = remember(selectedText, state.middlewares) { state.middlewares.chosen(MiddlewareKey.decode(selectedText)) }
-    var pendingDelete by remember(state.server?.baseUrl, state.server?.agentId) { mutableStateOf<MiddlewareDef?>(null) }
+    var pendingDelete by remember(state.server?.place) { mutableStateOf<MiddlewareDef?>(null) }
     val searchBarState = rememberSearchBarState()
     val queryState = remember { TextFieldState() }
     val snackbarHostState = remember { SnackbarHostState() }

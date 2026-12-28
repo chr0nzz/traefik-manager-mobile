@@ -206,5 +206,15 @@ final class RoutesStore {
         routes.twins(of: route.key).isEmpty ? health[route.id] : nil
     }
 
+    func offer(_ certs: [CertEntry], routeName: String, from service: TMService, now: TMService?) {
+        guard !certs.isEmpty, AppModel.same(service, now) else { return }
+        certOffer = CertOffer(service: service, routeName: routeName, certs: certs)
+    }
+
+    func removeOffered(_ offer: CertOffer, now: TMService?) async throws -> CertDeleteResponse {
+        guard AppModel.same(offer.service, now) else { throw ServerRules.serverChanged }
+        return try await offer.service.deleteCerts(offer.certs.map { CertRef(resolver: $0.resolver, main: $0.main) })
+    }
+
     func noteExternalChange() { changes += 1 }
 }

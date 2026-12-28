@@ -146,6 +146,7 @@ struct MiddlewareDetailView: View {
                 app.routes.noteExternalChange()
                 await app.refreshRoutes()
             } catch let APIError.inUse(text, routers, _, external) {
+                guard AppModel.same(service, app.service) else { return }
                 blocked = (text ?? String(localized: "Could not delete the middleware"), routers, external.filter { routers.contains($0) })
             } catch {
                 message = error.localizedDescription

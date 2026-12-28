@@ -110,12 +110,12 @@ struct RoutesView: View {
     }
 
     private func removeOfferedCerts() {
-        guard let offer = shownOffer, let service = app.service else { return }
+        guard let offer = shownOffer else { return }
         store.certOffer = nil
         offered = nil
         Task {
             do {
-                let response = try await service.deleteCerts(offer.certs.map { CertRef(resolver: $0.resolver, main: $0.main) })
+                let response = try await store.removeOffered(offer, now: app.service)
                 message = response.outcome(asked: offer.certs.count)
             } catch {
                 message = error.localizedDescription

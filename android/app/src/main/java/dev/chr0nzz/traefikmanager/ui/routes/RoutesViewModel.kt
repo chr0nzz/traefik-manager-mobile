@@ -51,6 +51,7 @@ data class PingState(
 )
 
 data class CertOffer(
+    val server: ApiState.Ready,
     val routeName: String,
     val certs: List<CertEntry>,
 )
@@ -235,14 +236,16 @@ class RoutesViewModel @Inject constructor(
         if (_state.value.togglingId != null) return
         _state.update { it.copy(togglingId = route.id) }
         viewModelScope.launch {
-            val freed = runCatching { certsFreedBy(route) }.getOrNull().orEmpty()
+            val freed = runCatching { certsFreedBy(route, server) }.getOrNull().orEmpty()
             runCatching { repository.delete(route, server) }.fold(
                 onSuccess = {
                     _state.update {
                         it.copy(
                             togglingId = null,
                             message = UiText.of(R.string.routes_deleted_named, route.name),
-                            certOffer = freed.takeIf { certs -> certs.isNotEmpty() }?.let { certs -> CertOffer(route.name, certs) },
+                            certOffer = freed
+                                .takeIf { certs -> certs.isNotEmpty() && it.server?.place == server.place }
+                                ?.let { certs -> CertOffer(server, route.name, certs) },
                         )
                     }
                     load(initial = false)
@@ -256,23 +259,22 @@ class RoutesViewModel @Inject constructor(
         }
     }
 
-    private suspend fun certsFreedBy(route: Route): List<CertEntry> {
+    private suspend fun certsFreedBy(route: Route, on: ApiState.Ready): List<CertEntry> {
         val hosts = CertCleanup.hostsOf(route)
         if (hosts.isEmpty() || _state.value.routes.twinsOf(route.key).isNotEmpty()) return emptyList()
-        if (!certificates.manage().available) return emptyList()
-        val usage = certificates.usage(listOf(route.id)) ?: return emptyList()
-        return CertCleanup.freedBy(hosts, certificates.load().certs, usage)
+        if (!certificates.manage(on).available) return emptyList()
+        val usage = certificates.usage(listOf(route.id), on) ?: return emptyList()
+        return CertCleanup.freedBy(hosts, certificates.load(on).certs, usage)
     }
 
     fun dismissCertOffer() = _state.update { it.copy(certOffer = null) }
 
     fun removeOfferedCerts() {
         val offer = _state.value.certOffer ?: return
-        val on = _state.value.server ?: return
         _state.update { it.copy(certOffer = null) }
         viewModelScope.launch {
             val message = runCatching {
-                certificates.remove(offer.certs.map { CertRef(it.resolver, it.main) }, on)
+                certificates.remove(offer.certs.map { CertRef(it.resolver, it.main) }, offer.server)
             }.fold(
                 onSuccess = { response -> CertCleanup.outcome(response, offer.certs.size) },
                 onFailure = { throwable -> UiText.failure(throwable, R.string.certs_error_remove) },
@@ -312,7 +314,7 @@ class RoutesViewModel @Inject constructor(
 
     private fun RoutesUiState.on(next: ApiState.Ready): RoutesUiState {
         val before = server ?: return this
-        if (before.baseUrl == next.baseUrl && before.agentId == next.agentId && before.demo == next.demo) return this
+        if (before.place == next.place) return this
         return copy(server = next, certOffer = null, routes = emptyList(), health = emptyMap(), pingResults = emptyMap(), loading = true)
     }
 

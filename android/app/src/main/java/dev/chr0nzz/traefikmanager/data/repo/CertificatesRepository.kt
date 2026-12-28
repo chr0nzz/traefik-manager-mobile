@@ -50,15 +50,15 @@ class CertificatesRepository @Inject constructor(
         return response
     }
 
-    suspend fun manage(): CertManageState {
-        val ready = apiProvider.ready()
+    suspend fun manage(on: ApiState.Ready? = null): CertManageState {
+        val ready = on ?: server()
         val response = ready.api.certManage(ready.agentId)
         return response.body()?.takeIf { response.isSuccessful }
             ?: CertManageState(reason = CertManageState.TOO_OLD)
     }
 
-    suspend fun usage(exclude: List<String> = emptyList()): CertUsage? {
-        val ready = apiProvider.ready()
+    suspend fun usage(exclude: List<String> = emptyList(), on: ApiState.Ready? = null): CertUsage? {
+        val ready = on ?: server()
         val response = runCatching { ready.api.certUsage(ready.agentId, exclude.ifEmpty { null }) }.getOrNull()
             ?: return null
         return response.body()?.takeIf { response.isSuccessful }
