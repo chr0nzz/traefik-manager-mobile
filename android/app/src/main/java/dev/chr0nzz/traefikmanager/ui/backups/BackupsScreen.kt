@@ -110,6 +110,7 @@ fun BackupsScreen(
 
     restoreTarget?.let { entry ->
         TypedConfirmDialog(
+            item = entry,
             title = stringResource(R.string.common_restore_named_question, entry.name),
             consequence = stringResource(
                 when (entry.kind) {
@@ -146,6 +147,7 @@ fun BackupsScreen(
 
     restoreCommitTarget?.let { commit ->
         TypedConfirmDialog(
+            item = commit,
             title = stringResource(R.string.common_restore_named_question, commit.shaShort),
             consequence = stringResource(R.string.backups_restore_commit),
             actionLabel = stringResource(R.string.common_restore),

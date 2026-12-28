@@ -131,6 +131,7 @@ fun RoutesScreen(
 
     state.certOffer?.let { offer ->
         dev.chr0nzz.traefikmanager.ui.components.TypedConfirmDialog(
+            item = offer,
             title = pluralStringResource(R.plurals.routes_cert_offer_title, offer.certs.size, offer.certs.size),
             consequence = stringResource(
                 R.string.routes_cert_offer_body,
@@ -146,6 +147,7 @@ fun RoutesScreen(
 
     pendingDelete?.let { route ->
         ConfirmDeleteDialog(
+            item = route,
             routeName = route.name,
             place = route.place,
             onDismiss = { pendingDelete = null },

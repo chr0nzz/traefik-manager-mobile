@@ -92,12 +92,15 @@ class ScreenHost(saved: Map<String, List<Any?>> = emptyMap(), content: @Composab
 
     private fun clickable(node: SemanticsNode?): SemanticsNode? = when {
         node == null -> null
-        node.config.getOrNull(SemanticsActions.OnClick) != null -> node
+        node.config.getOrNull(SemanticsActions.OnClick) != null ->
+            node.takeIf { it.config.getOrNull(SemanticsProperties.Disabled) == null }
         else -> clickable(node.parent)
     }
 
+    fun canTap(text: String): Boolean = nodes().any { it.says(text) && clickable(it) != null }
+
     fun tap(text: String, last: Boolean = false) {
-        await("something to tap: $text") { nodes().any { it.says(text) && clickable(it) != null } }
+        await("something to tap: $text") { canTap(text) }
         val found = nodes().filter { it.says(text) }.mapNotNull(::clickable)
         val node = if (last) found.last() else found.first()
         node.config[SemanticsActions.OnClick].action?.invoke()

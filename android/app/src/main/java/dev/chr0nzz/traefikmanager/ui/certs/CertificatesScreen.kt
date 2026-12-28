@@ -137,6 +137,7 @@ fun CertificatesScreen(
     pendingRemoval?.let { rows ->
         val inUse = rows.count { state.verdict(it)?.unused != true }
         TypedConfirmDialog(
+            item = rows,
             title = if (rows.size == 1) {
                 stringResource(R.string.certs_remove_title_one, rows.first().main)
             } else {

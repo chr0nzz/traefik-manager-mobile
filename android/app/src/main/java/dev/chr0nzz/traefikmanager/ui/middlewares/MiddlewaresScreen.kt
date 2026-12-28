@@ -136,6 +136,7 @@ fun MiddlewaresScreen(
 
     pendingDelete?.let { middleware ->
         ConfirmDeleteDialog(
+            item = middleware,
             routeName = middleware.name,
             place = middleware.place,
             consequence = stringResource(R.string.middlewares_delete_consequence),
