@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.dashboard
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,6 +43,8 @@ class LauncherViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LauncherUiState())
+    private val writes = Mutex()
+    private var waiting = 0
     val state: StateFlow<LauncherUiState> = _state.asStateFlow()
 
     init {
@@ -85,35 +89,37 @@ class LauncherViewModel @Inject constructor(
         repository.setDensity(if (density == LauncherDensity.Icons) "icons" else "list")
     }
 
-    fun saveOverride(routeId: String, override: RouteOverride) = write(UiText.of(R.string.dashboard_saved_card)) {
-        repository.saveOverride(_state.value.snapshot, routeId, override)
+    fun saveOverride(routeId: String, override: RouteOverride) = write(UiText.of(R.string.dashboard_saved_card), closes = routeId) { shown ->
+        repository.saveOverride(shown, routeId, override)
     }
 
-    fun setHidden(routeId: String, hidden: Boolean) = write(UiText.of(if (hidden) R.string.dashboard_saved_hidden else R.string.dashboard_saved_shown)) {
-        repository.setHidden(_state.value.snapshot, routeId, hidden)
+    fun setHidden(routeId: String, hidden: Boolean) = write(UiText.of(if (hidden) R.string.dashboard_saved_hidden else R.string.dashboard_saved_shown), closes = routeId) { shown ->
+        repository.setHidden(shown, routeId, hidden)
     }
 
-    fun addGroup(name: String) = write(UiText.of(R.string.dashboard_saved_group_added)) {
-        repository.addGroup(_state.value.snapshot, name)
+    fun addGroup(name: String) = write(UiText.of(R.string.dashboard_saved_group_added)) { shown ->
+        repository.addGroup(shown, name)
     }
 
-    fun removeGroup(name: String) = write(UiText.of(R.string.dashboard_saved_group_removed)) {
-        repository.removeGroup(_state.value.snapshot, name)
+    fun removeGroup(name: String) = write(UiText.of(R.string.dashboard_saved_group_removed)) { shown ->
+        repository.removeGroup(shown, name)
     }
 
-    private fun write(success: UiText, block: suspend () -> Unit) {
-        if (_state.value.saving) return
+    private fun write(success: UiText, closes: String? = null, block: suspend (LauncherSnapshot) -> Unit) {
+        val shown = _state.value.snapshot
+        waiting++
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
-            val result = runCatching { block() }
+            val result = writes.withLock { runCatching { block(shown) } }
+            waiting--
             _state.update {
                 it.copy(
-                    saving = false,
-                    editing = null,
+                    saving = waiting > 0,
+                    editing = it.editing?.takeIf { app -> app.id != closes },
                     message = result.exceptionOrNull()?.let { UiText.failure(it, R.string.error_could_not_save_the_dashboard) } ?: success,
                 )
             }
-            load()
+            if (waiting == 0) load()
         }
     }
 }

@@ -30,6 +30,12 @@ class FakeManager(private val version: String?) {
 
     @Volatile
     var dashboard: MockResponse? = null
+
+    @Volatile
+    var dashboardStore: String? = null
+
+    @Volatile
+    var dashboardDelay = 0L
     var raw: (String) -> MockResponse = { ok("""{"ok":true}""") }
     val server = MockWebServer()
     val url: String get() = server.url("/").toString()
@@ -60,8 +66,17 @@ class FakeManager(private val version: String?) {
             path.endsWith("/raw") && request.method == "GET" ->
                 ok("""{"raw":"http: {}","configFile":"a.yml","proto":"http","fingerprints":{}}""")
             path.endsWith("/raw") -> raw(request.body.readUtf8())
-            path == "/api/dashboard/config" && request.method == "GET" -> dashboard?.clone() ?: ok("{}")
-            path == "/api/dashboard/config" -> ok("""{"ok":true}""").also { bodies += request.body.readUtf8() }
+            path == "/api/dashboard/config" && request.method == "GET" -> {
+                val now = dashboard?.clone() ?: ok(dashboardStore ?: "{}")
+                Thread.sleep(dashboardDelay)
+                now
+            }
+            path == "/api/dashboard/config" -> {
+                val body = request.body.readUtf8()
+                if (dashboardStore != null) dashboardStore = body
+                bodies += body
+                ok("""{"ok":true}""")
+            }
             else -> ok("{}")
         }
     }

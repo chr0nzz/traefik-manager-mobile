@@ -8,6 +8,8 @@ final class FakeManagerProtocol: URLProtocol {
     nonisolated(unsafe) static var routes: [(name: String, proto: String, enabled: Bool)] = []
     nonisolated(unsafe) static var middlewares: [(name: String, type: String)] = []
     nonisolated(unsafe) static var dashboard: (Int, String) = (200, "{}")
+    nonisolated(unsafe) static var dashboardDelay = 0.0
+    nonisolated(unsafe) static var keepsDashboard = false
     nonisolated(unsafe) static var writes: [(path: String, body: String)] = []
 
     static func reset() {
@@ -15,6 +17,8 @@ final class FakeManagerProtocol: URLProtocol {
         routes = []
         middlewares = []
         dashboard = (200, "{}")
+        dashboardDelay = 0
+        keepsDashboard = false
         writes = []
     }
 
@@ -48,9 +52,13 @@ final class FakeManagerProtocol: URLProtocol {
             answer = Self.version.map { (200, #"{"version":"\#($0)"}"#) } ?? (500, "{}")
         case "/api/dashboard/config" where get:
             answer = Self.dashboard
+        case "/api/dashboard/config":
+            if Self.keepsDashboard { Self.dashboard = (200, String(decoding: body, as: UTF8.self)) }
+            answer = (200, #"{"ok":true}"#)
         default:
             answer = (200, #"{"ok":true}"#)
         }
+        if path == "/api/dashboard/config", Self.dashboardDelay > 0 { Thread.sleep(forTimeInterval: Self.dashboardDelay) }
         let response = HTTPURLResponse(url: request.url!, statusCode: answer.0, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(answer.1.utf8))
@@ -58,6 +66,19 @@ final class FakeManagerProtocol: URLProtocol {
     }
 
     override func stopLoading() {}
+}
+
+private struct DetailHost: View {
+    @State var path: NavigationPath
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            Color.clear
+                .navigationTitle("root")
+                .navigationDestination(for: RouteKey.self) { RouteDetailView(routeKey: $0, message: .constant(nil)) }
+                .navigationDestination(for: MiddlewareKey.self) { MiddlewareDetailView(key: $0, usage: 0, message: .constant(nil)) }
+        }
+    }
 }
 
 @MainActor
@@ -186,6 +207,77 @@ final class ChosenItemTests: XCTestCase {
         XCTAssertEqual(sent.customGroups.map(\.name), ["Old", "Lab"])
         XCTAssertEqual(sent.routeOverrides["x"]?.group, "Old")
         XCTAssertEqual(store.config.groupOrder, ["Old"])
+    }
+
+    func testTwoQuickDashboardEditsBothSurvive() async throws {
+        FakeManagerProtocol.dashboard = (200, #"{"custom_groups":[{"name":"Old"}],"route_overrides":{}}"#)
+        FakeManagerProtocol.keepsDashboard = true
+        FakeManagerProtocol.dashboardDelay = 0.1
+        let live = service()
+        let store = LauncherStore()
+        async let one: Void = store.addGroup("One", service: live, routes: [])
+        async let two: Void = store.addGroup("Two", service: live, routes: [])
+        async let gone: Void = store.removeGroup("Old", service: live, routes: [])
+        async let hide: Void = store.setHidden(true, routeId: "a.yml::web", service: live, routes: [])
+        _ = try await (one, two, gone, hide)
+        let now = try JSONDecoder().decode(DashboardConfig.self, from: Data(FakeManagerProtocol.dashboard.1.utf8))
+        XCTAssertEqual(Set(now.customGroups.map(\.name)), ["One", "Two"])
+        XCTAssertEqual(now.routeOverrides["a.yml::web"]?.hidden, true)
+        XCTAssertEqual(store.config.customGroups.count, 2)
+        XCTAssertFalse(store.saving)
+    }
+
+    func testAFailedDashboardEditDoesNotStopTheNext() async throws {
+        let live = service()
+        let store = LauncherStore()
+        FakeManagerProtocol.dashboard = (500, "{}")
+        await refused("The dashboard settings could not be read") { try await store.addGroup("One", service: live, routes: []) }
+        FakeManagerProtocol.dashboard = (200, "{}")
+        try await store.addGroup("Two", service: live, routes: [])
+        XCTAssertEqual(store.config.customGroups.map(\.name), ["Two"])
+    }
+
+    func testNamesWithSpecialCharactersOpenTheRightRoute() async throws {
+        let names = ["50% off", "a/b c", "web@home", "x::y", "100%2Fz", "a?b#c&d=e"]
+        FakeManagerProtocol.routes = names.flatMap { [($0, "http", true), ($0, "tcp", true)] }
+        FakeManagerProtocol.middlewares = names.flatMap { [($0, "http"), ($0, "tcp")] }
+        let app = AppModel()
+        await app.routes.load(service: service(), cacheKey: nil)
+        XCTAssertEqual(app.routes.routes.count, names.count * 2)
+        for route in app.routes.routes {
+            let shown = try XCTUnwrap(app.routes.routes.chosen(route.key))
+            XCTAssertEqual([shown.name, shown.protocol], [route.name, route.protocol])
+        }
+        let all = app.routes.snapshot?.middlewares ?? []
+        for middleware in all {
+            let shown = try XCTUnwrap(all.chosen(middleware.key))
+            XCTAssertEqual([shown.name, shown.type], [middleware.name, middleware.type])
+        }
+        for name in names {
+            let route = try XCTUnwrap(app.routes.routes.first { $0.name == name && $0.protocol == "tcp" })
+            let middleware = try XCTUnwrap(all.first { $0.name == name && $0.type == "tcp" })
+            for path in [NavigationPath([route.key]), NavigationPath([middleware.key])] {
+                let title = try await openedTitle(path, app: app)
+                XCTAssertEqual(title, name)
+            }
+        }
+    }
+
+    private func openedTitle(_ path: NavigationPath, app: AppModel) async throws -> String? {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIHostingController(rootView: DetailHost(path: path).environment(app))
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        for _ in 0..<60 {
+            if let title = bar(in: window)?.topItem?.title, title != "root" { return title }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        return nil
+    }
+
+    private func bar(in view: UIView) -> UINavigationBar? {
+        (view as? UINavigationBar) ?? view.subviews.lazy.compactMap { self.bar(in: $0) }.first
     }
 
     func testASecondRawSaveWhileOneRunsDoesNothing() async throws {

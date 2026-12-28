@@ -16,9 +16,11 @@ final class LauncherStore {
     private(set) var hidden: [LauncherApp] = []
     private(set) var config = DashboardConfig()
     private(set) var density: LauncherDensity = .list
-    private(set) var saving = false
-
+    private var waiting = 0
+    private var lastSave: Task<Void, Error>?
     private var generation = 0
+
+    var saving: Bool { waiting > 0 }
 
     func reset() {
         generation += 1
@@ -101,10 +103,23 @@ final class LauncherStore {
         _ = try? await service.saveUIPrefs(prefs)
     }
 
-    private func save(service: TMService, routes: [Route], change: (inout DashboardConfig) -> Void) async throws {
-        saving = true
-        defer { saving = false }
+    private func save(service: TMService, routes: [Route], change: @escaping (inout DashboardConfig) -> Void) async throws {
         let started = generation
+        let before = lastSave
+        let turn = Task {
+            _ = await before?.result
+            try await write(service: service, routes: routes, started: started, change: change)
+        }
+        lastSave = turn
+        waiting += 1
+        defer { waiting -= 1 }
+        try await turn.value
+    }
+
+    private func write(
+        service: TMService, routes: [Route], started: Int, change: (inout DashboardConfig) -> Void
+    ) async throws {
+        guard generation == started else { throw ServerRules.serverChanged }
         guard let saved = try? await service.dashboardConfig(), saved.readWhole else {
             throw APIError.server(String(localized: "The dashboard settings could not be read from the server, so nothing was saved. Refresh and try again."))
         }

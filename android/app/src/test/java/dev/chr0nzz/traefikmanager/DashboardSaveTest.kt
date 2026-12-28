@@ -82,6 +82,22 @@ class DashboardSaveTest {
     }
 
     @Test
+    fun `two quick edits both survive`() = runBlocking {
+        manager.dashboardStore = """{"custom_groups":[{"name":"Old"}],"route_overrides":{}}"""
+        manager.dashboardDelay = 150
+        val model = model()
+        model.addGroup("One")
+        model.addGroup("Two")
+        model.removeGroup("Old")
+        model.setHidden("a.yml::web", true)
+        withTimeout(10_000) { while (manager.bodies.size < 4) delay(10) }
+        model.idle()
+        val now = AppModule.provideJson().decodeFromString<DashboardConfig>(manager.dashboardStore.orEmpty())
+        assertEquals(listOf("One", "Two"), now.customGroups.map { it.name })
+        assertEquals(true, now.routeOverrides["a.yml::web"]?.hidden)
+    }
+
+    @Test
     fun `a strange group order does not hide the groups`() {
         val json = AppModule.provideJson()
         mapOf(

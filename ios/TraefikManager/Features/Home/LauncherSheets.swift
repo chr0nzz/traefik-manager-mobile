@@ -169,9 +169,9 @@ struct DashboardSettingsSheet: View {
                         Text(group.name)
                     }
                     .onDelete { offsets in
-                        for index in offsets {
+                        for name in offsets.map({ store.config.customGroups[$0].name }) {
                             run(String(localized: "Group removed")) { service, routes in
-                                try await store.removeGroup(store.config.customGroups[index].name, service: service, routes: routes)
+                                try await store.removeGroup(name, service: service, routes: routes)
                             }
                         }
                     }
