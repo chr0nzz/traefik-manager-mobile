@@ -133,7 +133,7 @@ struct RoutesView: View {
             } description: {
                 Text(error)
             } actions: {
-                Button("Retry") { Task { await app.refreshRoutes() } }.buttonStyle(.borderedProminent)
+                Button("Retry") { Task { await app.refreshRoutes() } }.prominentButton()
             }
         } else if visible.isEmpty {
             ContentUnavailableView {
@@ -261,7 +261,7 @@ struct RouteCard: View {
 
             let hosts = route.hosts
             if let first = hosts.first {
-                valueRow("globe", first, Palette.blue, extra: hosts.count > 1 ? "+\(hosts.count - 1)" : nil)
+                valueRow("globe", first, Palette.accent, extra: hosts.count > 1 ? "+\(hosts.count - 1)" : nil)
             } else if !route.rule.isEmpty {
                 valueRow("globe", route.rule, Palette.muted)
             }

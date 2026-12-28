@@ -110,7 +110,7 @@ struct PluginsView: View {
             } description: {
                 Text(loadError)
             } actions: {
-                Button("Retry") { Task { await load() } }.buttonStyle(.borderedProminent)
+                Button("Retry") { Task { await load() } }.prominentButton()
             }
         } else if plugins.isEmpty {
             ContentUnavailableView {
@@ -118,7 +118,7 @@ struct PluginsView: View {
             } description: {
                 Text(serverError ?? String(localized: "Plugins are declared under experimental.plugins in the Traefik static config."))
             } actions: {
-                if canManage { Button("Add a plugin") { installing = true }.buttonStyle(.borderedProminent) }
+                if canManage { Button("Add a plugin") { installing = true }.prominentButton() }
             }
         } else {
             List {
@@ -259,16 +259,16 @@ private struct PluginCard: View {
             HStack(spacing: Spacing.sm) {
                 Image(systemName: "puzzlepiece.extension")
                     .font(.system(size: 15))
-                    .foregroundStyle(Palette.blue)
+                    .foregroundStyle(Palette.accent)
                     .frame(width: 32, height: 32)
-                    .background(Palette.blue.opacity(0.12), in: RoundedRectangle(cornerRadius: Radius.sm))
+                    .background(Palette.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: Radius.sm))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(plugin.name).font(.subheadline.weight(.semibold)).lineLimit(2)
                     Text(plugin.displayModule).font(.caption2.monospaced()).foregroundStyle(Palette.muted).lineLimit(1).truncationMode(.middle)
                 }
                 Spacer(minLength: 0)
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text(plugin.displayVersion).font(.caption2.monospaced()).foregroundStyle(Palette.blue)
+                    Text(plugin.displayVersion).font(.caption2.monospaced()).foregroundStyle(Palette.accent)
                     if let latest {
                         Text("\(latest) available").font(.caption2).foregroundStyle(Palette.yellow)
                     }
@@ -313,7 +313,7 @@ struct RestartNotice: View {
                 Button(action: onRestart) {
                     if busy { ProgressView().controlSize(.small) } else { Label("Restart now", systemImage: "arrow.clockwise.circle") }
                 }
-                .buttonStyle(.borderedProminent)
+                .prominentButton()
                 .disabled(busy)
                 if let onDismiss { Button("Later", action: onDismiss).buttonStyle(.borderless) }
             }

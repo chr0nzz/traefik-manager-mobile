@@ -251,7 +251,7 @@ private fun SettingsRow(entry: SettingsEntry, onClick: () -> Unit) {
         Icon(
             imageVector = entry.icon,
             contentDescription = null,
-            tint = palette.blue,
+            tint = palette.accent,
             modifier = Modifier.size(20.dp),
         )
         Column(modifier = Modifier.weight(1f)) {

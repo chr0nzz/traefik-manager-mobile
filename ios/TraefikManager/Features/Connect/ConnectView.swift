@@ -21,7 +21,7 @@ struct ConnectView: View {
                     .frame(width: 64, height: 64)
                     .accessibilityHidden(true)
 
-                (Text("Traefik ") + Text("Manager").foregroundStyle(Palette.blue))
+                (Text("Traefik ") + Text("Manager").foregroundStyle(Palette.accent))
                     .font(.largeTitle.weight(.semibold))
 
                 Text("Connect to your instance")
@@ -80,14 +80,14 @@ struct ConnectView: View {
                 Button(action: connect) {
                     Group {
                         if connecting {
-                            ProgressView().tint(.white)
+                            ProgressView().tint(Palette.onAccent)
                         } else {
                             Text("Connect")
                         }
                     }
                     .frame(maxWidth: .infinity, minHeight: 28)
                 }
-                .buttonStyle(.borderedProminent)
+                .prominentButton()
                 .controlSize(.large)
                 .disabled(connecting)
 

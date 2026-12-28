@@ -95,7 +95,7 @@ fun RouteCard(
             ValueRow(
                 icon = Icons.Outlined.Language,
                 value = hosts.first(),
-                color = palette.blue,
+                color = palette.accent,
                 extra = if (hosts.size > 1) "+${hosts.size - 1}" else null,
             )
         } else if (route.rule.isNotEmpty()) {

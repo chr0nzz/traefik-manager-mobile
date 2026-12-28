@@ -513,7 +513,7 @@ private fun ChannelRow(
                         Text(
                             text = stringResource(R.string.channels_this_device),
                             style = MaterialTheme.typography.labelSmall,
-                            color = palette.blue,
+                            color = palette.accent,
                             maxLines = 1,
                             softWrap = false,
                         )

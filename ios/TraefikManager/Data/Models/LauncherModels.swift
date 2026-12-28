@@ -58,9 +58,10 @@ struct UIPrefsResponse: Decodable, Sendable {
     var ok = true
     var uiPrefs = UIPrefs()
     var logLineSteps: [Int] = []
+    var accent: JSONValue?
 
     private enum CodingKeys: String, CodingKey {
-        case ok
+        case ok, accent
         case uiPrefs = "ui_prefs"
         case logLineSteps = "log_line_steps"
     }
@@ -70,6 +71,7 @@ struct UIPrefsResponse: Decodable, Sendable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         ok = c.value(.ok, default: true)
+        accent = c.optional(.accent)
         uiPrefs = c.value(.uiPrefs, default: UIPrefs())
         logLineSteps = c.value(.logLineSteps, default: [])
     }

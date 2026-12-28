@@ -100,7 +100,7 @@ struct CertificatesView: View {
             } description: {
                 Text(loadError)
             } actions: {
-                Button("Retry") { Task { await load() } }.buttonStyle(.borderedProminent)
+                Button("Retry") { Task { await load() } }.prominentButton()
             }
         } else if certs.isEmpty {
             ContentUnavailableView {
@@ -273,7 +273,7 @@ private struct CertCard: View {
                     }
                     .font(.caption2)
                     .buttonStyle(.plain)
-                    .foregroundStyle(Palette.blue)
+                    .foregroundStyle(Palette.accent)
                 }
             }
             Divider().overlay(Palette.border).padding(.top, Spacing.xs)

@@ -338,7 +338,7 @@ fun ServersScreen(
                             Text(
                                 text = "active",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = palette.blue,
+                                color = palette.accent,
                             )
                         }
                     }

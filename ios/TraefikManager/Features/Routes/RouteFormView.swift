@@ -342,7 +342,7 @@ struct RouteFormView: View {
                             HStack {
                                 Text(name).font(.body.monospaced()).foregroundStyle(Palette.text).lineLimit(1)
                                 Spacer()
-                                Image(systemName: "plus.circle").foregroundStyle(Palette.blue)
+                                Image(systemName: "plus.circle").foregroundStyle(Palette.accent)
                             }
                         }
                     }
@@ -741,7 +741,7 @@ struct ConfigFilePicker: View {
                                 }
                                 Spacer()
                                 if file.label == selected {
-                                    Image(systemName: "checkmark").foregroundStyle(Palette.blue)
+                                    Image(systemName: "checkmark").foregroundStyle(Palette.accent)
                                 }
                             }
                         }
@@ -778,8 +778,8 @@ private struct DomainChip: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .foregroundStyle(selected ? Palette.onSecondaryContainer : Palette.text)
-            .background(selected ? Palette.secondaryContainer : Color.clear, in: Capsule())
+            .foregroundStyle(selected ? Palette.onSelected : Palette.text)
+            .background(selected ? Palette.selected : Color.clear, in: Capsule())
             .overlay(Capsule().strokeBorder(selected ? Color.clear : Palette.border))
         }
         .buttonStyle(.plain)

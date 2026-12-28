@@ -2,6 +2,7 @@ package dev.chr0nzz.traefikmanager.data.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 @Serializable
 data class UiPrefs(
@@ -19,6 +20,7 @@ data class UiPrefsResponse(
     val ok: Boolean = true,
     @SerialName("ui_prefs") val uiPrefs: UiPrefs = UiPrefs(),
     @SerialName("log_line_steps") val logLineSteps: List<Int> = emptyList(),
+    val accent: JsonElement? = null,
 )
 
 @Serializable

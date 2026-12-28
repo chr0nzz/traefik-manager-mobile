@@ -131,7 +131,7 @@ struct DiagnosticsView: View {
                 ContentUnavailableView {
                     Label("Diagnostic unavailable", systemImage: "stethoscope")
                 } description: { Text(error) } actions: {
-                    Button("Retry") { Task { await load() } }.buttonStyle(.borderedProminent)
+                    Button("Retry") { Task { await load() } }.prominentButton()
                 }
             } else if let diagnostic {
                 ScrollView {

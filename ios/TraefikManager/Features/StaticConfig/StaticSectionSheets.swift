@@ -97,7 +97,7 @@ struct FormToggle: View {
                 }
             }
         }
-        .tint(danger ? Palette.red : nil)
+        .tint(danger ? Palette.red : AccentTheme.shared.tint)
     }
 }
 

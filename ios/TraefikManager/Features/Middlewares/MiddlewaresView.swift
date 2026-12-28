@@ -106,7 +106,7 @@ struct MiddlewaresView: View {
             } description: {
                 Text(error)
             } actions: {
-                Button("Retry") { Task { await app.refreshRoutes() } }.buttonStyle(.borderedProminent)
+                Button("Retry") { Task { await app.refreshRoutes() } }.prominentButton()
             }
         } else if visible.isEmpty {
             ContentUnavailableView {

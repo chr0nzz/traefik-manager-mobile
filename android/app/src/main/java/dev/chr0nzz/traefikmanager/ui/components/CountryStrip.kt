@@ -70,7 +70,7 @@ fun CountryStrip(
                 Text(
                     text = country.name,
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (active) palette.blue else MaterialTheme.colorScheme.onSurface,
+                    color = if (active) palette.accent else MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),

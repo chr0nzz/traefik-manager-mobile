@@ -105,7 +105,7 @@ fun RouteMapScreen(
                                     .padding(top = 10.dp, end = 10.dp)
                                     .size(7.dp)
                                     .clip(CircleShape)
-                                    .background(palette.blue),
+                                    .background(palette.accent),
                             )
                         }
                         RouteMapFilterMenu(
@@ -303,7 +303,7 @@ private fun RouteMapFilterMenu(
         if (state.filtered) {
             HorizontalDivider()
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.common_clear_filters), color = palette.blue) },
+                text = { Text(stringResource(R.string.common_clear_filters), color = palette.accent) },
                 onClick = {
                     onClear()
                     onDismiss()

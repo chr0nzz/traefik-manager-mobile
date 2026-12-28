@@ -317,7 +317,7 @@ private struct TemplatePicker: View {
                     if let subtitle { Text(subtitle).font(.caption).foregroundStyle(Palette.muted) }
                 }
                 Spacer()
-                if id == selected { Image(systemName: "checkmark").foregroundStyle(Palette.blue) }
+                if id == selected { Image(systemName: "checkmark").foregroundStyle(Palette.accent) }
             }
         }
     }

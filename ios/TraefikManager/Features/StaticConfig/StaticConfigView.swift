@@ -88,7 +88,7 @@ struct StaticConfigView: View {
             } description: {
                 Text(error)
             } actions: {
-                Button("Retry") { Task { await reload() } }.buttonStyle(.borderedProminent)
+                Button("Retry") { Task { await reload() } }.prominentButton()
             }
         } else {
             VStack(spacing: 0) {
@@ -113,7 +113,7 @@ struct StaticConfigView: View {
             Card(accent: Palette.yellow, spacing: Spacing.xs) {
                 Text("Unsaved changes - nothing is written until you save.").font(.footnote)
                 HStack(spacing: Spacing.sm) {
-                    Button("Save") { Task { await save() } }.buttonStyle(.borderedProminent).disabled(model.saving)
+                    Button("Save") { Task { await save() } }.prominentButton().disabled(model.saving)
                     Button("Discard") { confirmDiscard = true }.buttonStyle(.borderless)
                 }
                 .font(.footnote)

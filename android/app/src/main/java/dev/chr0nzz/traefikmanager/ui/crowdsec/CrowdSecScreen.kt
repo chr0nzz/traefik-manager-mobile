@@ -1076,7 +1076,7 @@ private fun EvidenceValue(
 private fun DecisionRow(decision: CsDecision, onDelete: () -> Unit) {
     val palette = LocalTmPalette.current
 
-    TmCard(accentColor = if (decision.own) palette.blue else palette.muted) {
+    TmCard(accentColor = if (decision.own) palette.accent else palette.muted) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(TmSpacing.sm),
@@ -1380,7 +1380,7 @@ private fun FilterBar(
             Text(
                 text = stringResource(R.string.crowdsec_clear_all),
                 style = MaterialTheme.typography.labelSmall,
-                color = palette.blue,
+                color = palette.accent,
                 modifier = Modifier
                     .clip(RoundedCornerShape(4.dp))
                     .clickable { onClear() }

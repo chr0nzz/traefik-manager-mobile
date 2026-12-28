@@ -32,7 +32,7 @@ struct HomeView: View {
                     Text(error)
                 } actions: {
                     Button("Retry") { Task { await app.refreshDashboard() } }
-                        .buttonStyle(.borderedProminent)
+                        .prominentButton()
                 }
             } else {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -230,11 +230,11 @@ private struct PqDashCard: View {
                     Button { onPick(step) } label: {
                         Text(step.fmt)
                             .fontWeight(.bold)
-                            .foregroundStyle(active ? Palette.blue : Palette.text)
+                            .foregroundStyle(active ? Palette.accent : Palette.text)
                             .font(.caption2.monospaced())
                             .padding(.horizontal, Spacing.sm)
                             .padding(.vertical, 3)
-                            .background(active ? Palette.blue.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: Radius.sm))
+                            .background(active ? Palette.accent.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: Radius.sm))
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(active ? .isSelected : [])
@@ -249,11 +249,11 @@ private struct DemoBanner: View {
     var body: some View {
         Label("Demo mode — nothing you change is saved", systemImage: "play.rectangle")
             .font(.footnote.weight(.medium))
-            .foregroundStyle(Palette.onSecondaryContainer)
+            .foregroundStyle(Palette.onSelected)
             .padding(.horizontal, Spacing.md)
             .padding(.vertical, Spacing.sm)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.secondaryContainer, in: RoundedRectangle(cornerRadius: Radius.md))
+            .background(Palette.selected, in: RoundedRectangle(cornerRadius: Radius.md))
     }
 }
 
@@ -330,21 +330,21 @@ struct ProviderChips: View {
         let isActive = provider.name == active
         let tint: Color = provider.worst == .error ? Palette.red
             : provider.worst == .warn ? Palette.yellow
-            : isActive ? Palette.blue : Palette.muted
+            : isActive ? Palette.accent : Palette.muted
         let label = HStack(spacing: 4) {
             Image(systemName: Self.icon(for: provider.name))
                 .font(.system(size: 11))
                 .foregroundStyle(tint)
             Text(provider.name)
-                .foregroundStyle(isActive ? Palette.blue : Palette.muted)
+                .foregroundStyle(isActive ? Palette.accent : Palette.muted)
             Text(provider.count.fmt)
                 .fontWeight(.bold)
-                .foregroundStyle(isActive ? Palette.blue : Palette.text)
+                .foregroundStyle(isActive ? Palette.accent : Palette.text)
         }
         .font(.caption2.monospaced())
         .padding(.horizontal, Spacing.sm)
         .padding(.vertical, 3)
-        .background(isActive ? Palette.blue.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: Radius.sm))
+        .background(isActive ? Palette.accent.opacity(0.14) : .clear, in: RoundedRectangle(cornerRadius: Radius.sm))
 
         if let onSelect {
             Button { onSelect(provider.name) } label: { label }

@@ -90,7 +90,7 @@ struct ServicesView: View {
             } description: {
                 Text(error)
             } actions: {
-                Button("Retry") { Task { await app.refreshServices() } }.buttonStyle(.borderedProminent)
+                Button("Retry") { Task { await app.refreshServices() } }.prominentButton()
             }
         } else if !store.reachable {
             ContentUnavailableView(
@@ -218,7 +218,7 @@ struct ServiceCard: View {
                 Text(row.shortName).font(.subheadline.weight(.semibold)).lineLimit(1)
                 Spacer(minLength: 0)
                 if row.owned {
-                    Image(systemName: "link").font(.system(size: 11)).foregroundStyle(Palette.blue)
+                    Image(systemName: "link").font(.system(size: 11)).foregroundStyle(Palette.accent)
                 }
                 Text(row.kindLabel).font(.caption2.monospaced()).foregroundStyle(Palette.purple)
             }

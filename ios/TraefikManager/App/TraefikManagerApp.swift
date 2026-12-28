@@ -12,6 +12,7 @@ struct TraefikManagerApp: App {
                 RootView()
             }
             .environment(app)
+            .tint(AccentTheme.shared.tint)
             .environment(\.locale, NumberFormat.locale)
             .preferredColorScheme(themeMode.colorScheme)
             // Launcher widget tiles on iOS 17 can only open this app; pass the app's page on to the browser.
@@ -23,6 +24,7 @@ struct TraefikManagerApp: App {
         .onChange(of: scenePhase) { _, phase in
             switch phase {
             case .active:
+                Task { await app.refreshAccent() }
                 Task { await WidgetPublisher.publish(connection: app.connection) }
             case .background:
                 BackgroundRefresh.schedule()

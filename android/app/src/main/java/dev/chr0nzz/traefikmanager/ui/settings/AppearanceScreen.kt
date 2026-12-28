@@ -358,7 +358,7 @@ private fun LanguageSheet(
                             Icon(
                                 imageVector = Icons.Outlined.Check,
                                 contentDescription = null,
-                                tint = palette.blue,
+                                tint = palette.accent,
                                 modifier = Modifier.size(16.dp),
                             )
                         }

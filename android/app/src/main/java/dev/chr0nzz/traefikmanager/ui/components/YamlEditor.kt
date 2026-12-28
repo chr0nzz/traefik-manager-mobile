@@ -204,7 +204,7 @@ fun YamlEditor(
             state = state,
             readOnly = readOnly,
             textStyle = style,
-            cursorBrush = SolidColor(palette.blue),
+            cursorBrush = SolidColor(palette.accent),
             lineLimits = TextFieldLineLimits.MultiLine(),
             scrollState = verticalScroll,
             outputTransformation = OutputTransformation {

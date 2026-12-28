@@ -262,7 +262,7 @@ private fun MiddlewareFormBody(
                     Icon(
                         imageVector = Icons.Outlined.Style,
                         contentDescription = null,
-                        tint = palette.blue,
+                        tint = palette.accent,
                         modifier = Modifier.size(18.dp),
                     )
                     Text(

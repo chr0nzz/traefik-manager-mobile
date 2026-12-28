@@ -3,24 +3,36 @@ import UIKit
 
 /// Brand palette shared with the Android app (`Palette.kt`), resolving light/dark automatically.
 enum Palette {
-    static let bg = dynamic(light: 0xF6F8FA, dark: 0x0D1117)
-    static let card = dynamic(light: 0xFFFFFF, dark: 0x161B22)
-    static let border = dynamic(light: 0xD0D7DE, dark: 0x30363D)
-    static let text = dynamic(light: 0x1F2328, dark: 0xE6EDF3)
-    static let muted = dynamic(light: 0x636E7B, dark: 0x7D8590)
-    static let blue = dynamic(light: 0x0969DA, dark: 0x24A1DE)
-    static let green = dynamic(light: 0x1A7F37, dark: 0x22C55E)
-    static let yellow = dynamic(light: 0x9A6700, dark: 0xF59E0B)
-    static let red = dynamic(light: 0xCF222E, dark: 0xEF4444)
-    static let orange = dynamic(light: 0xBC4C00, dark: 0xF0883E)
-    static let purple = dynamic(light: 0x8250DF, dark: 0xA371F7)
-    static let teal = dynamic(light: 0x0E7069, dark: 0x1ABC9C)
-    static let secondaryContainer = dynamic(light: 0xCCE5F6, dark: 0x1C3A50)
-    static let onSecondaryContainer = dynamic(light: 0x003A57, dark: 0x9ECFEF)
+    struct Pair: Hashable, Sendable {
+        var light: UInt32
+        var dark: UInt32
+    }
 
-    private static func dynamic(light: UInt32, dark: UInt32) -> Color {
+    static let bgHex = Pair(light: 0xF6F8FA, dark: 0x0D1117)
+    static let cardHex = Pair(light: 0xFFFFFF, dark: 0x161B22)
+    static let textHex = Pair(light: 0x1F2328, dark: 0xE6EDF3)
+    static let blueHex = Pair(light: 0x0969DA, dark: 0x24A1DE)
+    static let secondaryContainerHex = Pair(light: 0xCCE5F6, dark: 0x1C3A50)
+    static let onSecondaryContainerHex = Pair(light: 0x003A57, dark: 0x9ECFEF)
+
+    static let bg = color(bgHex)
+    static let card = color(cardHex)
+    static let border = color(Pair(light: 0xD0D7DE, dark: 0x30363D))
+    static let text = color(textHex)
+    static let muted = color(Pair(light: 0x636E7B, dark: 0x7D8590))
+    static let blue = color(blueHex)
+    static let green = color(Pair(light: 0x1A7F37, dark: 0x22C55E))
+    static let yellow = color(Pair(light: 0x9A6700, dark: 0xF59E0B))
+    static let red = color(Pair(light: 0xCF222E, dark: 0xEF4444))
+    static let orange = color(Pair(light: 0xBC4C00, dark: 0xF0883E))
+    static let purple = color(Pair(light: 0x8250DF, dark: 0xA371F7))
+    static let teal = color(Pair(light: 0x0E7069, dark: 0x1ABC9C))
+    static let secondaryContainer = color(secondaryContainerHex)
+    static let onSecondaryContainer = color(onSecondaryContainerHex)
+
+    static func color(_ pair: Pair) -> Color {
         Color(UIColor { traits in
-            UIColor(hex: traits.userInterfaceStyle == .dark ? dark : light)
+            UIColor(hex: traits.userInterfaceStyle == .dark ? pair.dark : pair.light)
         })
     }
 }

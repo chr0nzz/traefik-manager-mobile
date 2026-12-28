@@ -119,7 +119,7 @@ struct ServersSettingsView: View {
                 }
                 Spacer()
                 if entry.agentId == app.activeAgentId {
-                    Text("active").font(.caption2.weight(.semibold)).foregroundStyle(Palette.blue)
+                    Text("active").font(.caption2.weight(.semibold)).foregroundStyle(Palette.accent)
                 }
             }
             HStack(spacing: Spacing.lg) {

@@ -105,7 +105,7 @@ fun ProviderTopBar(
                             .padding(top = 10.dp, end = 10.dp)
                             .size(7.dp)
                             .clip(CircleShape)
-                            .background(palette.blue),
+                            .background(palette.accent),
                     )
                 }
                 FilterMenu(

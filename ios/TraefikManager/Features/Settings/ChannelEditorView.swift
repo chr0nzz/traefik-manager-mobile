@@ -174,8 +174,8 @@ struct ChannelEditorView: View {
                 .font(.caption)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
-                .foregroundStyle(selected ? Color.white : Palette.text)
-                .background(selected ? Palette.blue : Palette.card, in: Capsule())
+                .foregroundStyle(selected ? Palette.onAccent : Palette.text)
+                .background(selected ? Palette.accent : Palette.card, in: Capsule())
                 .overlay(Capsule().strokeBorder(selected ? Color.clear : Palette.border))
         }
         .buttonStyle(.plain)

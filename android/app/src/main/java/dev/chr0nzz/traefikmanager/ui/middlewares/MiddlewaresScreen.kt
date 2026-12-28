@@ -382,7 +382,7 @@ private fun MiddlewaresTopBar(
                             .padding(top = 10.dp, end = 10.dp)
                             .size(7.dp)
                             .clip(CircleShape)
-                            .background(palette.blue),
+                            .background(palette.accent),
                     )
                 }
                 DropdownMenu(
@@ -409,7 +409,7 @@ private fun MiddlewaresTopBar(
                                 filterMenuOpen = false
                             },
                             trailingIcon = if (option == filter) {
-                                { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.blue) }
+                                { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.accent) }
                             } else {
                                 null
                             },

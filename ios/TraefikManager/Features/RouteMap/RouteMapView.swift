@@ -73,7 +73,7 @@ struct RouteMapView: View {
             } description: {
                 Text(error)
             } actions: {
-                Button("Retry") { Task { await app.refreshRoutes() } }.buttonStyle(.borderedProminent)
+                Button("Retry") { Task { await app.refreshRoutes() } }.prominentButton()
             }
         } else if graph.nodes.isEmpty {
             ContentUnavailableView {
@@ -497,7 +497,7 @@ private struct NodeSheet: View {
                         Button { onEdit(route.id) } label: {
                             Text("Edit route").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .prominentButton()
                     }
                 }
                 .padding(Spacing.lg)

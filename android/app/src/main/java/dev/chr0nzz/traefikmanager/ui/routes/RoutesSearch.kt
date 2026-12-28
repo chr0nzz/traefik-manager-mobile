@@ -105,7 +105,7 @@ fun RoutesTopBar(
                             .padding(top = 10.dp, end = 10.dp)
                             .size(7.dp)
                             .clip(CircleShape)
-                            .background(palette.blue),
+                            .background(palette.accent),
                     )
                 }
                 FilterMenu(
@@ -215,7 +215,7 @@ fun FilterMenu(
                     onDismiss()
                 },
                 trailingIcon = if (option == protocol) {
-                    { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.blue) }
+                    { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.accent) }
                 } else {
                     null
                 },
@@ -237,7 +237,7 @@ fun FilterMenu(
                     onDismiss()
                 },
                 trailingIcon = if (option == status) {
-                    { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.blue) }
+                    { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.accent) }
                 } else {
                     null
                 },

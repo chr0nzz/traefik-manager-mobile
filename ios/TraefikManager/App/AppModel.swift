@@ -62,6 +62,18 @@ final class AppModel {
 
     private func claimSnapshots() {
         SnapshotStore.claim(connection.flatMap { $0.demo ? nil : $0.baseURL })
+        AccentTheme.shared.restore(key: accentKey)
+    }
+
+    private var accentKey: String? {
+        guard let connection, !connection.demo else { return nil }
+        return SnapshotStore.key(baseURL: connection.baseURL, agentId: nil)
+    }
+
+    func refreshAccent() async {
+        guard let hostService else { return }
+        let key = accentKey
+        await AccentTheme.shared.refresh(service: hostService, key: key) { accentKey == key }
     }
 
     // MARK: - Service
@@ -174,6 +186,7 @@ final class AppModel {
     func refresh() async {
         guard let hostService else { return }
         prefetchLauncher()
+        Task { await refreshAccent() }
         async let fetchedSettings = try? hostService.settings()
         async let fetchedServers = ServersRepository.servers(using: hostService)
         let (newSettings, newServers) = await (fetchedSettings, fetchedServers)
@@ -244,6 +257,7 @@ final class AppModel {
         WidgetPublisher.clear()
         activeAgentId = nil
         connection = nil
+        AccentTheme.shared.restore(key: nil)
         servers = []
         settings = nil
         generation += 1

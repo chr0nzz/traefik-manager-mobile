@@ -251,7 +251,7 @@ private fun ProviderRouteCard(route: ProviderRoute, onClick: () -> Unit, modifie
 
         val host = route.plainHost
         if (host != null) {
-            ValueRow(icon = Icons.Outlined.Language, value = host, color = palette.blue)
+            ValueRow(icon = Icons.Outlined.Language, value = host, color = palette.accent)
         } else if (route.rule.isNotEmpty()) {
             ValueRow(icon = Icons.Outlined.Language, value = route.rule, color = palette.muted)
         }

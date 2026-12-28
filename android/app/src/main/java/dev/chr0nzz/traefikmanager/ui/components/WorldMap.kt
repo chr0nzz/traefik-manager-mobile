@@ -108,7 +108,7 @@ fun WorldMap(
                     if (shape.code == selected) {
                         drawPath(
                             path = shape.path,
-                            color = palette.blue,
+                            color = palette.accent,
                             style = Stroke(width = 2f / factor),
                         )
                     }

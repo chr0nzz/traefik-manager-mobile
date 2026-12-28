@@ -469,7 +469,7 @@ private struct FlowBox: View {
         VStack(spacing: 2) {
             Text(label.uppercased())
                 .font(.caption2.monospaced())
-                .foregroundStyle(highlighted ? Palette.blue : Palette.muted)
+                .foregroundStyle(highlighted ? Palette.accent : Palette.muted)
                 .lineLimit(1)
             Text(title)
                 .font(.subheadline)
@@ -494,8 +494,8 @@ private struct FlowBox: View {
         .padding(.vertical, Spacing.sm)
         .padding(.horizontal, Spacing.xs)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(highlighted ? Palette.blue.opacity(0.08) : Palette.card, in: shape)
-        .overlay(shape.strokeBorder(highlighted ? Palette.blue : Palette.border, lineWidth: 1))
+        .background(highlighted ? Palette.accent.opacity(0.08) : Palette.card, in: shape)
+        .overlay(shape.strokeBorder(highlighted ? Palette.accent : Palette.border, lineWidth: 1))
     }
 }
 
