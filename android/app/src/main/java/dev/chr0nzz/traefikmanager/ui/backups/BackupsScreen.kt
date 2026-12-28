@@ -98,7 +98,7 @@ fun BackupsScreen(
     var restoreTarget by remember(state.server?.place) { mutableStateOf<BackupEntry?>(null) }
     var deleteTarget by remember(state.server?.place) { mutableStateOf<BackupEntry?>(null) }
     var restoreCommitTarget by remember(state.server?.place) { mutableStateOf<GitCommit?>(null) }
-    var pushOpen by remember(state.server?.place) { mutableStateOf(false) }
+    var pushOpen by rememberSaveable(state.server?.place) { mutableStateOf(false) }
 
     LaunchedEffect(state.message) {
         val message = state.message ?: return@LaunchedEffect

@@ -148,8 +148,8 @@ fun CrowdSecScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
-    var addSheetFor by remember(state.server?.place) { mutableStateOf<String?>(null) }
-    var addSheetOpen by remember(state.server?.place) { mutableStateOf(false) }
+    var addSheetFor by rememberSaveable(state.server?.place) { mutableStateOf<String?>(null) }
+    var addSheetOpen by rememberSaveable(state.server?.place) { mutableStateOf(false) }
     var pendingDelete by remember(state.server?.place) { mutableStateOf<CsDecision?>(null) }
 
     LaunchedEffect(viewModel.queryState) {
