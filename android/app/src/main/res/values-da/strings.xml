@@ -2325,4 +2325,25 @@
     <string name="routemap_pq">post-kvante</string>
     <string name="logs_facet_pq">nøgleudveksling</string>
     <string name="pq_log_lines">Loglinjer</string>
+    <string name="routes_raw_shared_title">Gem ændringer i delte definitioner?</string>
+    <string name="routes_raw_shared_body">Andre ruter bruger også disse, så hvis du gemmer, ændres de for alle ruter, der bruger dem. Annuller for at gå tilbage til editoren, intet bliver gemt.</string>
+    <string name="routes_raw_shared_confirm">Gem overalt</string>
+    <string name="routes_raw_shared_unused">%1$s, defineret i %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s, defineret i %2$s, bruges af %3$d rute: %4$s</item>
+        <item quantity="other">%1$s, defineret i %2$s, bruges af %3$d ruter: %4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s, defineret i %2$s, bruges af %3$d rute, bl.a. %4$s</item>
+        <item quantity="other">%1$s, defineret i %2$s, bruges af %3$d ruter, bl.a. %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">Omdøb den overalt, eller kopiér den til denne rute?</string>
+    <string name="routes_raw_copy_body">Dette ligner en omdøbning, men definitionen stammer fra en anden fil, og når du gemmer her, omdøbes den ikke dér. Annuller, og brug fanen Middlewares for at omdøbe den overalt.</string>
+    <string name="routes_raw_copy_confirm">Opret kopien</string>
+    <string name="routes_raw_copy_from">%1$s forbliver uændret i %2$s</string>
+    <string name="routes_raw_copy_to">%1$s oprettes i denne rutes egen fil</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d anden rute bruger stadig %2$s: %3$s</item>
+        <item quantity="other">%1$d andre ruter bruger stadig %2$s: %3$s</item>
+    </plurals>
 </resources>

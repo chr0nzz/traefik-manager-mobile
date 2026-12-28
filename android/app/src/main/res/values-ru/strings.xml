@@ -2493,4 +2493,31 @@
     <string name="routemap_pq">постквантовое</string>
     <string name="logs_facet_pq">обмен ключами</string>
     <string name="pq_log_lines">Строки журнала</string>
+    <string name="routes_raw_shared_title">Сохранить изменения в общих определениях?</string>
+    <string name="routes_raw_shared_body">Это используют и другие маршруты, поэтому сохранение изменит это для всех маршрутов, где оно используется. Нажмите «Отмена», чтобы вернуться в редактор, ничего не сохранится.</string>
+    <string name="routes_raw_shared_confirm">Сохранить везде</string>
+    <string name="routes_raw_shared_unused">%1$s, определение в %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s, определение в %2$s, используется в %3$d маршруте: %4$s</item>
+        <item quantity="few">%1$s, определение в %2$s, используется в %3$d маршрутах: %4$s</item>
+        <item quantity="many">%1$s, определение в %2$s, используется в %3$d маршрутах: %4$s</item>
+        <item quantity="other">%1$s, определение в %2$s, используется в %3$d маршрутах: %4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s, определён в %2$s, используется в %3$d маршруте, включая %4$s</item>
+        <item quantity="few">%1$s, определён в %2$s, используется в %3$d маршрутах, включая %4$s</item>
+        <item quantity="many">%1$s, определён в %2$s, используется в %3$d маршрутах, включая %4$s</item>
+        <item quantity="other">%1$s, определён в %2$s, используется в %3$d маршрутах, включая %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">Переименовать везде или скопировать для этого маршрута?</string>
+    <string name="routes_raw_copy_body">Похоже на переименование, но исходное определение находится в другом файле, и сохранение здесь не переименует его там. Чтобы переименовать его везде, отмените и используйте вкладку Middleware.</string>
+    <string name="routes_raw_copy_confirm">Создать копию</string>
+    <string name="routes_raw_copy_from">%1$s остаётся как есть в %2$s</string>
+    <string name="routes_raw_copy_to">%1$s создаётся в собственном файле этого маршрута</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d другой маршрут всё ещё использует %2$s: %3$s</item>
+        <item quantity="few">%1$d других маршрута всё ещё используют %2$s: %3$s</item>
+        <item quantity="many">%1$d других маршрутов всё ещё используют %2$s: %3$s</item>
+        <item quantity="other">%1$d других маршрутов всё ещё используют %2$s: %3$s</item>
+    </plurals>
 </resources>

@@ -2436,4 +2436,28 @@
     <string name="routemap_pq">post-quantique</string>
     <string name="logs_facet_pq">échange de clés</string>
     <string name="pq_log_lines">Lignes de journal</string>
+    <string name="routes_raw_shared_title">Enregistrer les modifications dans les définitions partagées ?</string>
+    <string name="routes_raw_shared_body">D’autres routes les utilisent aussi, l’enregistrement les modifie donc pour toutes les routes qui les utilisent. Annulez pour revenir à l’éditeur, rien n’est enregistré.</string>
+    <string name="routes_raw_shared_confirm">Enregistrer partout</string>
+    <string name="routes_raw_shared_unused">%1$s, défini dans %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s, défini dans %2$s, utilisé par %3$d route : %4$s</item>
+        <item quantity="many">%1$s, défini dans %2$s, utilisé par %3$d routes : %4$s</item>
+        <item quantity="other">%1$s, défini dans %2$s, utilisé par %3$d routes : %4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s, défini dans %2$s, utilisé par %3$d route, dont %4$s</item>
+        <item quantity="many">%1$s, défini dans %2$s, utilisé par %3$d routes, dont %4$s</item>
+        <item quantity="other">%1$s, défini dans %2$s, utilisé par %3$d routes, dont %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">Le renommer partout ou le copier pour cette route ?</string>
+    <string name="routes_raw_copy_body">Cela ressemble à un renommage, mais la définition d’origine se trouve dans un autre fichier et l’enregistrement ici ne la renomme pas dans ce fichier. Pour la renommer partout, annulez et utilisez l’onglet Middlewares.</string>
+    <string name="routes_raw_copy_confirm">Créer la copie</string>
+    <string name="routes_raw_copy_from">%1$s reste inchangé dans %2$s</string>
+    <string name="routes_raw_copy_to">%1$s est créé dans le fichier propre à cette route</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d autre route utilise encore %2$s : %3$s</item>
+        <item quantity="many">%1$d autres routes utilisent encore %2$s : %3$s</item>
+        <item quantity="other">%1$d autres routes utilisent encore %2$s : %3$s</item>
+    </plurals>
 </resources>

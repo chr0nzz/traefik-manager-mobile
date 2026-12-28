@@ -2214,4 +2214,22 @@
     <string name="routemap_pq">포스트 양자</string>
     <string name="logs_facet_pq">키 교환</string>
     <string name="pq_log_lines">로그 줄</string>
+    <string name="routes_raw_shared_title">공유 정의의 변경 사항을 저장하시겠습니까?</string>
+    <string name="routes_raw_shared_body">다른 라우트에서도 이 항목을 사용하므로 저장하면 이 항목을 사용하는 모든 라우트에 변경 사항이 적용됩니다. 편집기로 돌아가려면 취소하세요. 아무것도 저장되지 않습니다.</string>
+    <string name="routes_raw_shared_confirm">모든 곳에 저장</string>
+    <string name="routes_raw_shared_unused">%1$s, %2$s에 정의됨</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="other">%1$s, %2$s에 정의됨, 라우트 %3$d개에서 사용: %4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="other">%1$s, %2$s에 정의됨, %4$s 등 라우트 %3$d개에서 사용</item>
+    </plurals>
+    <string name="routes_raw_copy_title">모든 곳에서 이름을 바꾸시겠습니까, 아니면 이 라우트용으로 복사하시겠습니까?</string>
+    <string name="routes_raw_copy_body">이름 변경처럼 보이지만 원래 정의는 다른 파일에 있으므로 여기서 저장해도 해당 파일의 이름은 바뀌지 않습니다. 모든 곳에서 이름을 바꾸려면 취소하고 미들웨어 탭을 사용하세요.</string>
+    <string name="routes_raw_copy_confirm">사본 만들기</string>
+    <string name="routes_raw_copy_from">%1$s은(는) %2$s에 그대로 유지됩니다</string>
+    <string name="routes_raw_copy_to">%1$s은(는) 이 라우트 자체 파일에 생성됩니다</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="other">다른 라우트 %1$d개가 아직 %2$s 사용 중: %3$s</item>
+    </plurals>
 </resources>

@@ -2436,4 +2436,28 @@
     <string name="routemap_pq">pós-quântico</string>
     <string name="logs_facet_pq">troca de chaves</string>
     <string name="pq_log_lines">Linhas de registo</string>
+    <string name="routes_raw_shared_title">Guardar alterações às definições partilhadas?</string>
+    <string name="routes_raw_shared_body">Outras rotas também usam estes itens, por isso guardar altera-os em todas as rotas que os usam. Cancelar para voltar ao editor, nada é guardado.</string>
+    <string name="routes_raw_shared_confirm">Guardar em todo o lado</string>
+    <string name="routes_raw_shared_unused">%1$s, definido em %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s, definido em %2$s, usado por %3$d rota: %4$s</item>
+        <item quantity="many">%1$s, definido em %2$s, usado por %3$d rotas: %4$s</item>
+        <item quantity="other">%1$s, definido em %2$s, usado por %3$d rotas: %4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s, definido em %2$s, usado por %3$d rota, incluindo %4$s</item>
+        <item quantity="many">%1$s, definido em %2$s, usado por %3$d rotas, incluindo %4$s</item>
+        <item quantity="other">%1$s, definido em %2$s, usado por %3$d rotas, incluindo %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">Mudar o nome em todo o lado ou copiá-lo para esta rota?</string>
+    <string name="routes_raw_copy_body">Parece uma mudança de nome, mas a definição de onde veio está noutro ficheiro e guardar aqui não lhe muda o nome lá. Para mudar o nome em todo o lado, cancelar e usar o separador Middlewares.</string>
+    <string name="routes_raw_copy_confirm">Criar a cópia</string>
+    <string name="routes_raw_copy_from">%1$s mantém-se como está em %2$s</string>
+    <string name="routes_raw_copy_to">%1$s é criado no ficheiro próprio desta rota</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d outra rota ainda usa %2$s: %3$s</item>
+        <item quantity="many">%1$d outras rotas ainda usam %2$s: %3$s</item>
+        <item quantity="other">%1$d outras rotas ainda usam %2$s: %3$s</item>
+    </plurals>
 </resources>

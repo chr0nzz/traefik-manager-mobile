@@ -2214,4 +2214,22 @@
     <string name="routemap_pq">后量子</string>
     <string name="logs_facet_pq">密钥交换</string>
     <string name="pq_log_lines">日志行数</string>
+    <string name="routes_raw_shared_title">保存对共享定义的更改？</string>
+    <string name="routes_raw_shared_body">其他路由也在使用这些内容，因此保存会对使用它们的所有路由生效。选择取消可返回编辑器，不会保存任何内容。</string>
+    <string name="routes_raw_shared_confirm">在所有位置保存</string>
+    <string name="routes_raw_shared_unused">%1$s，定义于 %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="other">%1$s，定义于 %2$s，被 %3$d 个路由使用：%4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="other">%1$s，定义于 %2$s，被 %3$d 个路由使用，包括 %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">在所有位置重命名，还是仅为此路由复制一份？</string>
+    <string name="routes_raw_copy_body">这看起来像是重命名，但其原始定义位于另一个文件中，在此处保存不会在那里重命名。要在所有位置重命名，取消并使用中间件标签页。</string>
+    <string name="routes_raw_copy_confirm">创建副本</string>
+    <string name="routes_raw_copy_from">%1$s 在 %2$s 中保持不变</string>
+    <string name="routes_raw_copy_to">%1$s 将在此路由自己的文件中创建</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="other">还有 %1$d 个其他路由仍在使用 %2$s：%3$s</item>
+    </plurals>
 </resources>

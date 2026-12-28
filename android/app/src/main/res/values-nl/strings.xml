@@ -2325,4 +2325,25 @@
     <string name="routemap_pq">post-kwantum</string>
     <string name="logs_facet_pq">sleuteluitwisseling</string>
     <string name="pq_log_lines">Logregels</string>
+    <string name="routes_raw_shared_title">Wijzigingen in gedeelde definities opslaan?</string>
+    <string name="routes_raw_shared_body">Andere routes gebruiken deze ook, dus opslaan wijzigt ze voor elke route die ze gebruikt. Annuleer om terug te gaan naar de editor, er wordt niets opgeslagen.</string>
+    <string name="routes_raw_shared_confirm">Overal opslaan</string>
+    <string name="routes_raw_shared_unused">%1$s, gedefinieerd in %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s, gedefinieerd in %2$s, gebruikt door %3$d route: %4$s</item>
+        <item quantity="other">%1$s, gedefinieerd in %2$s, gebruikt door %3$d routes: %4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s, gedefinieerd in %2$s, gebruikt door %3$d route waaronder %4$s</item>
+        <item quantity="other">%1$s, gedefinieerd in %2$s, gebruikt door %3$d routes waaronder %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">Overal hernoemen, of kopiëren voor deze route?</string>
+    <string name="routes_raw_copy_body">Dit lijkt op een hernoeming, maar de definitie waar het vandaan komt staat in een ander bestand en opslaan hier hernoemt het daar niet. Om het overal te hernoemen: annuleer en gebruik het tabblad Middlewares.</string>
+    <string name="routes_raw_copy_confirm">Kopie maken</string>
+    <string name="routes_raw_copy_from">%1$s blijft ongewijzigd in %2$s</string>
+    <string name="routes_raw_copy_to">%1$s wordt aangemaakt in het eigen bestand van deze route</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d andere route gebruikt nog %2$s: %3$s</item>
+        <item quantity="other">%1$d andere routes gebruiken nog %2$s: %3$s</item>
+    </plurals>
 </resources>

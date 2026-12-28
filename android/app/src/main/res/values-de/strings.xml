@@ -2325,4 +2325,25 @@
     <string name="routemap_pq">Post-Quanten</string>
     <string name="logs_facet_pq">Schlüsselaustausch</string>
     <string name="pq_log_lines">Logzeilen</string>
+    <string name="routes_raw_shared_title">Änderungen an gemeinsamen Definitionen speichern?</string>
+    <string name="routes_raw_shared_body">Auch andere Routen verwenden diese, daher ändert das Speichern sie für jede Route, die sie verwendet. Mit Abbrechen kehrst du zum Editor zurück, es wird nichts gespeichert.</string>
+    <string name="routes_raw_shared_confirm">Überall speichern</string>
+    <string name="routes_raw_shared_unused">%1$s, definiert in %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s, definiert in %2$s, genutzt von %3$d Route: %4$s</item>
+        <item quantity="other">%1$s, definiert in %2$s, genutzt von %3$d Routen: %4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s, definiert in %2$s, genutzt von %3$d Route, nämlich %4$s</item>
+        <item quantity="other">%1$s, definiert in %2$s, genutzt von %3$d Routen, darunter %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">Überall umbenennen oder nur für diese Route kopieren?</string>
+    <string name="routes_raw_copy_body">Das sieht nach einer Umbenennung aus, aber die ursprüngliche Definition liegt in einer anderen Datei, und Speichern hier benennt sie dort nicht um. Um sie überall umzubenennen, brich ab und verwende den Middlewares-Tab.</string>
+    <string name="routes_raw_copy_confirm">Kopie erstellen</string>
+    <string name="routes_raw_copy_from">%1$s bleibt in %2$s unverändert</string>
+    <string name="routes_raw_copy_to">%1$s wird in der eigenen Datei dieser Route angelegt</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d weitere Route nutzt noch %2$s: %3$s</item>
+        <item quantity="other">%1$d weitere Routen nutzen noch %2$s: %3$s</item>
+    </plurals>
 </resources>

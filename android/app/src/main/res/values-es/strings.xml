@@ -2436,4 +2436,28 @@
     <string name="routemap_pq">poscuántico</string>
     <string name="logs_facet_pq">intercambio de claves</string>
     <string name="pq_log_lines">Líneas de registro</string>
+    <string name="routes_raw_shared_title">¿Guardar los cambios en las definiciones compartidas?</string>
+    <string name="routes_raw_shared_body">Otras rutas también usan estos elementos, así que al guardar cambian para todas las rutas que los usan. Cancela para volver al editor, no se guarda nada.</string>
+    <string name="routes_raw_shared_confirm">Guardar en todas partes</string>
+    <string name="routes_raw_shared_unused">%1$s, definido en %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s, definido en %2$s, usado por %3$d ruta: %4$s</item>
+        <item quantity="many">%1$s, definido en %2$s, usado por %3$d rutas: %4$s</item>
+        <item quantity="other">%1$s, definido en %2$s, usado por %3$d rutas: %4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s, definido en %2$s, usado por %3$d ruta, incluida %4$s</item>
+        <item quantity="many">%1$s, definido en %2$s, usado por %3$d rutas, entre ellas %4$s</item>
+        <item quantity="other">%1$s, definido en %2$s, usado por %3$d rutas, entre ellas %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">¿Renombrarlo en todas partes o copiarlo para esta ruta?</string>
+    <string name="routes_raw_copy_body">Parece un cambio de nombre, pero la definición de la que viene está en otro archivo y guardar aquí no la renombra allí. Para renombrarla en todas partes, cancela y usa la pestaña Middlewares.</string>
+    <string name="routes_raw_copy_confirm">Crear la copia</string>
+    <string name="routes_raw_copy_from">%1$s se queda como está en %2$s</string>
+    <string name="routes_raw_copy_to">%1$s se crea en el propio archivo de esta ruta</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d ruta más todavía usa %2$s: %3$s</item>
+        <item quantity="many">%1$d rutas más todavía usan %2$s: %3$s</item>
+        <item quantity="other">%1$d rutas más todavía usan %2$s: %3$s</item>
+    </plurals>
 </resources>

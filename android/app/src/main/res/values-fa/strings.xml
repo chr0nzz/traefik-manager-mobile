@@ -2325,4 +2325,25 @@
     <string name="routemap_pq">پساکوانتومی</string>
     <string name="logs_facet_pq">تبادل کلید</string>
     <string name="pq_log_lines">خطوط گزارش</string>
+    <string name="routes_raw_shared_title">تغییرات تعریف‌های مشترک ذخیره شود؟</string>
+    <string name="routes_raw_shared_body">مسیرهای دیگر هم از این‌ها استفاده می‌کنند، بنابراین ذخیره کردن آن‌ها را برای همه مسیرهایی که از آن‌ها استفاده می‌کنند تغییر می‌دهد. برای بازگشت به ویرایشگر لغو کنید، چیزی ذخیره نمی‌شود.</string>
+    <string name="routes_raw_shared_confirm">ذخیره در همه‌جا</string>
+    <string name="routes_raw_shared_unused">%1$s، تعریف‌شده در %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s، تعریف‌شده در %2$s، مورد استفاده %3$d مسیر: %4$s</item>
+        <item quantity="other">%1$s، تعریف‌شده در %2$s، مورد استفاده %3$d مسیر: %4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s، تعریف‌شده در %2$s، مورد استفاده %3$d مسیر از جمله %4$s</item>
+        <item quantity="other">%1$s، تعریف‌شده در %2$s، مورد استفاده %3$d مسیر از جمله %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">در همه جا تغییر نام داده شود، یا برای این مسیر کپی شود؟</string>
+    <string name="routes_raw_copy_body">این شبیه تغییر نام است، اما تعریفی که از آن آمده در فایل دیگری است و ذخیره در اینجا نام آن را در آنجا تغییر نمی‌دهد. برای تغییر نام در همه جا، لغو کنید و از زبانه میان‌افزارها استفاده کنید.</string>
+    <string name="routes_raw_copy_confirm">ایجاد نسخه کپی</string>
+    <string name="routes_raw_copy_from">%1$s در %2$s همان‌طور که هست می‌ماند</string>
+    <string name="routes_raw_copy_to">%1$s در فایل خود این مسیر ایجاد می‌شود</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d مسیر دیگر هنوز از %2$s استفاده می‌کند: %3$s</item>
+        <item quantity="other">%1$d مسیر دیگر هنوز از %2$s استفاده می‌کنند: %3$s</item>
+    </plurals>
 </resources>

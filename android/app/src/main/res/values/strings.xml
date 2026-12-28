@@ -1314,6 +1314,33 @@
     <string name="routes_raw_error_load">Could not load the YAML</string>
     <string name="routes_raw_error_empty">The YAML is empty</string>
     <string name="routes_raw_error_save">Could not save the YAML</string>
+    <string name="routes_raw_shared_title">Save changes to shared definitions?</string>
+    <string name="routes_raw_shared_body">Other routes use these too, so saving changes them for every route that uses them. Cancel to go back to the editor, nothing is saved.</string>
+    <string name="routes_raw_shared_confirm">Save everywhere</string>
+    <!-- The name of a middleware or service and the config file it is in -->
+    <string name="routes_raw_shared_unused">%1$s, defined in %2$s</string>
+    <!-- The last placeholder is a list of route names -->
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s, defined in %2$s, used by %3$d route: %4$s</item>
+        <item quantity="other">%1$s, defined in %2$s, used by %3$d routes: %4$s</item>
+    </plurals>
+    <!-- The last placeholder is a list with only some of the route names -->
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s, defined in %2$s, used by %3$d route including %4$s</item>
+        <item quantity="other">%1$s, defined in %2$s, used by %3$d routes including %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">Rename it everywhere, or copy it for this route?</string>
+    <string name="routes_raw_copy_body">This looks like a rename, but the definition it came from lives in another file and saving here does not rename it there. To rename it everywhere, cancel and use the Middlewares tab.</string>
+    <string name="routes_raw_copy_confirm">Create the copy</string>
+    <!-- The old name of a middleware and the config file it is in -->
+    <string name="routes_raw_copy_from">%1$s stays as it is in %2$s</string>
+    <!-- The new name of a middleware -->
+    <string name="routes_raw_copy_to">%1$s is created in this route\'s own file</string>
+    <!-- The last placeholder is a list of route names -->
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d other route still uses %2$s: %3$s</item>
+        <item quantity="other">%1$d other routes still use %2$s: %3$s</item>
+    </plurals>
     <!-- Asked after a route is deleted -->
     <plurals name="routes_cert_offer_title">
         <item quantity="one">Remove its certificate too?</item>
