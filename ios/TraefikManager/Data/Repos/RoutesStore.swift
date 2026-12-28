@@ -148,12 +148,14 @@ final class RoutesStore {
     }
 
     func toggle(_ route: Route, service: TMService) async throws {
+        let started = generation
         let now = try await Self.fresh(route.key, service: service)
         if let twin = ServerRules.toggleHits(route, in: now) { throw ServerRules.refusal(route.name, twin) }
         let result = try await service.toggleRoute(route.id, enable: !route.enabled)
         guard result.worked else {
             throw APIError.server(result.message ?? result.error ?? String(localized: "Could not toggle the route"))
         }
+        guard generation == started else { return }
         if var current = snapshot, let index = current.routes.firstIndex(where: { $0.key == route.key }) {
             current.routes[index].enabled.toggle()
             snapshot = current
@@ -163,6 +165,7 @@ final class RoutesStore {
 
     @discardableResult
     func delete(_ route: Route, service: TMService) async throws -> [CertEntry] {
+        let started = generation
         let now = try await Self.fresh(route.key, service: service)
         if ServerRules.routeDeleteHits(nil, route, in: now) != nil,
            let twin = ServerRules.routeDeleteHits(await Self.hostVersion(service), route, in: now) {
@@ -173,6 +176,7 @@ final class RoutesStore {
         guard result.worked else {
             throw APIError.server(result.message ?? result.error ?? String(localized: "Could not delete the route"))
         }
+        guard generation == started else { return freed }
         snapshot?.routes.removeAll { $0.key == route.key }
         changes += 1
         return freed

@@ -131,4 +131,43 @@ final class LateAnswerTests: XCTestCase {
     func testThePluginsScreenDoesNotCountForAnotherServer() async throws {
         try await lateScreen(.plugins, hold: "/traefik/plugins", PluginsView())
     }
+
+    private func lateWrite(hold: String, _ write: @escaping @MainActor (RoutesStore, Route, TMService) async throws -> Void) async throws -> RoutesStore {
+        let host = LiveService(client: APIClient(baseURL: address, apiKey: nil, agentId: nil))
+        let store = RoutesStore()
+        await store.load(service: host, cacheKey: nil)
+        let route = try XCTUnwrap(store.routes.first)
+        HeldAnswerProtocol.hold = hold
+        let late = Task { try await write(store, route, host) }
+        try await until("the write was sent") { HeldAnswerProtocol.waiting > 0 }
+        store.reset()
+        await store.load(service: host.scoped(to: "a1"), cacheKey: nil)
+        HeldAnswerProtocol.release()
+        try await late.value
+        return store
+    }
+
+    func testALateToggleDoesNotChangeAnotherServer() async throws {
+        let store = try await lateWrite(hold: "/toggle") { try await $0.toggle($1, service: $2) }
+        XCTAssertEqual(store.routes.map(\.enabled), [true])
+        XCTAssertEqual(store.changes, 0)
+    }
+
+    func testALateDeleteDoesNotChangeAnotherServer() async throws {
+        let store = try await lateWrite(hold: "/delete") { try await $0.delete($1, service: $2) }
+        XCTAssertEqual(store.routes.map(\.name), ["web"])
+        XCTAssertEqual(store.changes, 0)
+    }
+
+    func testAToggleAndDeleteOnTheSameServerStillCount() async throws {
+        let host = LiveService(client: APIClient(baseURL: address, apiKey: nil, agentId: nil))
+        let store = RoutesStore()
+        await store.load(service: host, cacheKey: nil)
+        try await store.toggle(try XCTUnwrap(store.routes.first), service: host)
+        XCTAssertEqual(store.routes.map(\.enabled), [false])
+        await store.load(service: host, cacheKey: nil)
+        try await store.delete(try XCTUnwrap(store.routes.first), service: host)
+        XCTAssertTrue(store.routes.isEmpty)
+        XCTAssertEqual(store.changes, 2)
+    }
 }
