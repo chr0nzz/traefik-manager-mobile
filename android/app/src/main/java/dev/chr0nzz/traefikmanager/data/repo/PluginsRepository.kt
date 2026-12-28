@@ -23,16 +23,19 @@ class PluginsRepository @Inject constructor(
     private val navCounts: NavCountsStore,
 ) {
 
-    suspend fun count(): Int = apiProvider.api().plugins().plugins.size
-        .also { navCounts.report(NavCountsStore.PLUGINS, it) }
+    suspend fun count(): Int {
+        val on = apiProvider.ready()
+        return on.api.plugins().plugins.size.also { navCounts.report(NavCountsStore.PLUGINS, it, on) }
+    }
 
     suspend fun load(): PluginsSnapshot = coroutineScope {
-        val pluginsCall = async { apiProvider.api().plugins() }
-        val middlewaresCall = async { runCatching { routesRepository.load().middlewares }.getOrDefault(emptyList()) }
+        val on = apiProvider.ready()
+        val pluginsCall = async { on.api.plugins() }
+        val middlewaresCall = async { runCatching { routesRepository.loadOn(on).middlewares }.getOrDefault(emptyList()) }
         val response = pluginsCall.await()
         val middlewares = middlewaresCall.await()
         val plugins = response.plugins.sortedBy { it.name.lowercase() }
-        navCounts.report(NavCountsStore.PLUGINS, plugins.size)
+        navCounts.report(NavCountsStore.PLUGINS, plugins.size, on)
         PluginsSnapshot(
             plugins = plugins,
             usage = PluginUsage.countsFor(plugins, middlewares),

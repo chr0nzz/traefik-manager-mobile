@@ -81,7 +81,7 @@ class CrowdSecRepository @Inject constructor(
         val snapshot = CrowdSecReader.read(on.api, full, previous)
         if (previous != null && snapshot === previous) {
             cache[key(on)] = CachedRead(snapshot, System.currentTimeMillis())
-            snapshot.alerts.valueOrNull()?.let { navCounts.report(NavCountsStore.CROWDSEC, it.size) }
+            snapshot.alerts.valueOrNull()?.let { navCounts.report(NavCountsStore.CROWDSEC, it.size, on) }
             return snapshot
         }
         if (snapshot.decisions.ok || snapshot.alerts.ok) {
@@ -103,7 +103,7 @@ class CrowdSecRepository @Inject constructor(
                 )
             }
         }
-        snapshot.alerts.valueOrNull()?.let { navCounts.report(NavCountsStore.CROWDSEC, it.size) }
+        snapshot.alerts.valueOrNull()?.let { navCounts.report(NavCountsStore.CROWDSEC, it.size, on) }
         return snapshot
     }
 

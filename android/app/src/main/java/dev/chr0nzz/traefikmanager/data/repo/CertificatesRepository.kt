@@ -38,7 +38,7 @@ class CertificatesRepository @Inject constructor(
     suspend fun load(on: ApiState.Ready? = null): CertsResponse {
         val ready = on ?: server()
         val response = ready.api.certs()
-        navCounts.report(NavCountsStore.CERTIFICATES, response.certs.size)
+        navCounts.report(NavCountsStore.CERTIFICATES, response.certs.size, ready)
         if (!ready.demo) {
             snapshots.write(
                 SNAPSHOT,
