@@ -55,6 +55,7 @@ data class ServicesUiState(
     val authorable: Boolean = false,
     val raw: Map<String, TraefikService> = emptyMap(),
     val editing: ServiceDraft? = null,
+    val editor: Int = 0,
     val editError: UiText? = null,
     val editRefusals: Int = 0,
     val busy: Boolean = false,
@@ -104,6 +105,9 @@ class ServicesViewModel @Inject constructor(
 
     val queryState = TextFieldState()
 
+    private var editors = 0
+    private var visits = 0
+
     init {
         val cached = repository.cached()
         if (cached != null) {
@@ -125,14 +129,18 @@ class ServicesViewModel @Inject constructor(
     fun refresh() = load(initial = false)
 
     fun startCreate() {
-        _state.update { it.copy(editing = ServiceDraft(), editError = null, editRefusals = 0) }
+        val editor = ++editors
+        _state.update { it.copy(editing = ServiceDraft(), editor = editor, editError = null, editRefusals = 0) }
         showStreamBody()
     }
 
     fun startEdit(row: ServiceRow) {
         if (!_state.value.authorable) return
         val definition = _state.value.raw[row.shortName] ?: return
-        _state.update { it.copy(editing = ServiceDraft.of(row.name, definition), editError = null, editRefusals = 0) }
+        val editor = ++editors
+        _state.update {
+            it.copy(editing = ServiceDraft.of(row.name, definition), editor = editor, editError = null, editRefusals = 0)
+        }
         showStreamBody()
     }
 
@@ -160,26 +168,33 @@ class ServicesViewModel @Inject constructor(
             _state.update { it.copy(editError = problem, editRefusals = it.editRefusals + 1) }
             return
         }
+        val editor = _state.value.editor
+        val visit = visits
         _state.update { it.copy(busy = true, editError = null) }
         viewModelScope.launch {
-            runCatching { repository.save(draft.payload(), server) }.fold(
-                onSuccess = { name ->
-                    _state.update {
-                        if (it.server?.place != server.place) return@update it
-                        it.copy(busy = false, editing = null, message = UiText.of(R.string.services_saved, name))
-                    }
-                    load(initial = false)
-                },
-                onFailure = { throwable ->
-                    _state.update {
-                        it.copy(
-                            busy = false,
-                            editError = UiText.failure(throwable, R.string.services_error_save),
-                            editRefusals = it.editRefusals + 1,
+            val result = runCatching { repository.save(draft.payload(), server) }
+            _state.update {
+                val current = if (visit == visits) it.copy(busy = false) else it
+                val open = visit == visits && it.editing != null && it.editor == editor
+                result.fold(
+                    onSuccess = { name ->
+                        if (visit != visits) return@fold current
+                        current.copy(
+                            editing = it.editing.takeUnless { open },
+                            message = UiText.of(R.string.services_saved, name),
                         )
-                    }
-                },
-            )
+                    },
+                    onFailure = { throwable ->
+                        val problem = UiText.failure(throwable, R.string.services_error_save)
+                        if (open) {
+                            current.copy(editError = problem, editRefusals = it.editRefusals + 1)
+                        } else {
+                            current.copy(message = UiText.join(listOf(UiText.Raw(draft.name.trim()), problem), ": "))
+                        }
+                    },
+                )
+            }
+            if (result.isSuccess && repository.isOn(server)) load(initial = false)
         }
     }
 
@@ -322,6 +337,7 @@ class ServicesViewModel @Inject constructor(
     private fun watchServerChanges() {
         viewModelScope.launch {
             serverScope.generation.drop(1).collect {
+                visits++
                 _state.value = ServicesUiState()
                 load(initial = true)
             }

@@ -103,8 +103,9 @@ fun ServicesScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
 
-    LaunchedEffect(state.message) {
-        val message = state.message ?: return@LaunchedEffect
+    val editorOpen = state.editing != null
+    LaunchedEffect(state.message, editorOpen) {
+        val message = state.message?.takeUnless { editorOpen } ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(message.resolve(resources))
         viewModel.consumeMessage()
     }
