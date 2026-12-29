@@ -53,7 +53,7 @@ struct RouteFormView: View {
                 Button("Cancel") { dismiss() }
             }
             ToolbarItem(placement: .confirmationAction) {
-                if model.saving {
+                if model.saving || model.saved {
                     ProgressView()
                 } else {
                     Button(routeKey == nil ? "Create" : "Save") { save() }

@@ -16,6 +16,7 @@ final class RouteFormModel {
     private(set) var serviceOptions: [String] = []
     private(set) var middlewareOptions: [MiddlewareDef] = []
     private(set) var saving = false
+    private(set) var saved = false
     var error: String?
     private(set) var refusals = 0
 
@@ -136,7 +137,7 @@ final class RouteFormModel {
     }
 
     func save(service: TMService, check: () throws -> Void = {}) async -> Bool {
-        guard !saving else { return false }
+        guard !saving, !saved else { return false }
         if let edited, !form.isEdit {
             if !loading { refuse(ServerRules.gone(edited.name).localizedDescription) }
             return false
@@ -156,6 +157,7 @@ final class RouteFormModel {
                 refuse(result.message ?? result.error ?? String(localized: "Could not save the route"))
                 return false
             }
+            saved = true
             return true
         } catch {
             refuse(error.localizedDescription)

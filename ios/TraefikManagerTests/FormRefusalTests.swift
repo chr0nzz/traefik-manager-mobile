@@ -5,6 +5,8 @@ import XCTest
 
 final class RefusingProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var routes = ""
+    nonisolated(unsafe) static var accepts = false
+    nonisolated(unsafe) static var writes = 0
     static let taken = "A route named web already exists"
 
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "refusing.invalid" }
@@ -14,7 +16,8 @@ final class RefusingProtocol: URLProtocol, @unchecked Sendable {
         let path = request.url?.path ?? ""
         var answer = (200, "{}")
         if request.httpMethod != "GET" {
-            answer = (409, #"{"ok":false,"message":"\#(Self.taken)"}"#)
+            Self.writes += 1
+            answer = Self.accepts ? (200, #"{"ok":true,"name":"x"}"#) : (409, #"{"ok":false,"message":"\#(Self.taken)"}"#)
         } else if path.hasSuffix("/routes") {
             answer = (200, #"{"apps":[\#(Self.routes)],"middlewares":[{"name":"auth","type":"http","configFile":"a.yml","yaml":"\#((0 ..< 60).map { "k\($0): v" }.joined(separator: "\\n"))"}]}"#)
         } else if path == "/api/manager/version" {
@@ -35,6 +38,8 @@ final class FormRefusalTests: XCTestCase {
 
     override func setUp() async throws {
         RefusingProtocol.routes = web
+        RefusingProtocol.accepts = false
+        RefusingProtocol.writes = 0
         URLProtocol.registerClass(RefusingProtocol.self)
     }
 
@@ -60,7 +65,7 @@ final class FormRefusalTests: XCTestCase {
         list.contentSize.height - list.bounds.height + list.adjustedContentInset.bottom
     }
 
-    private func refusedTwice(_ form: some View, height: CGFloat = 340) async throws {
+    private func shown(_ form: some View, height: CGFloat = 340) async throws -> UIWindow {
         let app = AppModel()
         await app.connect(baseURL: URL(string: "http://refusing.invalid")!, apiKey: nil)
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
@@ -68,9 +73,14 @@ final class FormRefusalTests: XCTestCase {
         window.frame = CGRect(x: 0, y: 0, width: 390, height: height)
         window.rootViewController = UIHostingController(rootView: NavigationStack { form }.environment(app))
         window.makeKeyAndVisible()
-        defer { window.isHidden = true }
         try await until("the form is shown") { (find(UICollectionView.self, in: window)?.numberOfSections ?? 0) > 1 && saveButton(in: window) != nil }
         try await Task.sleep(for: .milliseconds(500))
+        return window
+    }
+
+    private func refusedTwice(_ form: some View) async throws {
+        let window = try await shown(form)
+        defer { window.isHidden = true }
         let list = try XCTUnwrap(find(UICollectionView.self, in: window))
         for round in 0 ..< 2 {
             try await until("the message is scrolled away") {
@@ -128,5 +138,31 @@ final class FormRefusalTests: XCTestCase {
         let saved = await model.save(service: service)
         XCTAssertFalse(saved)
         XCTAssertEqual(model.error, reason)
+    }
+
+    private func sentOnce(_ form: some View) async throws {
+        RefusingProtocol.accepts = true
+        let window = try await shown(form)
+        defer { window.isHidden = true }
+        let button = try XCTUnwrap(saveButton(in: window))
+        _ = button.target?.perform(button.action, with: button)
+        try await until("the save was sent") { RefusingProtocol.writes == 1 }
+        for _ in 0 ..< 30 {
+            if let again = saveButton(in: window) { _ = again.target?.perform(again.action, with: again) }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        XCTAssertEqual(RefusingProtocol.writes, 1)
+    }
+
+    func testASavedRouteIsSentOnce() async throws {
+        try await sentOnce(RouteFormView(routeKey: RouteKey(routeId: "a.yml::web", proto: "http", enabled: true)))
+    }
+
+    func testASavedMiddlewareIsSentOnce() async throws {
+        try await sentOnce(MiddlewareFormView(key: MiddlewareKey(type: "http", name: "auth", configFile: "a.yml")))
+    }
+
+    func testASavedServiceIsSentOnce() async throws {
+        try await sentOnce(ServiceEditorView(draft: ServiceDraft(name: "api", children: [ServiceChildDraft(address: "10.0.0.1:80")])) { _ in })
     }
 }

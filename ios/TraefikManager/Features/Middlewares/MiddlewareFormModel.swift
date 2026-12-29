@@ -22,6 +22,7 @@ final class MiddlewareFormModel {
     private(set) var generating = false
     private(set) var generatorError: String?
     private(set) var saving = false
+    private(set) var saved = false
     private var edited: MiddlewareKey?
     var error: String?
     private(set) var refusals = 0
@@ -159,7 +160,7 @@ final class MiddlewareFormModel {
     }
 
     func save(service: TMService, check: () throws -> Void = {}) async -> Bool {
-        guard !saving else { return false }
+        guard !saving, !saved else { return false }
         if edited != nil, !form.isEdit {
             if let loadProblem { refuse(loadProblem) }
             return false
@@ -183,6 +184,7 @@ final class MiddlewareFormModel {
                 refuse(result.message ?? result.error ?? String(localized: "Could not save the middleware"))
                 return false
             }
+            saved = true
             return true
         } catch {
             refuse(error.localizedDescription)

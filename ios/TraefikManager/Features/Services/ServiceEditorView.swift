@@ -181,7 +181,6 @@ struct ServiceEditorView: View {
         saving = true
         error = nil
         Task {
-            defer { saving = false }
             do {
                 try app.stillOn(service)
                 let name = try await app.services.save(draft, service: service)
@@ -190,6 +189,7 @@ struct ServiceEditorView: View {
                 onSaved(name)
                 dismiss()
             } catch {
+                saving = false
                 self.error = error.localizedDescription
                 refusals += 1
             }

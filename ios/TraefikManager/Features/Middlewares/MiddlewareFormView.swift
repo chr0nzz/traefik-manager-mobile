@@ -49,7 +49,7 @@ struct MiddlewareFormView: View {
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
-                if model.saving {
+                if model.saving || model.saved {
                     ProgressView()
                 } else {
                     Button(key == nil ? "Create" : "Save", action: save).disabled(model.loading)
