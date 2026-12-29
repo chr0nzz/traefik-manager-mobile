@@ -204,7 +204,7 @@ class ChosenItemTest {
         manager.raw = { gate.await(10, TimeUnit.SECONDS); manager.ok("""{"ok":false,"error":"no"}""", 409) }
         val model = RouteRawViewModel(wiring(manager).routes)
         val screen = ScreenHost {
-            RouteRawScreen(RouteKey("a.yml::solo", "http", true), onClose = {}, onSaved = {}, viewModel = model)
+            RouteRawScreen(RouteKey("a.yml::solo", "http", true, "a.yml"), onClose = {}, onSaved = {}, viewModel = model)
         }.also { hosts += it }
         screen.await("the editor") { screen.editable() }
         screen.tap("Save")
@@ -223,7 +223,7 @@ class ChosenItemTest {
             screen.tap("t-tcp-on")
             screen.await("the TCP detail of $name") { screen.shows("R-tcp") && !screen.shows("R-http") }
             screen.tap("Edit route")
-            assertEquals(RouteKey("a.yml::$name", "tcp", true), carried(RouteKey::decode))
+            assertEquals(RouteKey("a.yml::$name", "tcp", true, "a.yml"), carried(RouteKey::decode))
 
             val list = middlewaresScreen(manager)
             list.await("both cards of $name") { list.texts().count { it == name } == 2 }
