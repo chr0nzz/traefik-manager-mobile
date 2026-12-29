@@ -1,0 +1,110 @@
+import SwiftUI
+import UIKit
+import XCTest
+@testable import TraefikManager
+
+final class RefusingProtocol: URLProtocol, @unchecked Sendable {
+    nonisolated(unsafe) static var routes = ""
+    static let taken = "A route named web already exists"
+
+    override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "refusing.invalid" }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        let path = request.url?.path ?? ""
+        var answer = (200, "{}")
+        if request.httpMethod != "GET" {
+            answer = (409, #"{"ok":false,"message":"\#(Self.taken)"}"#)
+        } else if path.hasSuffix("/routes") {
+            answer = (200, #"{"apps":[\#(Self.routes)],"middlewares":[{"name":"auth","type":"http","configFile":"a.yml","yaml":"\#((0 ..< 60).map { "k\($0): v" }.joined(separator: "\\n"))"}]}"#)
+        } else if path == "/api/manager/version" {
+            answer = (200, #"{"version":"2.0.0-beta.2"}"#)
+        }
+        let response = HTTPURLResponse(url: request.url!, statusCode: answer.0, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(answer.1.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
+}
+
+@MainActor
+final class FormRefusalTests: XCTestCase {
+    private let web = #"{"id":"a.yml::web","name":"web","protocol":"http","enabled":true,"configFile":"a.yml","provider":"file","rule":"Host(`x`)","target":"10.0.0.1:80"}"#
+
+    override func setUp() async throws {
+        RefusingProtocol.routes = web
+        URLProtocol.registerClass(RefusingProtocol.self)
+    }
+
+    override func tearDown() async throws {
+        URLProtocol.unregisterClass(RefusingProtocol.self)
+        await AppModel().disconnect()
+    }
+
+    private func until(_ what: String, _ done: () -> Bool) async throws {
+        for _ in 0 ..< 200 where !done() { try await Task.sleep(for: .milliseconds(50)) }
+        XCTAssertTrue(done(), what)
+    }
+
+    private func find<T: UIView>(_ type: T.Type, in view: UIView) -> T? {
+        (view as? T) ?? view.subviews.lazy.compactMap { self.find(type, in: $0) }.first
+    }
+
+    private func saveButton(in view: UIView) -> UIBarButtonItem? {
+        find(UINavigationBar.self, in: view)?.items?.last?.trailingItemGroups.flatMap(\.barButtonItems).last { $0.action != nil && $0.isEnabled }
+    }
+
+    private func bottom(of list: UIScrollView) -> CGFloat {
+        list.contentSize.height - list.bounds.height + list.adjustedContentInset.bottom
+    }
+
+    private func refusedTwice(_ form: some View, height: CGFloat = 340) async throws {
+        let app = AppModel()
+        await app.connect(baseURL: URL(string: "http://refusing.invalid")!, apiKey: nil)
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 390, height: height)
+        window.rootViewController = UIHostingController(rootView: NavigationStack { form }.environment(app))
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        try await until("the form is shown") { (find(UICollectionView.self, in: window)?.numberOfSections ?? 0) > 1 && saveButton(in: window) != nil }
+        try await Task.sleep(for: .milliseconds(500))
+        let list = try XCTUnwrap(find(UICollectionView.self, in: window))
+        for round in 0 ..< 2 {
+            try await until("the message is scrolled away") {
+                list.setContentOffset(CGPoint(x: 0, y: bottom(of: list)), animated: false)
+                list.layoutIfNeeded()
+                return list.contentOffset.y > 100 - list.adjustedContentInset.top
+            }
+            try await Task.sleep(for: .milliseconds(400))
+            let button = try XCTUnwrap(saveButton(in: window))
+            _ = button.target?.perform(button.action, with: button)
+            try await until("the refusal is in view, round \(round)") {
+                list.contentOffset.y <= 40 - list.adjustedContentInset.top && saveButton(in: window) != nil
+            }
+        }
+    }
+
+    func testARefusedRouteShowsWhyTwiceInARow() async throws {
+        try await refusedTwice(RouteFormView(routeKey: RouteKey(routeId: "a.yml::web", proto: "http", enabled: true)))
+    }
+
+    func testAnIncompleteRouteShowsWhyTwiceInARow() async throws {
+        try await refusedTwice(RouteFormView(routeKey: nil))
+    }
+
+    func testARouteThatIsGoneShowsWhyTwiceInARow() async throws {
+        RefusingProtocol.routes = ""
+        try await refusedTwice(RouteFormView(routeKey: RouteKey(routeId: "a.yml::web", proto: "http", enabled: true)))
+    }
+
+    func testARefusedMiddlewareShowsWhyTwiceInARow() async throws {
+        try await refusedTwice(MiddlewareFormView(key: MiddlewareKey(type: "http", name: "auth", configFile: "a.yml")))
+    }
+
+    func testARefusedServiceShowsWhyTwiceInARow() async throws {
+        try await refusedTwice(ServiceEditorView(draft: ServiceDraft()) { _ in })
+    }
+}

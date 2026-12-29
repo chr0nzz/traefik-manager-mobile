@@ -17,6 +17,7 @@ final class RouteFormModel {
     private(set) var middlewareOptions: [MiddlewareDef] = []
     private(set) var saving = false
     var error: String?
+    private(set) var refusals = 0
 
     private var edited: RouteKey?
     private var ownServices = ServicesByProtocol()
@@ -129,10 +130,19 @@ final class RouteFormModel {
         if form.backends.isEmpty { form.backends = [BackendServer()] }
     }
 
+    private func refuse(_ problem: String) {
+        error = problem
+        refusals += 1
+    }
+
     func save(service: TMService, check: () throws -> Void = {}) async -> Bool {
-        guard !saving, edited == nil || form.isEdit else { return false }
+        guard !saving else { return false }
+        if let edited, !form.isEdit {
+            if !loading { refuse(ServerRules.gone(edited.name).localizedDescription) }
+            return false
+        }
         if let problem = form.validationError {
-            error = problem
+            refuse(problem)
             return false
         }
         saving = true
@@ -143,12 +153,12 @@ final class RouteFormModel {
             if let edited { try await RoutesStore.requireChosen(edited, service: service) }
             let result = try await service.saveRoute(form)
             guard result.worked else {
-                error = result.message ?? result.error ?? String(localized: "Could not save the route")
+                refuse(result.message ?? result.error ?? String(localized: "Could not save the route"))
                 return false
             }
             return true
         } catch {
-            self.error = error.localizedDescription
+            refuse(error.localizedDescription)
             return false
         }
     }

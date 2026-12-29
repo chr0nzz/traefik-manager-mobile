@@ -28,6 +28,7 @@ struct MiddlewareFormView: View {
                         Label(error, systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(Palette.red)
                             .font(.footnote)
+                            .id(FormRefusal.row)
                     }
                 }
                 basics
@@ -41,6 +42,7 @@ struct MiddlewareFormView: View {
                 yamlSection
             }
         }
+        .showsRefusal(model.error, refusals: model.refusals)
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(key == nil ? String(localized: "Add middleware") : String(localized: "Edit middleware"))
         .navigationBarTitleDisplayMode(.inline)

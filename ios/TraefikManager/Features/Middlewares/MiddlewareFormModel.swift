@@ -24,6 +24,7 @@ final class MiddlewareFormModel {
     private(set) var saving = false
     private var edited: MiddlewareKey?
     var error: String?
+    private(set) var refusals = 0
 
     var wizard: MiddlewareWizard? { MiddlewareTemplates.byId(templateId) }
     var isTCP: Bool { form.protocol == .tcp }
@@ -150,12 +151,21 @@ final class MiddlewareFormModel {
         yaml = wizard.build(WizardValues(text: wizardText, toggles: wizardToggles, fields: wizard.fields))
     }
 
+    private func refuse(_ problem: String) {
+        error = problem
+        refusals += 1
+    }
+
     func save(service: TMService, check: () throws -> Void = {}) async -> Bool {
-        guard !saving, edited == nil || form.isEdit else { return false }
+        guard !saving else { return false }
+        if let edited, !form.isEdit {
+            if !loading { refuse(String(localized: "Could not load \(edited.name)", locale: NumberFormat.locale)) }
+            return false
+        }
         if mode == .wizard { regenerate() }
         form.yaml = yaml
         if let problem = validate() {
-            error = problem
+            refuse(problem)
             return false
         }
         saving = true
@@ -168,12 +178,12 @@ final class MiddlewareFormModel {
             }
             let result = try await service.saveMiddleware(form)
             guard result.worked else {
-                error = result.message ?? result.error ?? String(localized: "Could not save the middleware")
+                refuse(result.message ?? result.error ?? String(localized: "Could not save the middleware"))
                 return false
             }
             return true
         } catch {
-            self.error = error.localizedDescription
+            refuse(error.localizedDescription)
             return false
         }
     }

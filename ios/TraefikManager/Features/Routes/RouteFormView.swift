@@ -27,6 +27,7 @@ struct RouteFormView: View {
                         Label(error, systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(Palette.red)
                             .font(.footnote)
+                            .id(FormRefusal.row)
                     }
                 }
                 basicsSection
@@ -42,6 +43,7 @@ struct RouteFormView: View {
                 if model.form.protocol == .http { presetSection }
             }
         }
+        .showsRefusal(model.error, refusals: model.refusals)
         .scrollDismissesKeyboard(.interactively)
         .defaultScrollAnchor(DebugLaunch.scrollToBottom ? .bottom : .top)
         .navigationTitle(routeKey == nil ? String(localized: "New route") : String(localized: "Edit route"))

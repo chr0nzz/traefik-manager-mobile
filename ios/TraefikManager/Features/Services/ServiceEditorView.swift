@@ -10,6 +10,7 @@ struct ServiceEditorView: View {
     @State private var saving = false
     @State private var bound: TMService?
     @State private var error: String?
+    @State private var refusals = 0
 
     private var serviceOptions: [String] {
         app.services.rows.map(\.shortName).filter { $0 != draft.originalName }
@@ -25,7 +26,7 @@ struct ServiceEditorView: View {
                 }
             }
             if let error {
-                Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.red).font(.footnote) }
+                Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.red).font(.footnote).id(FormRefusal.row) }
             }
 
             Section {
@@ -84,6 +85,7 @@ struct ServiceEditorView: View {
                 healthSection
             }
         }
+        .showsRefusal(error, refusals: refusals)
         .task {
             bound = bound ?? app.service
             if let service = bound, await service.supports38() { draft.streamBodyShown = true }
@@ -172,6 +174,7 @@ struct ServiceEditorView: View {
     private func save() {
         if let problem = draft.problem {
             error = problem
+            refusals += 1
             return
         }
         guard !saving, let service = bound else { return }
@@ -188,6 +191,7 @@ struct ServiceEditorView: View {
                 dismiss()
             } catch {
                 self.error = error.localizedDescription
+                refusals += 1
             }
         }
     }
