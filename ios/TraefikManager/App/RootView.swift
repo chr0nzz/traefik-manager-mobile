@@ -44,12 +44,18 @@ private struct TabShell: View {
 
     @Environment(AppModel.self) private var app
     @State private var tab: String
-    @State private var morePath: [Destination]
+    @State private var morePath: NavigationPath
+    @State private var chosen: Destination?
 
     /// A screen that lives under More opens More with that screen pushed.
     init(initial: Destination) {
         _tab = State(initialValue: initial.primary ? initial.id : Self.moreTag)
-        _morePath = State(initialValue: initial.primary ? [] : [initial])
+        _chosen = State(initialValue: initial.primary ? nil : initial)
+        _morePath = State(initialValue: Self.path(to: initial.primary ? nil : initial))
+    }
+
+    private static func path(to destination: Destination?) -> NavigationPath {
+        NavigationPath(destination.map { [$0] } ?? [])
     }
 
     var body: some View {
@@ -78,19 +84,25 @@ private struct TabShell: View {
             .tag(Self.moreTag)
         }
         .onChange(of: tab) { publishSelection() }
-        .onChange(of: morePath) { publishSelection() }
+        .onChange(of: morePath) {
+            if morePath.count < 2 {
+                chosen = destinations.first { Self.path(to: $0) == morePath }
+            }
+            publishSelection()
+        }
+        .onChange(of: app.generation) { morePath = Self.path(to: chosen) }
         .onChange(of: destinations) {
             if tab != Self.moreTag && !primary.contains(where: { $0.id == tab }) {
                 tab = Destination.home.id
             }
-            morePath.removeAll { !destinations.contains($0) }
+            if let chosen, !destinations.contains(chosen) { morePath = NavigationPath() }
         }
     }
 
     /// On the More root nothing new is chosen, so the last screen stays selected for the sidebar.
     private func publishSelection() {
         if tab == Self.moreTag {
-            if let last = morePath.last { app.selection = last }
+            if let chosen { app.selection = chosen }
         } else if let destination = Destination(rawValue: tab) {
             app.selection = destination
         }
