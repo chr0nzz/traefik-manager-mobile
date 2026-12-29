@@ -108,10 +108,15 @@ enum MiddlewareTwins {
         }
     }
 
-    static func requireOne(_ key: MiddlewareKey, savedAs form: MiddlewareForm, in all: [MiddlewareDef]) throws {
-        let target = MiddlewareKey(type: form.protocol.rawValue, name: form.name.trimmed, configFile: form.configFile)
-        let moves = target.used == key.used && target != key
-        if let other = twin(of: key, in: all) ?? (moves ? all.first(where: { $0.key == target }) : nil) { throw refusal(other) }
+    static func requireFree(_ form: MiddlewareForm, edited: MiddlewareKey?, in all: [MiddlewareDef]) throws {
+        if let edited, let other = twin(of: edited, in: all) { throw refusal(other) }
+        let wrapper = form.yaml.firstMatch(of: #/^(http|tcp):/#.anchorsMatchLineEndings()).map { String($0.1) }
+        let target = MiddlewareKey(type: wrapper ?? form.protocol.rawValue, name: form.name.trimmed, configFile: form.configFile)
+        let taken = target != edited && all.contains { other in
+            other.key != edited && other.key.used == target.used
+                && (other.configFile == target.configFile || other.configFile.isEmpty || target.configFile.isEmpty)
+        }
+        if taken { throw APIError.server(String(localized: "A middleware named \(target.name) already exists")) }
     }
 
     private static func twin(of key: MiddlewareKey, in all: [MiddlewareDef]) -> MiddlewareDef? {

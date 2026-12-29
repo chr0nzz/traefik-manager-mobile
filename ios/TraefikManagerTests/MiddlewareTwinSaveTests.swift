@@ -11,9 +11,13 @@ final class MiddlewareTwinSaveTests: XCTestCase {
         Fake.middlewares = [Fake.http, Fake.tcp]
         Fake.version = "2.0.0-beta.2"
         Fake.writes = []
+        Fake.others = []
     }
 
-    override func tearDown() async throws { Fake.version = "2.0.0-beta.2" }
+    override func tearDown() async throws {
+        Fake.version = "2.0.0-beta.2"
+        Fake.others = []
+    }
 
     private var service: LiveService {
         let configuration = URLSessionConfiguration.ephemeral
@@ -82,10 +86,62 @@ final class MiddlewareTwinSaveTests: XCTestCase {
 
     func testAMoveOntoItsNamesakeIsRefused() async {
         Fake.middlewares = [Fake.http, ("http", "b.yml", "buffering")]
-        refused(await edit(http) { $0.configFile = "b.yml" }, "HTTP · b.yml")
+        taken(await edit(http) { $0.configFile = "b.yml" })
         let said = await edit(http)
         XCTAssertNil(said)
         XCTAssertEqual(sent("configFile"), "a.yml")
+    }
+
+    private func taken(_ said: String?, _ name: String = "allow") {
+        XCTAssertEqual(said, "A middleware named \(name) already exists")
+        XCTAssertEqual(Fake.writes, [])
+    }
+
+    private func create(_ type: MiddlewareProtocol, _ file: String, _ yaml: String = "ipAllowList: {}") async -> String? {
+        let model = MiddlewareFormModel()
+        await model.load(service: service, editing: nil, middlewares: nil)
+        model.form = MiddlewareForm(name: "allow", protocol: type, configFile: file)
+        model.yaml = yaml
+        return await model.save(service: service) ? nil : model.error
+    }
+
+    func testATypeChangeOntoTheTwinIsRefused() async {
+        for file in ["a.yml", ""] {
+            Fake.middlewares = [("http", file, "headers"), ("tcp", file, "ipAllowList")]
+            let key = MiddlewareKey(type: "http", name: "allow", configFile: file)
+            taken(await edit(key) { $0.protocol = .tcp; $0.configFile = "a.yml" })
+            let said = await edit(key) { $0.configFile = "a.yml" }
+            XCTAssertNil(said, "the edited one is not its own twin")
+            Fake.writes = []
+        }
+    }
+
+    func testARenameOntoATakenNameIsRefused() async {
+        for file in ["a.yml", ""] {
+            Fake.middlewares = [("http", file, "headers")]
+            Fake.others = ["other"]
+            taken(await edit(MiddlewareKey(type: "http", name: "other", configFile: file)) { $0.name = " allow "; $0.configFile = "a.yml" })
+        }
+    }
+
+    func testANewMiddlewareDoesNotReplaceOne() async {
+        for file in ["a.yml", ""] {
+            Fake.middlewares = [("http", file, "headers")]
+            taken(await create(.http, "a.yml"))
+        }
+        Fake.middlewares = [Fake.tcp]
+        taken(await create(.http, "a.yml", "tcp:\n  middlewares:\n    allow:\n      ipAllowList: {}"))
+    }
+
+    func testWhatReplacesNothingIsSent() async {
+        Fake.middlewares = [Fake.http]
+        Fake.others = ["other"]
+        for said in [await create(.tcp, "a.yml"), await create(.http, "b.yml"),
+                     await edit(http) { $0.name = "free" }, await edit(http) { $0.protocol = .tcp }, await edit(http) { $0.configFile = "b.yml" },
+                     await edit(MiddlewareKey(type: "http", name: "other", configFile: "a.yml")) { $0.name = "allow"; $0.protocol = .tcp }] {
+            XCTAssertNil(said)
+        }
+        XCTAssertEqual(Fake.writes.count, 6)
     }
 
     func testAMiddlewareWithOneNameIsSentAsBeforeOnAnyServer() async {

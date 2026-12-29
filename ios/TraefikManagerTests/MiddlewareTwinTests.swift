@@ -5,6 +5,7 @@ import XCTest
 
 final class TwinManagerProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var middlewares: [(type: String, file: String, kind: String)] = []
+    nonisolated(unsafe) static var others: [String] = []
     nonisolated(unsafe) static var version = "2.0.0-beta.2"
     nonisolated(unsafe) static var writes: [String] = []
 
@@ -27,7 +28,8 @@ final class TwinManagerProtocol: URLProtocol, @unchecked Sendable {
             Self.writes.append(path + "?" + String(decoding: request.httpBody ?? data, as: UTF8.self))
             body = #"{"ok":true}"#
         } else if path.hasSuffix("/routes") {
-            let all = Self.middlewares.map { #"{"name":"allow","type":"\#($0.type)","configFile":"\#($0.file)","yaml":"\#($0.kind):\n  a: b"}"#.replacingOccurrences(of: "\n", with: "\\n") }
+            let others = Self.others.map { #"{"name":"\#($0)","type":"http","configFile":"\#(Self.middlewares.first?.file ?? "")","yaml":"headers: {}"}"# }
+            let all = others + Self.middlewares.map { #"{"name":"allow","type":"\#($0.type)","configFile":"\#($0.file)","yaml":"\#($0.kind):\n  a: b"}"#.replacingOccurrences(of: "\n", with: "\\n") }
             let route = { (id: String, proto: String) in #"{"id":"\#(id)","name":"\#(id)","protocol":"\#(proto)","enabled":true,"provider":"file","middlewares":["allow"]}"# }
             body = #"{"apps":[\#(route("web", "http")),\#(route("api", "http")),\#(route("db", "tcp"))],"middlewares":[\#(all.joined(separator: ","))]}"#
         } else if path == "/api/manager/version" {
