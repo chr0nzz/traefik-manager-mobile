@@ -98,7 +98,7 @@ final class FormRefusalTests: XCTestCase {
     }
 
     func testARefusedRouteShowsWhyTwiceInARow() async throws {
-        try await refusedTwice(RouteFormView(routeKey: RouteKey(routeId: "a.yml::web", proto: "http", enabled: true)))
+        try await refusedTwice(RouteFormView(routeKey: RouteKey(routeId: "a.yml::web", proto: "http", enabled: true, configFile: "a.yml")))
     }
 
     func testAnIncompleteRouteShowsWhyTwiceInARow() async throws {
@@ -107,7 +107,7 @@ final class FormRefusalTests: XCTestCase {
 
     func testARouteThatIsGoneShowsWhyTwiceInARow() async throws {
         RefusingProtocol.routes = ""
-        try await refusedTwice(RouteFormView(routeKey: RouteKey(routeId: "a.yml::web", proto: "http", enabled: true)))
+        try await refusedTwice(RouteFormView(routeKey: RouteKey(routeId: "a.yml::web", proto: "http", enabled: true, configFile: "a.yml")))
     }
 
     func testARefusedMiddlewareShowsWhyTwiceInARow() async throws {
@@ -155,7 +155,7 @@ final class FormRefusalTests: XCTestCase {
     }
 
     func testASavedRouteIsSentOnce() async throws {
-        try await sentOnce(RouteFormView(routeKey: RouteKey(routeId: "a.yml::web", proto: "http", enabled: true)))
+        try await sentOnce(RouteFormView(routeKey: RouteKey(routeId: "a.yml::web", proto: "http", enabled: true, configFile: "a.yml")))
     }
 
     func testASavedMiddlewareIsSentOnce() async throws {

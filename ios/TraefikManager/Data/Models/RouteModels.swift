@@ -348,9 +348,10 @@ struct ToggleRequest: Encodable {
     var enable: Bool
     var agentId: String
     var `protocol`: String
+    var configFile: String?
 
     private enum CodingKeys: String, CodingKey {
-        case enable, `protocol`
+        case enable, `protocol`, configFile
         case agentId = "agent_id"
     }
 }

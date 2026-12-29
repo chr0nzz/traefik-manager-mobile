@@ -143,14 +143,35 @@ final class RoutesStore {
         ServerRules.knowsRouteType(try? await service.apiDescription(), hostVersion: await hostVersion(service))
     }
 
-    static func hitBesides(_ key: RouteKey, in routes: [Route], service: TMService) async -> Route? {
-        guard !routes.twins(of: key).isEmpty else { return nil }
-        return ServerRules.editHits(key, in: routes, typed: await knowsType(service))
+    private static func hitBesides(_ key: RouteKey, in routes: [Route], service: TMService, keepsFile: Bool) async -> Route? {
+        guard ServerRules.editHits(key, in: routes, typed: false, keepsFile: keepsFile) != nil else { return nil }
+        let text = try? await service.apiDescription()
+        let version = await hostVersion(service)
+        return ServerRules.editHits(
+            key, in: routes,
+            typed: ServerRules.knowsRouteType(text, hostVersion: version),
+            filed: ServerRules.knowsRouteFile(text, hostVersion: version),
+            keepsFile: keepsFile
+        )
+    }
+
+    static func editHits(_ key: RouteKey, in routes: [Route], service: TMService) async -> Route? {
+        await hitBesides(key, in: routes, service: service, keepsFile: true)
     }
 
     static func requireChosen(_ key: RouteKey, service: TMService) async throws {
         let routes = try await fresh(key, service: service)
-        if let twin = await hitBesides(key, in: routes, service: service) { throw ServerRules.refusal(key.name, twin) }
+        if let twin = await hitBesides(key, in: routes, service: service, keepsFile: false) { throw ServerRules.refusal(key.name, twin) }
+    }
+
+    static func requireEdit(_ key: RouteKey, form: RouteForm, service: TMService) async throws {
+        let routes = try await fresh(key, service: service)
+        if let twin = await editHits(key, in: routes, service: service) { throw ServerRules.refusal(key.name, twin) }
+        guard let taken = ServerRules.moveHits(key, form: form, in: routes) else { return }
+        let version = await hostVersion(service)
+        guard ServerRules.knowsRouteFile(try? await service.apiDescription(), hostVersion: version) else {
+            throw ServerRules.refusal(taken.name, taken)
+        }
     }
 
     static func hostVersion(_ service: TMService) async -> String? {
@@ -161,7 +182,7 @@ final class RoutesStore {
         let started = generation
         let now = try await Self.fresh(route.key, service: service)
         if ServerRules.toggleHits(route, in: now) != nil,
-           let twin = await Self.hitBesides(route.key, in: now, service: service) {
+           let twin = await Self.hitBesides(route.key, in: now, service: service, keepsFile: false) {
             throw ServerRules.refusal(route.name, twin)
         }
         let result = try await service.toggleRoute(route.key)
@@ -206,6 +227,7 @@ final class RoutesStore {
         try await Self.requireChosen(key, service: service)
         var typed = save
         typed.protocol = key.proto
+        typed.configFile = key.configFile.isEmpty ? nil : key.configFile
         let result = try await service.saveRouteRaw(key.routeId, save: typed)
         guard result.worked else {
             throw APIError.server(result.error ?? result.message ?? String(localized: "Could not save the YAML"))

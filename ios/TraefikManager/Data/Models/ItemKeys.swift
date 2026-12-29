@@ -4,13 +4,20 @@ struct RouteKey: Hashable, Codable, Sendable, Identifiable {
     var routeId: String
     var proto: String
     var enabled: Bool
+    var configFile = ""
 
-    var id: String { "\(proto)|\(enabled)|\(routeId)" }
+    var id: String { "\(proto)|\(enabled)|\(configFile)|\(routeId)" }
     var name: String { routeId.components(separatedBy: "::").dropFirst().joined(separator: "::").ifEmpty(routeId) }
+
+    func inAnotherFile(_ other: RouteKey) -> Bool {
+        var moved = self
+        moved.configFile = other.configFile
+        return configFile != other.configFile && moved == other
+    }
 }
 
 extension Route {
-    var key: RouteKey { RouteKey(routeId: id, proto: self.protocol.lowercased(), enabled: enabled) }
+    var key: RouteKey { RouteKey(routeId: id, proto: self.protocol.lowercased(), enabled: enabled, configFile: configFile) }
 
     var place: String { [self.protocol.uppercased(), configFile].filter { !$0.isEmpty }.joined(separator: " · ") }
 }
@@ -20,7 +27,9 @@ extension Array where Element == Route {
 
     func chosen(_ key: RouteKey) -> Route? {
         if let exact = exactly(key) { return exact }
-        let near = filter { $0.id == key.routeId && $0.key.proto == key.proto }
+        let near = filter {
+            $0.id == key.routeId && $0.key.proto == key.proto && (key.configFile.isEmpty || $0.configFile == key.configFile)
+        }
         return near.count == 1 ? near[0] : nil
     }
 
@@ -59,8 +68,27 @@ enum ServerRules {
         return info.1 == hostVersion
     }
 
-    static func editHits(_ chosen: RouteKey, in routes: [Route], typed: Bool) -> Route? {
-        routes.twins(of: chosen).first { !typed || $0.key.proto == chosen.proto }
+    static func knowsRouteFile(_ description: String?, hostVersion: String?) -> Bool {
+        description?.firstMatch(of: #/^[ \t]+originalConfigFile:/#.anchorsMatchLineEndings()) != nil
+            && knowsRouteType(description, hostVersion: hostVersion)
+    }
+
+    static func editHits(_ chosen: RouteKey, in routes: [Route], typed: Bool, filed: Bool = false, keepsFile: Bool = false) -> Route? {
+        routes.twins(of: chosen).first { twin in
+            let sameType = twin.key.proto == chosen.proto
+            if filed { return sameType && twin.configFile == chosen.configFile }
+            if twin.key.inAnotherFile(chosen) { return !keepsFile }
+            return !typed || sameType
+        }
+    }
+
+    static func moveHits(_ chosen: RouteKey, form: RouteForm, in routes: [Route]) -> Route? {
+        if form.configFile.isEmpty || form.configFile == chosen.configFile { return nil }
+        return routes.first {
+            $0.isFileRoute && $0.configFile == form.configFile && $0.key != chosen
+                && [form.originalName, form.name].contains($0.name)
+                && [chosen.proto, form.protocol.rawValue].contains($0.key.proto)
+        }
     }
 
     private static func atLeast(_ version: String?, _ wanted: [Int]) -> Bool {
@@ -72,7 +100,7 @@ enum ServerRules {
     static func routeDeleteHits(_ version: String?, _ route: Route, in routes: [Route]) -> Route? {
         if atLeast(version, [2, 0, 0]) { return nil }
         let others = routes.filter { other in
-            other.isFileRoute && other.key != route.key &&
+            other.isFileRoute && other.key != route.key && (route.configFile.isEmpty || !other.key.inAnotherFile(route.key)) &&
                 (other.id == route.id || route.configFile.isEmpty && other.name == route.name)
         }
         return atLeast(version, [1, 17, 2]) ? others.first { route.enabled && $0.enabled } : others.first

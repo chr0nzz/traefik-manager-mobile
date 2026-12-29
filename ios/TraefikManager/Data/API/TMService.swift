@@ -184,20 +184,24 @@ struct LiveService: TMService {
     func toggleRoute(_ key: RouteKey) async throws -> OkResponse {
         try await client.post(
             "api/routes/\(APIClient.segment(key.routeId))/toggle",
-            body: ToggleRequest(enable: !key.enabled, agentId: agentId ?? "", protocol: key.proto)
+            body: ToggleRequest(enable: !key.enabled, agentId: agentId ?? "", protocol: key.proto, configFile: key.configFile.isEmpty ? nil : key.configFile)
         )
     }
 
     func deleteRoute(_ route: Route) async throws -> OkResponse {
         try await client.postForm(
             "delete/\(APIClient.segment(route.id))",
-            fields: [("configFile", route.configFile), ("protocol", route.key.proto), ("enabled", String(route.enabled)),
-                     ("agent_id", agentId ?? "")]
+            fields: (route.configFile.isEmpty ? [] : [("configFile", route.configFile)])
+                + [("protocol", route.key.proto), ("enabled", String(route.enabled)), ("agent_id", agentId ?? "")]
         )
     }
 
     func routeRaw(_ key: RouteKey) async throws -> RawRoute {
-        try await client.get("api/routes/\(APIClient.segment(key.routeId))/raw", query: [URLQueryItem(name: "protocol", value: key.proto)])
+        let file = key.configFile.isEmpty ? [] : [URLQueryItem(name: "configFile", value: key.configFile)]
+        return try await client.get(
+            "api/routes/\(APIClient.segment(key.routeId))/raw",
+            query: [URLQueryItem(name: "protocol", value: key.proto)] + file
+        )
     }
 
     func apiDescription() async throws -> String { try await client.text("openapi.yaml") }

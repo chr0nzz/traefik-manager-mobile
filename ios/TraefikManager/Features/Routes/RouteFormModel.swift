@@ -61,9 +61,10 @@ final class RouteFormModel {
         if let key, loadedSnapshot?.routes.exactly(key) == nil {
             error = ServerRules.gone(key.name).localizedDescription
         } else if let key, let route = loadedSnapshot?.routes.exactly(key) {
-            if let twin = await RoutesStore.hitBesides(key, in: loadedSnapshot?.routes ?? [], service: service) { error = ServerRules.refusal(key.name, twin).localizedDescription }
+            if let twin = await RoutesStore.editHits(key, in: loadedSnapshot?.routes ?? [], service: service) { error = ServerRules.refusal(key.name, twin).localizedDescription }
             form = RouteFormParsing.form(from: route, knownDomains: domainOptions)
             form.originalProtocol = key.proto
+            form.originalConfigFile = key.configFile
             form.options38 = Route38Form.from(route, supported: await supports38)
             form.transportTls = TransportTlsForm.from(
                 min: route.stMinVersion, max: route.stMaxVersion,
@@ -151,7 +152,7 @@ final class RouteFormModel {
         defer { saving = false }
         do {
             try check()
-            if let edited { try await RoutesStore.requireChosen(edited, service: service) }
+            if let edited { try await RoutesStore.requireEdit(edited, form: form, service: service) }
             let result = try await service.saveRoute(form)
             guard result.worked else {
                 refuse(result.message ?? result.error ?? String(localized: "Could not save the route"))

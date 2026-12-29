@@ -34,7 +34,7 @@ struct RoutesView: View {
     @State private var columns = 1
     @State private var opened: RouteKey? = DebugLaunch.route.map { RouteKey(routeId: $0, proto: "http", enabled: true) }
     @State private var creating = DebugLaunch.form == "new"
-    @State private var debugEdit: RouteKey? = DebugLaunch.form.flatMap { $0 == "new" ? nil : RouteKey(routeId: $0, proto: "http", enabled: true) }
+    @State private var debugEdit: RouteKey? = DebugLaunch.form.flatMap { $0 == "new" ? nil : RouteKey(routeId: $0, proto: "http", enabled: true, configFile: $0.contains("::") ? $0.components(separatedBy: "::")[0] : "") }
     @State private var offered: CertOffer?
 
     private var store: RoutesStore { app.routes }
