@@ -9,6 +9,8 @@ import dev.chr0nzz.traefikmanager.data.model.key
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Test
 
 class ServerRulesTest {
@@ -134,5 +136,20 @@ class ServerRulesTest {
         assertEquals(tcp, listOf(http, tcp).chosen(key))
         assertEquals(tcp.copy(enabled = false), listOf(http, tcp.copy(enabled = false)).chosen(key))
         assertNull(RouteKey.decode("nonsense"))
+    }
+
+    @Test
+    fun `the file field counts only next to the type and the running version`() {
+        val head = "openapi: 3.1.0\ninfo:\n  title: API\n  version: 1.17.4\npaths:\n  about originalConfigFile: no\n"
+        val type = "                originalProtocol: { type: string }\n"
+        val file = "                originalConfigFile: { type: string }\n"
+        assertTrue(ServerRules.knowsRouteFile(head + type + file, "1.17.4"))
+        assertFalse(ServerRules.knowsRouteFile(head + type, "1.17.4"))
+        assertFalse(ServerRules.knowsRouteFile(head + file, "1.17.4"))
+        listOf("1.17.3", "v1.17.4", "", null).forEach { assertFalse(ServerRules.knowsRouteFile(head + type + file, it)) }
+        assertFalse(ServerRules.knowsRouteFile(null, "1.17.4"))
+        val started = System.nanoTime()
+        assertFalse(ServerRules.knowsRouteFile(head + "\n \t".repeat(20_000) + type, "1.17.4"))
+        assertTrue(System.nanoTime() - started < 5_000_000_000)
     }
 }

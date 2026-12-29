@@ -4,7 +4,9 @@ object ServerRules {
 
     private val VERSION = Regex("""v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?""")
 
-    private val TYPE_FIELD = Regex("""^\s+originalProtocol:""", RegexOption.MULTILINE)
+    private val TYPE_FIELD = Regex("""^[ \t]+originalProtocol:""", RegexOption.MULTILINE)
+
+    private val FILE_FIELD = Regex("""^[ \t]+originalConfigFile:""", RegexOption.MULTILINE)
 
     private val DESCRIBED_VERSION = Regex("""^info:[ \t]*\n(?:[ \t][^\n]*\n)*?[ \t]+version:[ \t]*(\S+)[ \t]*$""", RegexOption.MULTILINE)
 
@@ -12,6 +14,9 @@ object ServerRules {
         description != null && !hostVersion.isNullOrBlank() &&
             TYPE_FIELD.containsMatchIn(description) &&
             DESCRIBED_VERSION.find(description)?.groupValues?.get(1) == hostVersion
+
+    fun knowsRouteFile(description: String?, hostVersion: String?): Boolean =
+        description != null && FILE_FIELD.containsMatchIn(description) && knowsRouteType(description, hostVersion)
 
     private fun atLeast(version: String?, major: Int, minor: Int, patch: Int): Boolean {
         val (a, b, c) = version?.trim()?.let(VERSION::matchEntire)?.destructured ?: return false
@@ -22,7 +27,7 @@ object ServerRules {
     fun routeDeleteHits(version: String?, route: Route, routes: List<Route>): Route? {
         if (atLeast(version, 2, 0, 0)) return null
         val others = routes.filter { other ->
-            other.inFile && other.key != route.key &&
+            other.inFile && other.key != route.key && (route.configFile.isEmpty() || !other.key.inAnotherFile(route.key)) &&
                 (other.id == route.id || route.configFile.isEmpty() && other.name == route.name)
         }
         return if (atLeast(version, 1, 17, 2)) {
@@ -40,8 +45,29 @@ object ServerRules {
         }
     }
 
-    fun editHits(chosen: RouteKey, routes: List<Route>, typed: Boolean): Route? =
-        routes.twinsOf(chosen).firstOrNull { !typed || it.key.protocol == chosen.protocol }
+    fun editHits(
+        chosen: RouteKey,
+        routes: List<Route>,
+        typed: Boolean,
+        filed: Boolean = false,
+        keepsFile: Boolean = false,
+    ): Route? = routes.twinsOf(chosen).firstOrNull { twin ->
+        val sameType = twin.key.protocol == chosen.protocol
+        when {
+            filed -> sameType && twin.configFile == chosen.configFile
+            twin.key.inAnotherFile(chosen) -> !keepsFile
+            else -> !typed || sameType
+        }
+    }
+
+    fun moveHits(chosen: RouteKey, form: RouteForm, routes: List<Route>): Route? {
+        if (form.configFile.isEmpty() || form.configFile == chosen.configFile) return null
+        return routes.firstOrNull {
+            it.inFile && it.configFile == form.configFile && it.key != chosen &&
+                it.name in listOf(form.originalName, form.name) &&
+                it.key.protocol in listOf(chosen.protocol, form.protocol.wire)
+        }
+    }
 
     fun toggleHits(route: Route, routes: List<Route>): Route? = routes.twinsOf(route.key)
         .firstOrNull { route.enabled || it.enabled && it.key.protocol == route.key.protocol }

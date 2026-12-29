@@ -99,7 +99,7 @@ class RouteFormViewModel @Inject constructor(
 
     private suspend fun find(key: RouteKey, snapshot: RoutesSnapshot?) {
         pendingRoute = snapshot?.routes?.exactly(key)
-        val twin = snapshot?.let { routesRepository.hitBesides(key, it.routes, server.await()) }
+        val twin = snapshot?.let { routesRepository.editHits(key, it.routes, server.await()) }
         val name = key.id.substringAfter("::")
         val problem = when {
             pendingRoute == null -> UiText.of(R.string.error_item_gone, name)

@@ -276,6 +276,7 @@ interface TmApi {
     suspend fun routeRaw(
         @Path("routeId", encoded = false) routeId: String,
         @Query("protocol") protocol: String,
+        @Query("configFile") configFile: String? = null,
     ): RawRoute
 
     @Headers("Cache-Control:no-cache")

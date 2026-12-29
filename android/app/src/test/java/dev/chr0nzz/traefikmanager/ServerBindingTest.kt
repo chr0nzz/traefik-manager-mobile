@@ -40,9 +40,9 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-private fun RouteRawViewModel.open() = load(RouteKey("a.yml::web", "http", true))
+private fun RouteRawViewModel.open() = load(RouteKey("a.yml::web", "http", true, "a.yml"))
 
-private fun RouteFormViewModel.open() = loadRoute(RouteKey("a.yml::web", "http", true))
+private fun RouteFormViewModel.open() = loadRoute(RouteKey("a.yml::web", "http", true, "a.yml"))
 
 private fun MiddlewareFormViewModel.open() = load(MiddlewareKey("http", "gzip", "a.yml"))
 

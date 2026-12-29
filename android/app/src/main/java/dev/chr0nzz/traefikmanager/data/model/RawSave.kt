@@ -21,6 +21,7 @@ data class RawRouteSave(
     val applyRename: Boolean = false,
     val fingerprints: JsonObject = JsonObject(emptyMap()),
     val protocol: String = "",
+    val configFile: String = "",
 )
 
 @Serializable

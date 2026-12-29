@@ -4,7 +4,9 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 @Serializable
-data class RouteKey(val id: String, val protocol: String, val enabled: Boolean) {
+data class RouteKey(val id: String, val protocol: String, val enabled: Boolean, val configFile: String = "") {
+
+    fun inAnotherFile(other: RouteKey): Boolean = configFile != other.configFile && copy(configFile = other.configFile) == other
 
     fun encode(): String = Json.encodeToString(serializer(), this)
 
@@ -14,7 +16,7 @@ data class RouteKey(val id: String, val protocol: String, val enabled: Boolean) 
     }
 }
 
-val Route.key: RouteKey get() = RouteKey(id, protocol.lowercase(), enabled)
+val Route.key: RouteKey get() = RouteKey(id, protocol.lowercase(), enabled, configFile)
 
 val Route.inFile: Boolean get() = provider.isEmpty() || provider == "file"
 
@@ -25,7 +27,9 @@ fun List<Route>.exactly(key: RouteKey): Route? = firstOrNull { it.key == key }
 
 fun List<Route>.chosen(key: RouteKey?): Route? {
     if (key == null) return null
-    return exactly(key) ?: filter { it.id == key.id && it.key.protocol == key.protocol }.singleOrNull()
+    return exactly(key) ?: filter {
+        it.id == key.id && it.key.protocol == key.protocol && (key.configFile.isEmpty() || it.configFile == key.configFile)
+    }.singleOrNull()
 }
 
 fun List<Route>.twinsOf(key: RouteKey): List<Route> = filter { it.inFile && it.id == key.id && it.key != key }

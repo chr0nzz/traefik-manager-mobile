@@ -100,7 +100,7 @@ class FormRefusalTest {
     fun `a route the server refuses shows why, twice in a row`() {
         manager.routes += FakeRoute("web", "http", host = "x.example.com")
         manager.saving = { manager.ok("""{"ok":false,"message":"$taken"}""", 409) }
-        val (model, screen) = routeForm(RouteKey("a.yml::web", "http", true))
+        val (model, screen) = routeForm(RouteKey("a.yml::web", "http", true, "a.yml"))
         screen.await("the form") { model.state.value.form.isEdit }
         model.update { it.copy(name = "kept", backends = listOf(BackendServer(host = "10.0.0.7", port = "80"))) }
         screen.refusedTwice("Save", taken, -10_000f)
@@ -118,7 +118,7 @@ class FormRefusalTest {
 
     @Test
     fun `a route that is gone says so on every save`() {
-        val (model, screen) = routeForm(RouteKey("a.yml::web", "http", true))
+        val (model, screen) = routeForm(RouteKey("a.yml::web", "http", true, "a.yml"))
         screen.await("the form") { !model.state.value.loading && model.state.value.error != null }
         model.update { it.copy(name = "typed") }
         screen.settle()
@@ -147,7 +147,7 @@ class FormRefusalTest {
 
     @Test
     fun `a route that could not be loaded keeps saying so while the form is used`() {
-        val (model, screen) = routeForm(RouteKey("a.yml::web", "http", true))
+        val (model, screen) = routeForm(RouteKey("a.yml::web", "http", true, "a.yml"))
         screen.await("the reason") { screen.shows(gone) }
         screen.type("typed")
         screen.settle()
@@ -164,7 +164,7 @@ class FormRefusalTest {
 
     @Test
     fun `a route that could not be loaded opens at the reason`() {
-        val (_, screen) = routeForm(RouteKey("a.yml::web", "http", true))
+        val (_, screen) = routeForm(RouteKey("a.yml::web", "http", true, "a.yml"))
         screen.await("the reason in view") { screen.inView(gone) }
     }
 
@@ -183,7 +183,7 @@ class FormRefusalTest {
     @Test
     fun `a saved route cannot be sent again while the form closes`() {
         manager.routes += FakeRoute("web", "http", host = "x.example.com")
-        val (model, screen) = routeForm(RouteKey("a.yml::web", "http", true))
+        val (model, screen) = routeForm(RouteKey("a.yml::web", "http", true, "a.yml"))
         screen.await("the form") { model.state.value.form.isEdit }
         model.update { it.copy(backends = listOf(BackendServer(host = "10.0.0.7", port = "80"))) }
         screen.tap("Save")

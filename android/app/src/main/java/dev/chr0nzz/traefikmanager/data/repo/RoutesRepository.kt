@@ -30,7 +30,6 @@ import dev.chr0nzz.traefikmanager.data.model.exactly
 import dev.chr0nzz.traefikmanager.data.model.inFile
 import dev.chr0nzz.traefikmanager.data.model.key
 import dev.chr0nzz.traefikmanager.data.model.place
-import dev.chr0nzz.traefikmanager.data.model.twinsOf
 import dev.chr0nzz.traefikmanager.data.model.RouteFormEncoder
 import dev.chr0nzz.traefikmanager.data.model.ServerSettings
 import dev.chr0nzz.traefikmanager.data.model.ServicesByProtocol
@@ -187,16 +186,33 @@ class RoutesRepository @Inject constructor(
 
     private fun refuse(name: String, twin: Route): Nothing = fail(null, R.string.error_route_twin, name, twin.place)
 
-    private suspend fun knowsType(server: ApiState.Ready): Boolean =
-        ServerRules.knowsRouteType(runCatching { server.api.description().string() }.getOrNull(), hostVersion(server))
+    private suspend fun description(server: ApiState.Ready): String? =
+        runCatching { server.api.description().string() }.getOrNull()
 
-    suspend fun hitBesides(chosen: RouteKey, routes: List<Route>, server: ApiState.Ready): Route? {
-        if (routes.twinsOf(chosen).isEmpty()) return null
-        return ServerRules.editHits(chosen, routes, knowsType(server))
+    private suspend fun knowsType(server: ApiState.Ready): Boolean =
+        ServerRules.knowsRouteType(description(server), hostVersion(server))
+
+    private suspend fun hitBesides(chosen: RouteKey, routes: List<Route>, server: ApiState.Ready, keepsFile: Boolean): Route? {
+        if (ServerRules.editHits(chosen, routes, typed = false, keepsFile = keepsFile) == null) return null
+        val text = description(server)
+        val version = hostVersion(server)
+        val typed = ServerRules.knowsRouteType(text, version)
+        return ServerRules.editHits(chosen, routes, typed, ServerRules.knowsRouteFile(text, version), keepsFile)
     }
 
+    suspend fun editHits(chosen: RouteKey, routes: List<Route>, server: ApiState.Ready): Route? =
+        hitBesides(chosen, routes, server, keepsFile = true)
+
     private suspend fun requireChosen(chosen: RouteKey, name: String, server: ApiState.Ready) {
-        hitBesides(chosen, freshRoutes(server, chosen, name), server)?.let { refuse(name, it) }
+        hitBesides(chosen, freshRoutes(server, chosen, name), server, keepsFile = false)?.let { refuse(name, it) }
+    }
+
+    private suspend fun requireEdit(chosen: RouteKey, form: RouteForm, server: ApiState.Ready) {
+        val routes = freshRoutes(server, chosen, form.originalName)
+        editHits(chosen, routes, server)?.let { refuse(form.originalName, it) }
+        ServerRules.moveHits(chosen, form, routes)?.let { taken ->
+            if (!ServerRules.knowsRouteFile(description(server), hostVersion(server))) refuse(taken.name, taken)
+        }
     }
 
     suspend fun toggle(route: Route, on: ApiState.Ready) {
@@ -204,10 +220,10 @@ class RoutesRepository @Inject constructor(
         val result = reporting(R.string.error_could_not_change_the_route) {
             val routes = freshRoutes(server, route.key, route.name)
             if (ServerRules.toggleHits(route, routes) != null) {
-                hitBesides(route.key, routes, server)?.let { refuse(route.name, it) }
+                hitBesides(route.key, routes, server, keepsFile = false)?.let { refuse(route.name, it) }
             }
             apiProvider.stillOn(on).api
-                .toggleRoute(route.id, ToggleRequest(!route.enabled, server.agentId.orEmpty(), route.key.protocol))
+                .toggleRoute(route.id, ToggleRequest(!route.enabled, server.agentId.orEmpty(), route.key.protocol, route.configFile))
         }
         if (!result.ok) fail(result.message ?: result.error, R.string.routes_error_toggle)
     }
@@ -219,9 +235,10 @@ class RoutesRepository @Inject constructor(
                 add(name, value)
             }
             if (edited != null) add("originalProtocol", edited.protocol)
+            if (edited != null && edited.configFile.isNotEmpty()) add("originalConfigFile", edited.configFile)
         }.build()
         val result = reporting(R.string.routes_error_save) {
-            if (edited != null) requireChosen(edited, form.originalName, server)
+            if (edited != null) requireEdit(edited, form, server)
             apiProvider.stillOn(on).api.saveRoute(body)
         }
         if (!result.ok) fail(result.message ?: result.error, R.string.routes_error_save)
@@ -231,7 +248,7 @@ class RoutesRepository @Inject constructor(
     suspend fun delete(route: Route, on: ApiState.Ready) {
         val server = apiProvider.stillOn(on)
         val body = FormBody.Builder()
-            .add("configFile", route.configFile)
+            .apply { if (route.configFile.isNotEmpty()) add("configFile", route.configFile) }
             .add("protocol", route.key.protocol)
             .add("enabled", route.enabled.toString())
             .add("agent_id", server.agentId.orEmpty())
@@ -251,7 +268,7 @@ class RoutesRepository @Inject constructor(
         reporting(R.string.routes_raw_error_load) {
             val server = apiProvider.stillOn(on)
             requireChosen(route, name, server)
-            server.api.routeRaw(route.id, route.protocol).also { raw ->
+            server.api.routeRaw(route.id, route.protocol, route.configFile.ifEmpty { null }).also { raw ->
                 if (raw.proto.isNotBlank() && !raw.proto.equals(route.protocol, ignoreCase = true)) {
                     fail(null, R.string.error_item_gone, name)
                 }
@@ -262,7 +279,7 @@ class RoutesRepository @Inject constructor(
         val server = apiProvider.stillOn(on)
         reporting(R.string.routes_raw_error_save) { requireChosen(route, name, server) }
         val result = try {
-            apiProvider.stillOn(on).api.saveRouteRaw(route.id, save.copy(protocol = route.protocol))
+            apiProvider.stillOn(on).api.saveRouteRaw(route.id, save.copy(protocol = route.protocol, configFile = route.configFile))
         } catch (exception: HttpException) {
             val body = runCatching { exception.response()?.errorBody()?.string() }.getOrNull().orEmpty()
             if (exception.code() == 409) RawSaveQuestion.from(body)?.let { return it }

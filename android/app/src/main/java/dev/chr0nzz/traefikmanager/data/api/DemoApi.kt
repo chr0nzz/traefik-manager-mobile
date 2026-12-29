@@ -728,7 +728,7 @@ class DemoApi : TmApi {
 
     override suspend fun description(): ResponseBody = "".toResponseBody()
 
-    override suspend fun routeRaw(routeId: String, protocol: String) = RawRoute(
+    override suspend fun routeRaw(routeId: String, protocol: String, configFile: String?) = RawRoute(
         raw = "$protocol:\n  routers:\n    demo:\n      rule: Host(`demo.example.com`)\n      service: demo\n",
         configFile = "routes.yml",
         proto = protocol,

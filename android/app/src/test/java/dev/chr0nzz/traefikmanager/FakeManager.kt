@@ -12,8 +12,8 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
 
-data class FakeRoute(val name: String, val protocol: String, val enabled: Boolean = true, val file: String = "a.yml", val host: String = "") {
-    val id: String get() = "$file::$name"
+data class FakeRoute(val name: String, val protocol: String, val enabled: Boolean = true, val file: String = "a.yml", val host: String = "", val bare: Boolean = false) {
+    val id: String get() = if (bare || file.isEmpty()) name else "$file::$name"
     val json: String
         get() = """{"id":"$id","name":"$name","protocol":"$protocol","enabled":$enabled,"configFile":"$file","provider":"file","tls":${host.isNotEmpty()},"rule":"${if (host.isEmpty()) "R-$protocol" else "Host(`$host`)"}","target":"t-$protocol-${if (enabled) "on" else "off"}"}"""
 }
@@ -32,6 +32,9 @@ class FakeManager(private val version: String?) {
 
     @Volatile
     var typed = false
+
+    @Volatile
+    var placed = false
 
     @Volatile
     var spec: (() -> MockResponse)? = null
@@ -95,12 +98,12 @@ class FakeManager(private val version: String?) {
             path.startsWith("/delete-middleware/") ->
                 deleteMiddleware(path.removePrefix("/delete-middleware/"), request.formFields().also { forms += it })
             path.endsWith("/toggle") -> toggle(path.removePrefix("/api/routes/").removeSuffix("/toggle"), request.body.readUtf8())
-            path == "/openapi.yaml" -> spec?.invoke() ?: ok("openapi: 3\ninfo:\n  title: API\n  version: ${describes ?: version}\n  description: no originalProtocol: here\n" + if (typed) "                originalProtocol: { type: string }\n" else "")
+            path == "/openapi.yaml" -> spec?.invoke() ?: ok("openapi: 3\ninfo:\n  title: API\n  version: ${describes ?: version}\n  description: no originalProtocol: here\n" + (if (typed) "                originalProtocol: { type: string }\n" else "") + if (placed) "                originalConfigFile: { type: string }\n" else "")
             path == "/save" -> {
                 forms += request.formFields()
                 saving?.invoke() ?: ok("""{"ok":true}""")
             }
-            path.endsWith("/raw") && request.method == "GET" -> rawOf(path, request.requestUrl?.queryParameter("protocol"))
+            path.endsWith("/raw") && request.method == "GET" -> rawOf(path, request.requestUrl?.queryParameter("protocol"), request.requestUrl?.queryParameter("configFile"))
             path.endsWith("/raw") -> request.body.readUtf8().let { bodies += it; raw(it) }
             path == "/api/dashboard/config" && request.method == "GET" -> {
                 val now = if (dashboardFailures.getAndUpdate { maxOf(0, it - 1) } > 0) ok("{}", 500) else dashboard?.clone() ?: ok(dashboardStore ?: "{}")
@@ -117,13 +120,13 @@ class FakeManager(private val version: String?) {
         }
     }
 
-    private fun rawOf(path: String, sent: String?): MockResponse {
+    private fun rawOf(path: String, sent: String?, file: String?): MockResponse {
         val id = path.substringAfter("/api/").removeSuffix("/raw").substringAfterLast("routes/")
-        val live = routes.filter { it.id == id && it.enabled }.sortedBy { order.indexOf(it.protocol) }
+        val live = routes.filter { it.id == id && it.enabled && (!placed || file == null || it.file == file) }.sortedBy { order.indexOf(it.protocol) }
         val hit = if (typed && sent != null) live.firstOrNull { it.protocol == sent } else live.firstOrNull()
         if (hit == null && routes.isNotEmpty()) return ok("""{"error":"Route not found"}""", 404)
         val proto = hit?.protocol ?: "http"
-        return ok("""{"raw":"$proto: {}","configFile":"a.yml","proto":"$proto","fingerprints":{}}""")
+        return ok("""{"raw":"$proto: {}","configFile":"${hit?.file ?: "a.yml"}","proto":"$proto","fingerprints":{}}""")
     }
 
     private fun namesProtocol(): Boolean = typed || version?.startsWith("2.") == true
@@ -150,7 +153,8 @@ class FakeManager(private val version: String?) {
         bodies += body
         val sent = Json.parseToJsonElement(body).jsonObject
         val enable = sent["enable"]?.jsonPrimitive?.boolean ?: true
-        val hit = routes.filter { it.id == id && it.enabled != enable && (!typed || it.protocol == sent["protocol"]?.jsonPrimitive?.content) }
+        val file = sent["configFile"]?.jsonPrimitive?.content
+        val hit = routes.filter { it.id == id && it.enabled != enable && (!placed || file == null || it.file == file) && (!typed || it.protocol == sent["protocol"]?.jsonPrimitive?.content) }
             .minByOrNull { order.indexOf(it.protocol) }
         if (hit != null) routes[routes.indexOf(hit)] = hit.copy(enabled = enable)
         return ok("""{"ok":true}""")
