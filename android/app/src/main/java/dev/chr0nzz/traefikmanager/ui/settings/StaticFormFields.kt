@@ -19,7 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -32,7 +31,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import dev.chr0nzz.traefikmanager.ui.components.RowSwitch
 import dev.chr0nzz.traefikmanager.ui.components.SectionLabel
+import dev.chr0nzz.traefikmanager.ui.components.switchRow
 import dev.chr0nzz.traefikmanager.ui.theme.CodeFamily
 import dev.chr0nzz.traefikmanager.ui.theme.LocalTmPalette
 import dev.chr0nzz.traefikmanager.ui.theme.TmSpacing
@@ -161,6 +162,7 @@ fun FormToggle(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .switchRow(checked, onChange = onChange)
             .padding(top = TmSpacing.xs),
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -177,7 +179,7 @@ fun FormToggle(
                 )
             }
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        RowSwitch(checked)
     }
 }
 
