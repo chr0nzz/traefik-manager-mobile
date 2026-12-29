@@ -56,6 +56,7 @@ data class ServicesUiState(
     val raw: Map<String, TraefikService> = emptyMap(),
     val editing: ServiceDraft? = null,
     val editError: UiText? = null,
+    val editRefusals: Int = 0,
     val busy: Boolean = false,
     val pendingDelete: ServiceRow? = null,
     val blockedDelete: BlockedDelete? = null,
@@ -124,14 +125,14 @@ class ServicesViewModel @Inject constructor(
     fun refresh() = load(initial = false)
 
     fun startCreate() {
-        _state.update { it.copy(editing = ServiceDraft(), editError = null) }
+        _state.update { it.copy(editing = ServiceDraft(), editError = null, editRefusals = 0) }
         showStreamBody()
     }
 
     fun startEdit(row: ServiceRow) {
         if (!_state.value.authorable) return
         val definition = _state.value.raw[row.shortName] ?: return
-        _state.update { it.copy(editing = ServiceDraft.of(row.name, definition), editError = null) }
+        _state.update { it.copy(editing = ServiceDraft.of(row.name, definition), editError = null, editRefusals = 0) }
         showStreamBody()
     }
 
@@ -156,7 +157,7 @@ class ServicesViewModel @Inject constructor(
         val draft = _state.value.editing ?: return
         val problem = draft.problem()
         if (problem != null) {
-            _state.update { it.copy(editError = problem) }
+            _state.update { it.copy(editError = problem, editRefusals = it.editRefusals + 1) }
             return
         }
         _state.update { it.copy(busy = true, editError = null) }
@@ -171,7 +172,11 @@ class ServicesViewModel @Inject constructor(
                 },
                 onFailure = { throwable ->
                     _state.update {
-                        it.copy(busy = false, editError = UiText.failure(throwable, R.string.services_error_save))
+                        it.copy(
+                            busy = false,
+                            editError = UiText.failure(throwable, R.string.services_error_save),
+                            editRefusals = it.editRefusals + 1,
+                        )
                     }
                 },
             )

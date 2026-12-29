@@ -68,6 +68,7 @@ import dev.chr0nzz.traefikmanager.data.model.MiddlewareProtocol
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareTemplates
 import dev.chr0nzz.traefikmanager.data.model.WizardField
 import dev.chr0nzz.traefikmanager.ui.components.ConfigFileSheet
+import dev.chr0nzz.traefikmanager.ui.components.FormRefusal
 import dev.chr0nzz.traefikmanager.ui.components.LoadingState
 import dev.chr0nzz.traefikmanager.ui.components.SectionLabel
 import dev.chr0nzz.traefikmanager.ui.components.TmCard
@@ -300,10 +301,10 @@ private fun MiddlewareFormBody(
         }
 
         if (state.error != null) {
-            Text(
+            FormRefusal(
                 text = state.error?.asString().orEmpty(),
+                refusals = state.refusals,
                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = MonoFamily),
-                color = palette.red,
             )
         }
 

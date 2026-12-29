@@ -47,6 +47,7 @@ data class MiddlewareFormUiState(
     val saving: Boolean = false,
     val saved: Boolean = false,
     val error: UiText? = null,
+    val refusals: Int = 0,
 ) {
     val wizard: MiddlewareWizard? get() = MiddlewareTemplates.byId(templateId)
 
@@ -245,25 +246,30 @@ class MiddlewareFormViewModel @Inject constructor(
         content.setTextAndPlaceCursorAtEnd(wizard.build(values))
     }
 
+    private fun refuse(problem: UiText) {
+        _state.update { it.copy(saving = false, error = problem, refusals = it.refusals + 1) }
+    }
+
     fun save() {
         if (_state.value.saving) return
-        if (editKey != null && !_state.value.form.isEdit) return
+        val key = editKey
+        if (key != null && !_state.value.form.isEdit) {
+            if (!_state.value.loading) refuse(UiText.of(R.string.middlewares_error_load_named, key.name))
+            return
+        }
         if (_state.value.mode == MiddlewareMode.Wizard) regenerate()
         val form = _state.value.form.copy(yaml = content.text.toString())
         val problem = validate(form)
         if (problem != null) {
-            _state.update { it.copy(error = problem, form = form) }
+            _state.update { it.copy(form = form) }
+            refuse(problem)
             return
         }
         _state.update { it.copy(saving = true, error = null, form = form) }
         viewModelScope.launch {
             runCatching { middlewaresRepository.save(form, editKey, server.await()) }.fold(
                 onSuccess = { _state.update { it.copy(saving = false, saved = !it.closed) } },
-                onFailure = { throwable ->
-                    _state.update {
-                        it.copy(saving = false, error = UiText.failure(throwable, R.string.middlewares_error_save))
-                    }
-                },
+                onFailure = { refuse(UiText.failure(it, R.string.middlewares_error_save)) },
             )
         }
     }

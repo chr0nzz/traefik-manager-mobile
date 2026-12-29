@@ -65,6 +65,7 @@ import dev.chr0nzz.traefikmanager.data.model.RouteForm
 import dev.chr0nzz.traefikmanager.data.model.RouteProtocol
 import dev.chr0nzz.traefikmanager.data.model.TcpTlsMode
 import dev.chr0nzz.traefikmanager.ui.components.ConfigFileSheet
+import dev.chr0nzz.traefikmanager.ui.components.FormRefusal
 import dev.chr0nzz.traefikmanager.ui.components.LoadingState
 import dev.chr0nzz.traefikmanager.ui.components.FilterChipRow
 import dev.chr0nzz.traefikmanager.ui.components.SectionLabel
@@ -370,10 +371,10 @@ fun RouteFormBody(
         )
 
         if (state.error != null) {
-            Text(
+            FormRefusal(
                 text = state.error?.asString().orEmpty(),
+                refusals = state.refusals,
                 style = MaterialTheme.typography.bodyMedium,
-                color = palette.red,
             )
         }
 

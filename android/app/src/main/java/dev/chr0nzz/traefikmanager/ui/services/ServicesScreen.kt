@@ -115,6 +115,7 @@ fun ServicesScreen(
             services = state.services.map { it.shortName }.filterNot { it == draft.originalName },
             busy = state.busy,
             error = state.editError?.asString(),
+            refusals = state.editRefusals,
             onChange = viewModel::onDraftChange,
             onSave = viewModel::save,
             onDismiss = viewModel::cancelEdit,

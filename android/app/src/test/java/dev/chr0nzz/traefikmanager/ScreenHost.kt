@@ -67,6 +67,14 @@ class ScreenHost(saved: Map<String, List<Any?>> = emptyMap(), content: @Composab
 
     fun shows(text: String): Boolean = nodes().any { it.says(text) }
 
+    fun inView(text: String): Boolean = nodes().any { it.says(text) && it.size.height > 0 && it.boundsInRoot.height >= it.size.height - 1 }
+
+    fun scroll(by: Float) {
+        nodes().filter { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null }
+            .forEach { it.config.getOrNull(SemanticsActions.ScrollBy)?.action?.invoke(0f, by) }
+        settle(400)
+    }
+
     fun typed(): List<String> = nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.EditableText)?.text }
 
     fun editable(): Boolean = nodes().any { it.config.getOrNull(SemanticsProperties.IsEditable) == true }

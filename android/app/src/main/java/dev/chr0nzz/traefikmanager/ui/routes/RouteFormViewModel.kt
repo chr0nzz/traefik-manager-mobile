@@ -56,6 +56,7 @@ data class RouteFormUiState(
     val saving: Boolean = false,
     val saved: Boolean = false,
     val error: UiText? = null,
+    val refusals: Int = 0,
     val closed: Boolean = false,
 ) {
     val protocolMiddlewares: List<MiddlewareDef>
@@ -75,6 +76,7 @@ class RouteFormViewModel @Inject constructor(
     private val server = viewModelScope.async { routesRepository.server() }
     private var optionsLoaded = false
     private var pendingRoute: Route? = null
+    private var loadProblem: UiText? = null
     private var providerServices = ServicesByProtocol()
 
     init {
@@ -104,6 +106,7 @@ class RouteFormViewModel @Inject constructor(
             twin != null -> UiText.of(R.string.error_route_twin, name, twin.place)
             else -> null
         }
+        loadProblem = problem
         _state.update { it.copy(error = problem) }
     }
 
@@ -406,25 +409,28 @@ class RouteFormViewModel @Inject constructor(
     fun updateHealthCheck(transform: (HealthCheckConfig) -> HealthCheckConfig) =
         update { it.copy(healthCheck = transform(it.healthCheck)) }
 
+    private fun refuse(problem: UiText) {
+        _state.update { it.copy(saving = false, error = problem, refusals = it.refusals + 1) }
+    }
+
     fun save() {
         if (_state.value.saving) return
         val form = _state.value.form
         val key = editKey
-        if (key != null && !form.isEdit) return
+        if (key != null && !form.isEdit) {
+            loadProblem?.let(::refuse)
+            return
+        }
         val problem = form.validationError
         if (problem != null) {
-            _state.update { it.copy(error = problem) }
+            refuse(problem)
             return
         }
         _state.update { it.copy(saving = true, error = null) }
         viewModelScope.launch {
             runCatching { routesRepository.save(form, key, server.await()) }.fold(
                 onSuccess = { _state.update { it.copy(saving = false, saved = !it.closed) } },
-                onFailure = { throwable ->
-                    _state.update {
-                        it.copy(saving = false, error = UiText.failure(throwable, R.string.routes_error_save))
-                    }
-                },
+                onFailure = { refuse(UiText.failure(it, R.string.routes_error_save)) },
             )
         }
     }
