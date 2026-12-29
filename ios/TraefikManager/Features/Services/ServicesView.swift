@@ -124,8 +124,8 @@ struct ServicesView: View {
                 } else {
                     ForEach(visible) { row in
                         ZStack {
-                            NavigationLink(value: row.id) { EmptyView() }.opacity(0)
-                            ServiceCard(row: row)
+                            NavigationLink(value: row.id) { EmptyView() }.opacity(0).accessibilityHidden(true)
+                            ServiceCard(row: row).opensPage { opened = row.id }
                         }
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
@@ -218,7 +218,7 @@ struct ServiceCard: View {
                 Text(row.shortName).font(.subheadline.weight(.semibold)).lineLimit(1)
                 Spacer(minLength: 0)
                 if row.owned {
-                    Image(systemName: "link").font(.system(size: 11)).foregroundStyle(Palette.accent)
+                    Image(systemName: "link").font(.system(size: 11)).foregroundStyle(Palette.accent).accessibilityLabel("Managed")
                 }
                 Text(row.kindLabel).font(.caption2.monospaced()).foregroundStyle(Palette.purple)
             }
