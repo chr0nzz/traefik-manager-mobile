@@ -126,8 +126,9 @@ struct MiddlewaresView: View {
                 } else {
                     ForEach(visible, id: \.name) { middleware in
                         ZStack {
-                            NavigationLink(value: middleware.name) { EmptyView() }.opacity(0)
+                            NavigationLink(value: middleware.name) { EmptyView() }.opacity(0).accessibilityHidden(true)
                             MiddlewareCard(middleware: middleware, usage: usage[middleware.name] ?? 0)
+                                .opensPage { opened = middleware.name }
                         }
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)

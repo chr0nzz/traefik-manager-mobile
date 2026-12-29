@@ -31,12 +31,13 @@ struct PluginsView: View {
     private func users(_ name: String) -> [String] { PluginUsage.userNames(name, config: middlewares, runtime: runtimeMiddlewares) }
     private func usage(_ name: String) -> Int { users(name).count }
 
-    private func pluginCard(_ plugin: PluginEntry) -> some View {
+    private func pluginCard(_ plugin: PluginEntry, onOpen: (() -> Void)? = nil) -> some View {
         PluginCard(
             plugin: plugin,
             usage: usage(plugin.name),
             latest: updates[plugin.name],
             canManage: canManage,
+            onOpen: onOpen,
             onEdit: { editing = plugin },
             onDelete: { pendingDelete = plugin }
         )
@@ -132,8 +133,8 @@ struct PluginsView: View {
                     if columns == 1 {
                         ForEach(visible) { plugin in
                             ZStack {
-                                NavigationLink(value: plugin) { EmptyView() }.opacity(0)
-                                pluginCard(plugin)
+                                NavigationLink(value: plugin) { EmptyView() }.opacity(0).accessibilityHidden(true)
+                                pluginCard(plugin) { opened = plugin.name }
                             }
                         }
                     }
@@ -251,28 +252,16 @@ private struct PluginCard: View {
     let usage: Int
     let latest: String?
     let canManage: Bool
+    var onOpen: (() -> Void)?
     let onEdit: () -> Void
     let onDelete: () -> Void
 
     var body: some View {
         Card(spacing: Spacing.xs) {
-            HStack(spacing: Spacing.sm) {
-                Image(systemName: "puzzlepiece.extension")
-                    .font(.system(size: 15))
-                    .foregroundStyle(Palette.blue)
-                    .frame(width: 32, height: 32)
-                    .background(Palette.blue.opacity(0.12), in: RoundedRectangle(cornerRadius: Radius.sm))
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(plugin.name).font(.subheadline.weight(.semibold)).lineLimit(2)
-                    Text(plugin.displayModule).font(.caption2.monospaced()).foregroundStyle(Palette.muted).lineLimit(1).truncationMode(.middle)
-                }
-                Spacer(minLength: 0)
-                VStack(alignment: .trailing, spacing: 1) {
-                    Text(plugin.displayVersion).font(.caption2.monospaced()).foregroundStyle(Palette.blue)
-                    if let latest {
-                        Text("\(latest) available").font(.caption2).foregroundStyle(Palette.yellow)
-                    }
-                }
+            if let onOpen {
+                summary.accessibilityElement(children: .combine).opensPage(onOpen)
+            } else {
+                summary
             }
             Divider().overlay(Palette.border).padding(.top, Spacing.xs)
             HStack {
@@ -292,6 +281,27 @@ private struct PluginCard: View {
             .foregroundStyle(Palette.muted)
         }
         .accessibilityElement(children: .contain)
+    }
+
+    private var summary: some View {
+        HStack(spacing: Spacing.sm) {
+            Image(systemName: "puzzlepiece.extension")
+                .font(.system(size: 15))
+                .foregroundStyle(Palette.blue)
+                .frame(width: 32, height: 32)
+                .background(Palette.blue.opacity(0.12), in: RoundedRectangle(cornerRadius: Radius.sm))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(plugin.name).font(.subheadline.weight(.semibold)).lineLimit(2)
+                Text(plugin.displayModule).font(.caption2.monospaced()).foregroundStyle(Palette.muted).lineLimit(1).truncationMode(.middle)
+            }
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 1) {
+                Text(plugin.displayVersion).font(.caption2.monospaced()).foregroundStyle(Palette.blue)
+                if let latest {
+                    Text("\(latest) available").font(.caption2).foregroundStyle(Palette.yellow)
+                }
+            }
+        }
     }
 }
 

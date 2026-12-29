@@ -163,8 +163,9 @@ struct RoutesView: View {
                     ForEach(visible, id: \.listKey) { route in
                         // Hidden link behind the card so the row has no disclosure chevron.
                         ZStack {
-                            NavigationLink(value: route.id) { EmptyView() }.opacity(0)
+                            NavigationLink(value: route.id) { EmptyView() }.opacity(0).accessibilityHidden(true)
                             RouteCard(route: route, health: store.health[route.id], iconURLs: iconURLs(route))
+                                .opensPage { opened = route.id }
                         }
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
@@ -252,10 +253,11 @@ struct RouteCard: View {
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 if route.insecureSkipVerify {
-                    glyph("arrow.up.right", Palette.orange)
+                    glyph("arrow.up.right", Palette.orange).accessibilityLabel("Skip TLS verification")
                 }
                 if route.protocol != "udp" {
-                    route.tlsEnabled ? glyph("lock", Palette.muted) : glyph("lock.open", Palette.yellow)
+                    (route.tlsEnabled ? glyph("lock", Palette.muted) : glyph("lock.open", Palette.yellow))
+                        .accessibilityLabel(route.tlsEnabled ? "TLS" : "No TLS")
                 }
             }
 

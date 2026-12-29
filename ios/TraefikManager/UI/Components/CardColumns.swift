@@ -1,5 +1,11 @@
 import SwiftUI
 
+extension View {
+    func opensPage(_ open: @escaping () -> Void) -> some View {
+        accessibilityAddTraits(.isButton).accessibilityAction(.default, open)
+    }
+}
+
 /// Narrowest a list card gets before the screen drops a column. The unfolded iPhone Duo has
 /// about 590pt beside the sidebar, which fits two at roughly the width of the Dashboard's tiles.
 private let minCardWidth: CGFloat = 270
