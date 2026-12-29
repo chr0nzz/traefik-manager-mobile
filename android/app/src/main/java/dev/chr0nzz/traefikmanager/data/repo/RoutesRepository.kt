@@ -26,6 +26,7 @@ import dev.chr0nzz.traefikmanager.data.model.RouteForm
 import dev.chr0nzz.traefikmanager.data.model.RouteKey
 import dev.chr0nzz.traefikmanager.data.model.RoutesResponse
 import dev.chr0nzz.traefikmanager.data.model.ServerRules
+import dev.chr0nzz.traefikmanager.data.model.copyOf
 import dev.chr0nzz.traefikmanager.data.model.exactly
 import dev.chr0nzz.traefikmanager.data.model.inFile
 import dev.chr0nzz.traefikmanager.data.model.key
@@ -181,6 +182,7 @@ class RoutesRepository @Inject constructor(
     private suspend fun freshRoutes(server: ApiState.Ready, chosen: RouteKey, name: String): List<Route> {
         val routes = fetch(server).apps
         if (routes.exactly(chosen) == null) fail(null, R.string.error_item_gone, name)
+        routes.copyOf(chosen)?.let { refuse(name, it) }
         return routes
     }
 

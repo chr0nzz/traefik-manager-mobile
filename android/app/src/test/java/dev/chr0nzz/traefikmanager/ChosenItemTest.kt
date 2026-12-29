@@ -170,6 +170,37 @@ class ChosenItemTest {
     }
 
     @Test
+    fun `two routes the list cannot tell apart both show and neither is deleted`() {
+        val manager = manager("2.0.0-beta.2", FakeRoute("solo", "http"), FakeRoute("solo", "http"))
+        val screen = routesScreen(manager)
+        screen.await("both cards") { screen.texts().count { it == "t-http-on" } == 2 }
+        screen.tap("t-http-on", last = true)
+        screen.await("the detail") { screen.shows("Delete route") }
+        screen.tap("Delete route")
+        screen.type("DELETE")
+        screen.tap("Delete")
+        screen.await("why not") { screen.texts().any { it.startsWith("Another route named solo exists") } }
+        assertEquals(2, manager.routes.size)
+        assertEquals(emptyList<String>(), manager.writes.toList())
+    }
+
+    @Test
+    fun `two middlewares the list cannot tell apart both show and neither is deleted`() {
+        val manager = manager("2.0.0-beta.2")
+        manager.middlewares += listOf(FakeMiddleware("allow", "http"), FakeMiddleware("allow", "http"))
+        val screen = middlewaresScreen(manager)
+        screen.await("both cards") { screen.texts().count { it == "allow" } == 2 }
+        screen.tap("allow", last = true)
+        screen.await("the detail") { screen.shows("Delete middleware") }
+        screen.tap("Delete middleware")
+        screen.type("DELETE")
+        screen.tap("Delete")
+        screen.await("why not") { screen.texts().any { it.startsWith("Another middleware named allow exists") } }
+        assertEquals(2, manager.middlewares.size)
+        assertEquals(emptyList<String>(), manager.writes.toList())
+    }
+
+    @Test
     fun `the tapped TCP middleware is the one that opens and is deleted`() {
         val manager = manager("2.0.0-beta.2")
         manager.middlewares += listOf(FakeMiddleware("allow", "http"), FakeMiddleware("allow", "tcp"))

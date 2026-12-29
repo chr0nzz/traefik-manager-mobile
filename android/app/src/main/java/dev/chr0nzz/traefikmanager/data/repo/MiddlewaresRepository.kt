@@ -14,6 +14,7 @@ import dev.chr0nzz.traefikmanager.data.model.MiddlewareTemplate
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareUsage
 import dev.chr0nzz.traefikmanager.data.model.ServerRules
 import dev.chr0nzz.traefikmanager.data.model.TemplateBody
+import dev.chr0nzz.traefikmanager.data.model.copyOf
 import dev.chr0nzz.traefikmanager.data.model.key
 import dev.chr0nzz.traefikmanager.data.model.place
 import javax.inject.Inject
@@ -46,6 +47,7 @@ class MiddlewaresRepository @Inject constructor(
     private suspend fun requireThere(chosen: MiddlewareKey, server: ApiState.Ready): List<MiddlewareDef> {
         val all = routesRepository.middlewaresOn(server)
         if (all.none { it.key == chosen }) fail(null, R.string.error_item_gone, chosen.name)
+        all.copyOf(chosen)?.let { fail(null, R.string.error_middleware_twin, chosen.name, it.place) }
         return all
     }
 

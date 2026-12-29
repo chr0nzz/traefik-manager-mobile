@@ -32,7 +32,10 @@ fun List<Route>.chosen(key: RouteKey?): Route? {
     }.singleOrNull()
 }
 
-fun List<Route>.twinsOf(key: RouteKey): List<Route> = filter { it.inFile && it.id == key.id && it.key != key }
+fun List<Route>.copyOf(key: RouteKey): Route? = filter { it.inFile && it.key == key }.getOrNull(1)
+
+fun List<Route>.twinsOf(key: RouteKey): List<Route> =
+    listOfNotNull(copyOf(key)) + filter { it.inFile && it.id == key.id && it.key != key }
 
 @Serializable
 data class MiddlewareKey(val type: String, val name: String, val configFile: String) {
@@ -51,6 +54,8 @@ val MiddlewareDef.key: MiddlewareKey get() = MiddlewareKey(type.ifEmpty { "http"
 
 val MiddlewareDef.place: String
     get() = listOf(key.type.uppercase(), configFile).filter { it.isNotEmpty() }.joinToString(UiText.SEPARATOR)
+
+fun List<MiddlewareDef>.copyOf(key: MiddlewareKey): MiddlewareDef? = filter { it.key == key }.getOrNull(1)
 
 fun List<MiddlewareDef>.chosen(key: MiddlewareKey?): MiddlewareDef? {
     if (key == null) return null

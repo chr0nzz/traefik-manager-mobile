@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.LocalizedException
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareForm
 import dev.chr0nzz.traefikmanager.data.model.RawRouteSave
 import dev.chr0nzz.traefikmanager.data.model.Route
 import dev.chr0nzz.traefikmanager.data.model.RouteForm
@@ -11,6 +12,7 @@ import dev.chr0nzz.traefikmanager.data.model.RouteProtocol
 import dev.chr0nzz.traefikmanager.data.model.UiText
 import dev.chr0nzz.traefikmanager.data.model.chosen
 import dev.chr0nzz.traefikmanager.data.model.key
+import dev.chr0nzz.traefikmanager.data.repo.MiddlewaresRepository
 import dev.chr0nzz.traefikmanager.data.repo.RoutesRepository
 import dev.chr0nzz.traefikmanager.ui.routes.RouteRawViewModel
 import kotlinx.coroutines.CoroutineScope
@@ -244,6 +246,80 @@ class RouteFilesTest {
         model.save()
         until { model.state.value.error != null }
         assertEquals(false to "http: {}", model.state.value.saved to model.content.text.toString())
+    }
+
+    private suspend fun nothingChanges(vararg routes: FakeRoute, knows: Boolean, agent: Boolean) {
+        val on = connect(*routes, knows = knows, agent = agent)
+        val route = on.route("a.yml")
+        val actions = mapOf<String, suspend () -> Unit>(
+            "edit" to { on.edit(route) },
+            "rename" to { on.edit(route, name = "renamed") },
+            "move" to { on.edit(route, file = "c.yml") },
+            "type" to {
+                on.repo.save(
+                    RouteForm(name = "web", protocol = RouteProtocol.from("tcp"), isEdit = true, originalId = route.id, originalName = "web", configFile = "a.yml"),
+                    route.key,
+                    on.server,
+                )
+            },
+            "switch" to { on.repo.toggle(route, on.server) },
+            "delete" to { on.repo.delete(route, on.server) },
+            "raw" to { on.repo.saveRawYaml(route.key, route.name, RawRouteSave("x"), on.server) },
+        )
+        val done = actions.filterNot { (_, act) ->
+            manager.routes.clear()
+            manager.routes += routes
+            val said = (runCatching { act() }.exceptionOrNull() as? LocalizedException)?.text as? UiText.Res
+            said?.id == R.string.error_route_twin
+        }.keys
+        assertEquals(emptySet<String>(), done)
+        assertEquals(emptyList<String>(), manager.writes.toList())
+        assertEquals(routes.toList(), manager.routes.toList())
+    }
+
+    @Test
+    fun `two routes the list cannot tell apart are never changed on an old host`() = runBlocking {
+        val web = inA.copy(bare = false)
+        nothingChanges(web, web, knows = false, agent = false)
+    }
+
+    @Test
+    fun `two routes the list cannot tell apart are never changed on a new host`() = runBlocking {
+        val web = inA.copy(bare = false)
+        nothingChanges(web, web, knows = true, agent = false)
+    }
+
+    @Test
+    fun `two routes the list cannot tell apart are never changed on an agent`() = runBlocking {
+        nothingChanges(inA, inA, knows = false, agent = true)
+    }
+
+    @Test
+    fun `two disabled routes the list cannot tell apart are not switched on`() = runBlocking {
+        val off = inA.copy(enabled = false)
+        val on = connect(off, off, knows = false)
+        twinRefusal { on.repo.toggle(on.route("a.yml"), on.server) }
+        twinRefusal { on.repo.delete(on.route("a.yml"), on.server) }
+    }
+
+    @Test
+    fun `the form of a route the list cannot tell apart says so at once`() = runBlocking {
+        val on = connect(inA, inA, knows = true)
+        val key = on.route("a.yml").key
+        assertEquals(key, on.repo.editHits(key, on.repo.loadOn(on.server).routes, on.server)?.key)
+    }
+
+    @Test
+    fun `two middlewares the list cannot tell apart are never changed`() = runBlocking {
+        manager.middlewares += listOf(FakeMiddleware("allow", "http"), FakeMiddleware("allow", "http"))
+        val wiring = ServerWiring(folder, scope)
+        wiring.connections.save(manager.url, null)
+        val server = withTimeout(10_000) { wiring.routes.server() }
+        val repo = MiddlewaresRepository(wiring.provider, wiring.routes)
+        val allow = wiring.routes.loadOn(server).middlewares.first()
+        listOf<suspend () -> Unit>({ repo.save(MiddlewareForm(name = "allow", isEdit = true), allow.key, server) }, { repo.delete(allow, server, force = true) })
+            .forEach { assertEquals(R.string.error_middleware_twin, (refused(it) as UiText.Res).id) }
+        assertEquals(emptyList<String>(), manager.writes.toList())
     }
 
     @Test
