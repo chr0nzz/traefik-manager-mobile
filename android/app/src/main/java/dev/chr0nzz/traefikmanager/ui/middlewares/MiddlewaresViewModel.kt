@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareDef
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareProtocol
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareUsage
+import dev.chr0nzz.traefikmanager.data.model.key
 import dev.chr0nzz.traefikmanager.data.repo.InUseException
 import dev.chr0nzz.traefikmanager.data.repo.MiddlewaresRepository
 import dev.chr0nzz.traefikmanager.data.repo.RoutesRepository
@@ -58,9 +59,9 @@ data class MiddlewaresUiState(
             matchesProtocol && matchesQuery
         }.sortedBy { it.name.lowercase() }
 
-    fun usageFor(name: String): Int = (usage[name] ?: 0) + externalFor(name).size
+    fun usageFor(middleware: MiddlewareDef): Int = (usage[middleware.key.used] ?: 0) + externalFor(middleware).size
 
-    fun externalFor(name: String): List<String> = externalUsers[name].orEmpty()
+    fun externalFor(middleware: MiddlewareDef): List<String> = externalUsers[middleware.key.used].orEmpty()
 }
 
 @HiltViewModel
@@ -93,7 +94,7 @@ class MiddlewaresViewModel @Inject constructor(
         _state.update { it.copy(deletingName = middleware.name, blockedDelete = null) }
         viewModelScope.launch {
             runCatching {
-                middlewaresRepository.delete(middleware.name, middleware.configFile, force)
+                middlewaresRepository.delete(middleware.key, force)
             }.fold(
                 onSuccess = {
                     _state.update {
