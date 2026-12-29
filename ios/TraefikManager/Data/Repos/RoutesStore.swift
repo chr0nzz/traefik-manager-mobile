@@ -133,6 +133,15 @@ final class RoutesStore {
 
     // MARK: - Writes
 
+    static func delete(_ key: MiddlewareKey, force: Bool, service: TMService) async throws -> OkResponse {
+        let named = try await fetch(service: service).middlewares.filter { $0.name == key.name }
+        if named.contains(where: { $0.key != key }) || named.count > 1 {
+            let version = try? await service.scoped(to: nil).managerVersion().version
+            try MiddlewareTwins.requireOne(key, deletedBy: version, in: named)
+        }
+        return try await service.deleteMiddleware(key, force: force)
+    }
+
     func toggle(_ route: Route, service: TMService) async throws {
         let result = try await service.toggleRoute(route.id, enable: !route.enabled)
         guard result.worked else {

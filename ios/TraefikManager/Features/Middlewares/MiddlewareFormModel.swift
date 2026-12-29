@@ -23,13 +23,15 @@ final class MiddlewareFormModel {
     private(set) var generatorError: String?
     private(set) var saving = false
     var error: String?
+    private var edited: MiddlewareKey?
 
     var wizard: MiddlewareWizard? { MiddlewareTemplates.byId(templateId) }
     var isTCP: Bool { form.protocol == .tcp }
     var showConfigFile: Bool { !configFiles.isEmpty || canCreateConfigFile }
 
-    func load(service: TMService, editing name: String?, middlewares: [MiddlewareDef]?) async {
-        loading = name != nil
+    func load(service: TMService, editing key: MiddlewareKey?, middlewares: [MiddlewareDef]?) async {
+        loading = key != nil
+        edited = key
         async let configs = (try? service.configs()) ?? ConfigsResponse()
         async let supports38 = service.traefik38()
         async let templates = (try? service.middlewareTemplates().templates) ?? []
@@ -39,14 +41,14 @@ final class MiddlewareFormModel {
         customTemplates = await templates
         traefik38 = await supports38
 
-        if let name {
+        if let key {
             let known: [MiddlewareDef]
             if let middlewares {
                 known = middlewares
             } else {
                 known = (try? await RoutesStore.fetch(service: service))?.middlewares ?? []
             }
-            if let existing = known.first(where: { $0.name == name }) {
+            if let existing = known.chosen(key) {
                 let proto = existing.proto
                 yaml = existing.yaml.trimmingTrailingWhitespace
                 form = MiddlewareForm(
@@ -54,7 +56,7 @@ final class MiddlewareFormModel {
                     isEdit: true, originalName: existing.name, originalProtocol: proto
                 )
             } else {
-                error = String(localized: "Could not load \(name)", locale: NumberFormat.locale)
+                error = String(localized: "Could not load \(key.name)", locale: NumberFormat.locale)
             }
         } else if form.configFile.isEmpty, configFiles.count == 1 {
             form.configFile = configFiles[0].label
@@ -159,6 +161,9 @@ final class MiddlewareFormModel {
         error = nil
         defer { saving = false }
         do {
+            if let edited, form.isEdit {
+                try MiddlewareTwins.requireOne(edited, savedAs: form, in: await RoutesStore.fetch(service: service).middlewares)
+            }
             let result = try await service.saveMiddleware(form)
             guard result.worked else {
                 error = result.message ?? result.error ?? String(localized: "Could not save the middleware")

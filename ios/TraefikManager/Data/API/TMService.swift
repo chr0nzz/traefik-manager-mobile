@@ -49,7 +49,7 @@ protocol TMService: Sendable {
 
     // Middlewares
     func saveMiddleware(_ form: MiddlewareForm) async throws -> OkResponse
-    func deleteMiddleware(_ name: String, configFile: String, force: Bool) async throws -> OkResponse
+    func deleteMiddleware(_ key: MiddlewareKey, force: Bool) async throws -> OkResponse
     func middlewareTemplates() async throws -> MiddlewareTemplatesResponse
     func createMiddlewareTemplate(name: String, yaml: String) async throws -> OkResponse
     func updateMiddlewareTemplate(id: String, name: String, yaml: String) async throws -> OkResponse
@@ -252,10 +252,10 @@ struct LiveService: TMService {
         try await client.postForm("save-middleware", fields: form.fields(agentId: agentId))
     }
 
-    func deleteMiddleware(_ name: String, configFile: String, force: Bool) async throws -> OkResponse {
-        var fields = [("configFile", configFile), ("agent_id", agentId ?? "")]
+    func deleteMiddleware(_ key: MiddlewareKey, force: Bool) async throws -> OkResponse {
+        var fields = [("configFile", key.configFile), ("mwProtocol", key.type), ("agent_id", agentId ?? "")]
         if force { fields.append(("force", "true")) }
-        return try await client.postForm("delete-middleware/\(APIClient.segment(name))", fields: fields)
+        return try await client.postForm("delete-middleware/\(APIClient.segment(key.name))", fields: fields)
     }
 
     func middlewareTemplates() async throws -> MiddlewareTemplatesResponse { try await client.get("api/mw/templates") }

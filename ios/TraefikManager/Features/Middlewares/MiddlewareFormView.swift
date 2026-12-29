@@ -6,7 +6,7 @@ struct MiddlewareFormView: View {
     @Environment(\.dismiss) private var dismiss
 
     /// nil creates a new middleware.
-    let name: String?
+    let key: MiddlewareKey?
     var onSaved: (String) -> Void = { _ in }
 
     @State private var model = MiddlewareFormModel()
@@ -41,7 +41,7 @@ struct MiddlewareFormView: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .navigationTitle(name == nil ? String(localized: "Add middleware") : String(localized: "Edit middleware"))
+        .navigationTitle(key == nil ? String(localized: "Add middleware") : String(localized: "Edit middleware"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -49,7 +49,7 @@ struct MiddlewareFormView: View {
                 if model.saving {
                     ProgressView()
                 } else {
-                    Button(name == nil ? "Create" : "Save", action: save).disabled(model.loading)
+                    Button(key == nil ? "Create" : "Save", action: save).disabled(model.loading)
                 }
             }
         }
@@ -64,8 +64,8 @@ struct MiddlewareFormView: View {
         }
         .task {
             guard let service = app.service else { return }
-            await model.load(service: service, editing: name, middlewares: app.routes.liveMiddlewares)
-            if name == nil, let template = DebugLaunch.template { model.selectTemplate(template) }
+            await model.load(service: service, editing: key, middlewares: app.routes.liveMiddlewares)
+            if key == nil, let template = DebugLaunch.template { model.selectTemplate(template) }
         }
     }
 
