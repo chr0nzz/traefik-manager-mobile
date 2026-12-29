@@ -110,13 +110,20 @@ enum MiddlewareTwins {
 
     static func requireFree(_ form: MiddlewareForm, edited: MiddlewareKey?, in all: [MiddlewareDef]) throws {
         if let edited, let other = twin(of: edited, in: all) { throw refusal(other) }
-        let wrapper = form.yaml.firstMatch(of: #/^(http|tcp):/#.anchorsMatchLineEndings()).map { String($0.1) }
-        let target = MiddlewareKey(type: wrapper ?? form.protocol.rawValue, name: form.name.trimmed, configFile: form.configFile)
+        let target = MiddlewareKey(type: blockType(form.yaml) ?? form.protocol.rawValue, name: form.name.trimmed, configFile: form.configFile)
         let taken = target != edited && all.contains { other in
             other.key != edited && other.key.used == target.used
                 && (other.configFile == target.configFile || other.configFile.isEmpty || target.configFile.isEmpty)
         }
         if taken { throw APIError.server(String(localized: "A middleware named \(target.name) already exists")) }
+    }
+
+    private static func blockType(_ yaml: String) -> String? {
+        let content = yaml.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .drop { $0.isEmpty || $0.hasPrefix("#") || $0 == "---" || $0.hasPrefix("--- #") }
+            .joined(separator: "\n")
+        return content.prefixMatch(of: #/(?:---[ \t]+)?\{?\s*["']?(http|tcp)["']?[ \t]*:/#).map { String($0.1) }
     }
 
     private static func twin(of key: MiddlewareKey, in all: [MiddlewareDef]) -> MiddlewareDef? {

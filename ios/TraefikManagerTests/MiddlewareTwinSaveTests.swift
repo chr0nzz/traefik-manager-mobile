@@ -133,6 +133,30 @@ final class MiddlewareTwinSaveTests: XCTestCase {
         taken(await create(.http, "a.yml", "tcp:\n  middlewares:\n    allow:\n      ipAllowList: {}"))
     }
 
+    func testOnlyTheOutermostKeyOfABlockNamesTheType() throws {
+        let twin = try JSONDecoder().decode([MiddlewareDef].self, from: Data(#"[{"name":"allow","type":"tcp","configFile":"a.yml"}]"#.utf8))
+        let body = "middlewares:\n    allow:\n      ipAllowList: {}"
+        let blocks = [
+            "tcp:\n  \(body)", "  tcp:\n    middlewares:\n      allow:\n        ipAllowList: {}", " \n\n tcp:\n   middlewares: {}",
+            "\"tcp\":\n  \(body)", "'tcp':\n  \(body)", "tcp :\n  \(body)", "{tcp: {middlewares: {allow: {ipAllowList: {}}}}}",
+            "{ \"tcp\": {middlewares: {}}}", "{\n  tcp: {middlewares: {}}\n}", "---\ntcp:\n  \(body)", "--- {tcp: {middlewares: {}}}",
+            "# mine\n---\n\n# more\n  tcp:\n    middlewares: {}", "tcp:\r\n  middlewares: {}",
+        ]
+        let contents = [
+            "ipAllowList: {}", "# tcp: is not used here\nheaders: {}", "headers: {} # tcp:", "---\nheaders: {}",
+            "plugin:\n  mine:\n    tcp:\n      port: 1\n    http: x", "  plugin:\n    mine:\n      tcp: 1", "plugin:\n tcp: 1", "plugin:\n  \"tcp\": 1",
+            "headers:\n  customRequestHeaders:\n    tcp: x", "{plugin: {tcp: 1}}", "tcpish: {}", "headers:\n  note: |\n    tcp:\n      x",
+        ]
+        let isTCP = { (yaml: String) in
+            (try? MiddlewareTwins.requireFree(MiddlewareForm(name: "allow", protocol: .http, yaml: yaml, configFile: "a.yml"), edited: nil, in: twin)) == nil
+        }
+        XCTAssertEqual(blocks.filter { !isTCP($0) }, [])
+        XCTAssertEqual(contents.filter(isTCP), [])
+        XCTAssertNoThrow(try MiddlewareTwins.requireFree(
+            MiddlewareForm(name: "allow", protocol: .tcp, yaml: "  'http' :\n    middlewares: {}", configFile: "a.yml"), edited: nil, in: twin
+        ))
+    }
+
     func testWhatReplacesNothingIsSent() async {
         Fake.middlewares = [Fake.http]
         Fake.others = ["other"]
