@@ -25,6 +25,7 @@ final class MiddlewareFormModel {
     private var edited: MiddlewareKey?
     var error: String?
     private(set) var refusals = 0
+    private var loadProblem: String?
 
     var wizard: MiddlewareWizard? { MiddlewareTemplates.byId(templateId) }
     var isTCP: Bool { form.protocol == .tcp }
@@ -57,7 +58,8 @@ final class MiddlewareFormModel {
                     isEdit: true, originalName: existing.name, originalProtocol: proto
                 )
             } else {
-                error = String(localized: "Could not load \(key.name)", locale: NumberFormat.locale)
+                loadProblem = String(localized: "Could not load \(key.name)", locale: NumberFormat.locale)
+                error = loadProblem
             }
         } else if form.configFile.isEmpty, configFiles.count == 1 {
             form.configFile = configFiles[0].label
@@ -67,7 +69,7 @@ final class MiddlewareFormModel {
 
     func setProtocol(_ proto: MiddlewareProtocol) {
         form.protocol = proto
-        error = nil
+        error = loadProblem
         if proto == .tcp {
             mode = .yaml
             templateId = ""
@@ -82,7 +84,7 @@ final class MiddlewareFormModel {
 
     /// `""` clears; `custom:<id>` loads a saved template; anything else is a built-in wizard id.
     func selectTemplate(_ id: String) {
-        error = nil
+        error = loadProblem
         if id.isEmpty {
             templateId = ""
             templateLabel = nil
@@ -114,13 +116,13 @@ final class MiddlewareFormModel {
 
     func setWizardText(_ key: String, _ value: String) {
         wizardText[key] = value
-        error = nil
+        error = loadProblem
         regenerate()
     }
 
     func setWizardToggle(_ key: String, _ value: Bool) {
         wizardToggles[key] = value
-        error = nil
+        error = loadProblem
         regenerate()
     }
 
@@ -158,8 +160,8 @@ final class MiddlewareFormModel {
 
     func save(service: TMService, check: () throws -> Void = {}) async -> Bool {
         guard !saving else { return false }
-        if let edited, !form.isEdit {
-            if !loading { refuse(String(localized: "Could not load \(edited.name)", locale: NumberFormat.locale)) }
+        if edited != nil, !form.isEdit {
+            if let loadProblem { refuse(loadProblem) }
             return false
         }
         if mode == .wizard { regenerate() }

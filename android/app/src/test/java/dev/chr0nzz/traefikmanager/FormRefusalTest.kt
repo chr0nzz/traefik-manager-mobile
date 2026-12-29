@@ -49,6 +49,7 @@ class FormRefusalTest {
     private val hosts = mutableListOf<ScreenHost>()
     private val listener = RuntimeEnvironment.getApplication().getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
     private val taken = "A route named web already exists"
+    private val gone = "web has changed on the server or is gone, so nothing was done. Refresh and try again."
 
     @Before
     fun listen() {
@@ -83,12 +84,13 @@ class FormRefusalTest {
     }
 
     private fun ScreenHost.refusedTwice(button: String, text: String, away: Float) {
+        val before = spoken(text)
         repeat(2) { round ->
             scroll(away)
             assertFalse("hidden before round $round", inView(text))
             tap(button)
             await("the refusal in view, round $round") { inView(text) }
-            await("the refusal spoken, round $round") { spoken(text) == round + 1 }
+            await("the refusal spoken, round $round") { spoken(text) == before + round + 1 }
         }
     }
 
@@ -116,11 +118,52 @@ class FormRefusalTest {
     fun `a route that is gone says so on every save`() {
         val (model, screen) = routeForm(RouteKey("a.yml::web", "http", true))
         screen.await("the form") { !model.state.value.loading && model.state.value.error != null }
-        val text = "web has changed on the server or is gone, so nothing was done. Refresh and try again."
         model.update { it.copy(name = "typed") }
-        screen.refusedTwice("Create", text, -10_000f)
+        screen.settle()
+        screen.refusedTwice("Create", gone, -10_000f)
         assertEquals("typed", model.state.value.form.name)
         assertEquals(emptyList<String>(), manager.writes.toList())
+    }
+
+    @Test
+    fun `a middleware that could not be loaded keeps saying so while the form is used`() {
+        val (model, screen) = middlewareForm(MiddlewareKey("http", "auth", "a.yml"))
+        val text = "Could not load auth"
+        screen.await("the reason") { screen.shows(text) }
+        screen.type("typed")
+        screen.settle()
+        assertTrue(screen.texts().toString(), screen.shows(text))
+        assertEquals("typed", model.state.value.form.name)
+        screen.tap("TCP")
+        screen.settle()
+        assertTrue(screen.texts().toString(), screen.shows(text))
+        screen.tap("Create")
+        screen.settle()
+        assertTrue(screen.texts().toString(), screen.inView(text))
+        assertEquals(emptyList<String>(), manager.writes.toList())
+    }
+
+    @Test
+    fun `a route that could not be loaded keeps saying so while the form is used`() {
+        val (model, screen) = routeForm(RouteKey("a.yml::web", "http", true))
+        screen.await("the reason") { screen.shows(gone) }
+        screen.type("typed")
+        screen.settle()
+        assertTrue(screen.texts().toString(), screen.shows(gone))
+        assertEquals("typed", model.state.value.form.name)
+        assertEquals(emptyList<String>(), manager.writes.toList())
+    }
+
+    @Test
+    fun `a middleware that could not be loaded opens at the reason`() {
+        val (_, screen) = middlewareForm(MiddlewareKey("http", "auth", "a.yml"))
+        screen.await("the reason in view") { screen.inView("Could not load auth") }
+    }
+
+    @Test
+    fun `a route that could not be loaded opens at the reason`() {
+        val (_, screen) = routeForm(RouteKey("a.yml::web", "http", true))
+        screen.await("the reason in view") { screen.inView(gone) }
     }
 
     @Test

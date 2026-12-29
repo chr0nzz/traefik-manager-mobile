@@ -107,7 +107,7 @@ class RouteFormViewModel @Inject constructor(
             else -> null
         }
         loadProblem = problem
-        _state.update { it.copy(error = problem) }
+        if (pendingRoute == null && problem != null) refuse(problem) else _state.update { it.copy(error = problem) }
     }
 
     private suspend fun loadOptions() = coroutineScope {
@@ -339,7 +339,7 @@ class RouteFormViewModel @Inject constructor(
     }
 
     fun update(transform: (RouteForm) -> RouteForm) {
-        _state.update { it.copy(form = transform(it.form), error = null) }
+        _state.update { it.copy(form = transform(it.form), error = loadProblem.takeIf { pendingRoute == null }) }
     }
 
     fun updatePreset(transform: (HeadersPresetForm) -> HeadersPresetForm) = update { form ->

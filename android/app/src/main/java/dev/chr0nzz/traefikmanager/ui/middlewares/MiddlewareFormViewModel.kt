@@ -68,6 +68,7 @@ class MiddlewareFormViewModel @Inject constructor(
     val content = TextFieldState()
 
     private var editKey: MiddlewareKey? = null
+    private var loadProblem: UiText? = null
     private val server = viewModelScope.async { routesRepository.server() }
 
     init {
@@ -96,6 +97,7 @@ class MiddlewareFormViewModel @Inject constructor(
     fun load(key: MiddlewareKey) {
         if (editKey == key) return
         editKey = key
+        loadProblem = null
         _state.update { it.copy(loading = true) }
         viewModelScope.launch {
             val existing = runCatching { routesRepository.loadOn(server.await()) }
@@ -103,7 +105,10 @@ class MiddlewareFormViewModel @Inject constructor(
                 ?.middlewares
                 ?.firstOrNull { it.key == key }
             if (existing == null) {
-                _state.update { it.copy(loading = false, error = UiText.of(R.string.middlewares_error_load_named, key.name)) }
+                val problem = UiText.of(R.string.middlewares_error_load_named, key.name)
+                loadProblem = problem
+                refuse(problem)
+                _state.update { it.copy(loading = false) }
                 return@launch
             }
             val protocol = MiddlewareProtocol.from(existing.type.ifEmpty { "http" })
@@ -129,7 +134,7 @@ class MiddlewareFormViewModel @Inject constructor(
     }
 
     fun update(transform: (MiddlewareForm) -> MiddlewareForm) {
-        _state.update { it.copy(form = transform(it.form), error = null) }
+        _state.update { it.copy(form = transform(it.form), error = loadProblem) }
     }
 
     fun setProtocol(protocol: MiddlewareProtocol) {
@@ -140,10 +145,10 @@ class MiddlewareFormViewModel @Inject constructor(
                     mode = MiddlewareMode.Yaml,
                     templateId = "",
                     templateLabel = null,
-                    error = null,
+                    error = loadProblem,
                 )
             } else {
-                current.copy(form = current.form.copy(protocol = protocol), error = null)
+                current.copy(form = current.form.copy(protocol = protocol), error = loadProblem)
             }
         }
     }
@@ -166,7 +171,7 @@ class MiddlewareFormViewModel @Inject constructor(
                     templateId = id,
                     templateLabel = UiText.Raw(custom.name),
                     mode = MiddlewareMode.Yaml,
-                    error = null,
+                    error = loadProblem,
                 )
             }
             return
@@ -190,18 +195,18 @@ class MiddlewareFormViewModel @Inject constructor(
                 mode = MiddlewareMode.Wizard,
                 wizardText = text,
                 wizardToggles = toggles,
-                error = null,
+                error = loadProblem,
             )
         }
     }
 
     fun setWizardText(key: String, value: String) {
-        _state.update { it.copy(wizardText = it.wizardText + (key to value), error = null) }
+        _state.update { it.copy(wizardText = it.wizardText + (key to value), error = loadProblem) }
         regenerate()
     }
 
     fun setWizardToggle(key: String, value: Boolean) {
-        _state.update { it.copy(wizardToggles = it.wizardToggles + (key to value), error = null) }
+        _state.update { it.copy(wizardToggles = it.wizardToggles + (key to value), error = loadProblem) }
         regenerate()
     }
 
@@ -254,7 +259,7 @@ class MiddlewareFormViewModel @Inject constructor(
         if (_state.value.saving) return
         val key = editKey
         if (key != null && !_state.value.form.isEdit) {
-            if (!_state.value.loading) refuse(UiText.of(R.string.middlewares_error_load_named, key.name))
+            loadProblem?.let(::refuse)
             return
         }
         if (_state.value.mode == MiddlewareMode.Wizard) regenerate()

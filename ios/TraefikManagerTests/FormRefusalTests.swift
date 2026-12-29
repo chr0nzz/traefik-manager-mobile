@@ -107,4 +107,26 @@ final class FormRefusalTests: XCTestCase {
     func testARefusedServiceShowsWhyTwiceInARow() async throws {
         try await refusedTwice(ServiceEditorView(draft: ServiceDraft()) { _ in })
     }
+
+    func testAMiddlewareThatCouldNotBeLoadedKeepsSayingSo() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [RefusingProtocol.self]
+        var client = APIClient(baseURL: URL(string: "http://refusing.invalid")!, apiKey: nil, agentId: nil)
+        client.session = URLSession(configuration: configuration)
+        let service = LiveService(client: client)
+        let model = MiddlewareFormModel()
+        await model.load(service: service, editing: MiddlewareKey(type: "http", name: "lost", configFile: "a.yml"), middlewares: [])
+        let reason = try XCTUnwrap(model.error)
+        XCTAssertTrue(reason.contains("lost"), reason)
+        model.setProtocol(.tcp)
+        XCTAssertEqual(model.error, reason)
+        model.setProtocol(.http)
+        model.selectTemplate("basicAuth")
+        XCTAssertEqual(model.error, reason)
+        model.setWizardText("users", "a:b")
+        XCTAssertEqual(model.error, reason)
+        let saved = await model.save(service: service)
+        XCTAssertFalse(saved)
+        XCTAssertEqual(model.error, reason)
+    }
 }
