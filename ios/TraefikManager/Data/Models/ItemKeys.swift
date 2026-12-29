@@ -33,7 +33,11 @@ extension Array where Element == Route {
         return near.count == 1 ? near[0] : nil
     }
 
-    func twins(of key: RouteKey) -> [Route] { filter { $0.isFileRoute && $0.id == key.routeId && $0.key != key } }
+    func copy(of key: RouteKey) -> Route? { filter { $0.isFileRoute && $0.key == key }.dropFirst().first }
+
+    func twins(of key: RouteKey) -> [Route] {
+        [copy(of: key)].compactMap { $0 } + filter { $0.isFileRoute && $0.id == key.routeId && $0.key != key }
+    }
 }
 
 struct MiddlewareKey: Hashable, Codable, Sendable, Identifiable {
@@ -52,6 +56,12 @@ extension MiddlewareDef {
 }
 
 extension Array where Element == MiddlewareDef {
+    func requireOne(_ key: MiddlewareKey) throws {
+        let same = filter { $0.key == key }
+        guard let first = same.first else { throw ServerRules.gone(key.name) }
+        if same.count > 1 { throw ServerRules.refusal(key.name, first) }
+    }
+
     func chosen(_ key: MiddlewareKey) -> MiddlewareDef? {
         if let exact = first(where: { $0.key == key }) { return exact }
         let near = filter { $0.key.used == key.used }

@@ -2,9 +2,10 @@ import XCTest
 @testable import TraefikManager
 
 final class PlacedManagerProtocol: URLProtocol, @unchecked Sendable {
-    struct Row: Equatable { var id: String; var file: String; var proto = "http"; var enabled = true }
+    struct Row: Equatable { var id: String; var file: String; var proto = "http"; var enabled = true; var target = "10.0.0.1:80" }
 
     nonisolated(unsafe) static var rows: [Row] = []
+    nonisolated(unsafe) static var middlewares: [String] = []
     nonisolated(unsafe) static var typed = false
     nonisolated(unsafe) static var placed = false
     nonisolated(unsafe) static var answer: (Int, String)?
@@ -12,7 +13,7 @@ final class PlacedManagerProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var reads: [String] = []
 
     static func reset() {
-        rows = []; typed = false; placed = false; answer = nil; writes = []; reads = []
+        rows = []; middlewares = []; typed = false; placed = false; answer = nil; writes = []; reads = []
     }
 
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "placed.invalid" }
@@ -42,9 +43,9 @@ final class PlacedManagerProtocol: URLProtocol, @unchecked Sendable {
             out.1 = #"{"version":"1.17.3"}"#
         } else if path.hasSuffix("/routes"), get {
             let apps = Self.rows.map {
-                #"{"id":"\#($0.id)","name":"web","protocol":"\#($0.proto)","enabled":\#($0.enabled),"configFile":"\#($0.file)","provider":"file","rule":"Host(`x`)","target":"10.0.0.1:80"}"#
+                #"{"id":"\#($0.id)","name":"web","protocol":"\#($0.proto)","enabled":\#($0.enabled),"configFile":"\#($0.file)","provider":"file","rule":"Host(`x`)","target":"\#($0.target)"}"#
             }
-            out.1 = #"{"apps":[\#(apps.joined(separator: ","))],"middlewares":[]}"#
+            out.1 = #"{"apps":[\#(apps.joined(separator: ","))],"middlewares":[\#(Self.middlewares.joined(separator: ","))]}"#
         } else if let answer = Self.answer {
             out = answer
         } else if path.hasSuffix("/raw"), get {

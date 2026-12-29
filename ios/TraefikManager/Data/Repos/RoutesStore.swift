@@ -136,6 +136,7 @@ final class RoutesStore {
     private static func fresh(_ key: RouteKey, service: TMService) async throws -> [Route] {
         let routes = try await fetch(service: service).routes
         guard routes.exactly(key) != nil else { throw ServerRules.gone(key.name) }
+        if let copy = routes.copy(of: key) { throw ServerRules.refusal(key.name, copy) }
         return routes
     }
 
@@ -237,7 +238,7 @@ final class RoutesStore {
 
     func delete(_ middleware: MiddlewareDef, force: Bool, service: TMService) async throws -> OkResponse {
         let all = try await Self.fetch(service: service).middlewares
-        guard all.contains(where: { $0.key == middleware.key }) else { throw ServerRules.gone(middleware.name) }
+        try all.requireOne(middleware.key)
         if ServerRules.middlewareDeleteHits(nil, middleware, in: all) != nil,
            let twin = ServerRules.middlewareDeleteHits(await Self.hostVersion(service), middleware, in: all) {
             throw ServerRules.refusal(middleware.name, twin)

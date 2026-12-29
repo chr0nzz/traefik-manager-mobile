@@ -150,7 +150,8 @@ struct RoutesView: View {
                         .listRowBackground(Color.clear)
                 }
                 if columns > 1 {
-                    CardRows(visible, id: \.listKey, columns: columns) { route in
+                    CardRows(visible.listed(by: \.listKey), id: \.id, columns: columns) { row in
+                        let route = row.item
                         Button { opened = route.key } label: { RouteCard(route: route, health: store.health(of: route), iconURLs: iconURLs(route)) }
                             .buttonStyle(.plain)
                             .contextMenu {
@@ -160,7 +161,8 @@ struct RoutesView: View {
                             }
                     }
                 } else {
-                    ForEach(visible, id: \.listKey) { route in
+                    ForEach(visible.listed(by: \.listKey)) { row in
+                        let route = row.item
                         // Hidden link behind the card so the row has no disclosure chevron.
                         ZStack {
                             NavigationLink(value: route.key) { EmptyView() }.opacity(0).accessibilityHidden(true)

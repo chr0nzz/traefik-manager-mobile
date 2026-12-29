@@ -117,14 +117,16 @@ struct MiddlewaresView: View {
         } else {
             List {
                 if columns > 1 {
-                    CardRows(visible, id: \.key, columns: columns) { middleware in
+                    CardRows(visible.listed(by: \.key.id), id: \.id, columns: columns) { row in
+                        let middleware = row.item
                         Button { opened = middleware.key } label: {
                             MiddlewareCard(middleware: middleware, usage: usage[middleware.key.used] ?? 0)
                         }
                         .buttonStyle(.plain)
                     }
                 } else {
-                    ForEach(visible, id: \.key) { middleware in
+                    ForEach(visible.listed(by: \.key.id)) { row in
+                        let middleware = row.item
                         ZStack {
                             NavigationLink(value: middleware.key) { EmptyView() }.opacity(0).accessibilityHidden(true)
                             MiddlewareCard(middleware: middleware, usage: usage[middleware.key.used] ?? 0)
