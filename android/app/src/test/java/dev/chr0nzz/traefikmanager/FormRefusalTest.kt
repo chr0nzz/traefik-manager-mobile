@@ -150,6 +150,11 @@ class FormRefusalTest {
                 onDismiss = {},
             )
         }
-        screen.refusedTwice("Save", taken, -10_000f)
+        repeat(2) { round ->
+            screen.await("the save button in view") { screen.inView("Save").also { if (!it) screen.scroll(10_000f) } }
+            screen.tap("Save")
+            screen.await("the refusal in view, round $round") { screen.inView(taken) }
+            screen.await("the refusal spoken, round $round") { spoken(taken) == round + 1 }
+        }
     }
 }
