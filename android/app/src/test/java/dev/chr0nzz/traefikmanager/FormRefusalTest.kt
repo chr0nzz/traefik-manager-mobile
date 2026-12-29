@@ -18,6 +18,7 @@ import dev.chr0nzz.traefikmanager.ui.routes.RouteFormScreen
 import dev.chr0nzz.traefikmanager.ui.routes.RouteFormViewModel
 import dev.chr0nzz.traefikmanager.ui.services.ServiceDraft
 import dev.chr0nzz.traefikmanager.ui.services.ServiceEditorSheet
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -48,6 +49,7 @@ class FormRefusalTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val hosts = mutableListOf<ScreenHost>()
     private val listener = RuntimeEnvironment.getApplication().getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
+    private val sent = AtomicInteger()
     private val taken = "A route named web already exists"
     private val gone = "web has changed on the server or is gone, so nothing was done. Refresh and try again."
 
@@ -176,6 +178,36 @@ class FormRefusalTest {
         screen.await("the form") { model.state.value.form.isEdit }
         screen.refusedTwice("Save", taken, 10_000f)
         assertEquals("auth-http: {}", model.content.text.toString())
+    }
+
+    @Test
+    fun `a saved route cannot be sent again while the form closes`() {
+        manager.routes += FakeRoute("web", "http", host = "x.example.com")
+        val (model, screen) = routeForm(RouteKey("a.yml::web", "http", true))
+        screen.await("the form") { model.state.value.form.isEdit }
+        model.update { it.copy(backends = listOf(BackendServer(host = "10.0.0.7", port = "80"))) }
+        screen.tap("Save")
+        screen.await("the save") { model.state.value.saved }
+        screen.settle()
+        assertFalse(screen.canTap("Save"))
+        model.save()
+        screen.settle()
+        assertEquals(1, manager.writes.count { it == "/save" })
+    }
+
+    @Test
+    fun `a saved middleware cannot be sent again while the form closes`() {
+        manager.middlewares += FakeMiddleware("auth", "http")
+        manager.before = { if (it.path.orEmpty().startsWith("/save-middleware")) manager.ok("""{"ok":true}""").also { sent.incrementAndGet() } else null }
+        val (model, screen) = middlewareForm(MiddlewareKey("http", "auth", "a.yml"))
+        screen.await("the form") { model.state.value.form.isEdit }
+        screen.tap("Save")
+        screen.await("the save") { model.state.value.saved }
+        screen.settle()
+        assertFalse(screen.canTap("Save"))
+        model.save()
+        screen.settle()
+        assertEquals(1, sent.get())
     }
 
     @Test

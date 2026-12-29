@@ -414,7 +414,7 @@ class RouteFormViewModel @Inject constructor(
     }
 
     fun save() {
-        if (_state.value.saving) return
+        if (_state.value.saving || _state.value.saved) return
         val form = _state.value.form
         val key = editKey
         if (key != null && !form.isEdit) {

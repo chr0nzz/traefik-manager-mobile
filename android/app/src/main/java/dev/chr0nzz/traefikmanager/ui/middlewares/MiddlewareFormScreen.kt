@@ -120,7 +120,7 @@ fun MiddlewareFormScreen(
                     }
                 },
                 actions = {
-                    TextButton(onClick = viewModel::save, enabled = !state.saving && !waiting) {
+                    TextButton(onClick = viewModel::save, enabled = !state.saving && !state.saved && !waiting) {
                         Text(stringResource(if (state.form.isEdit) R.string.common_save else R.string.common_create))
                     }
                 },

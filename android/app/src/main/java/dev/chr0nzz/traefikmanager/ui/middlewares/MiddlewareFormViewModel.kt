@@ -256,7 +256,7 @@ class MiddlewareFormViewModel @Inject constructor(
     }
 
     fun save() {
-        if (_state.value.saving) return
+        if (_state.value.saving || _state.value.saved) return
         val key = editKey
         if (key != null && !_state.value.form.isEdit) {
             loadProblem?.let(::refuse)

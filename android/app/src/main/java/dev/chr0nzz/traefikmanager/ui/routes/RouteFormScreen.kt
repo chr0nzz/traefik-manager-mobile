@@ -113,7 +113,7 @@ fun RouteFormScreen(
                     }
                 },
                 actions = {
-                    TextButton(onClick = viewModel::save, enabled = !state.saving) {
+                    TextButton(onClick = viewModel::save, enabled = !state.saving && !state.saved) {
                         Text(stringResource(if (state.form.isEdit) R.string.common_save else R.string.common_create))
                     }
                 },
