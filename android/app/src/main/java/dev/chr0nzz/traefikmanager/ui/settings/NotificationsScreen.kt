@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.settings
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import dev.chr0nzz.traefikmanager.data.model.PushFailure
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chr0nzz.traefikmanager.ui.components.LoadingState
+import dev.chr0nzz.traefikmanager.ui.components.RowSwitch
 import dev.chr0nzz.traefikmanager.ui.components.SectionLabel
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,6 +76,7 @@ import dev.chr0nzz.traefikmanager.push.PushNotifier
 import dev.chr0nzz.traefikmanager.ui.components.CardDivider
 import dev.chr0nzz.traefikmanager.ui.components.EmptyState
 import dev.chr0nzz.traefikmanager.ui.components.TmCard
+import dev.chr0nzz.traefikmanager.ui.components.switchRow
 import dev.chr0nzz.traefikmanager.ui.theme.LocalTmPalette
 import dev.chr0nzz.traefikmanager.ui.theme.TmSpacing
 import androidx.compose.ui.res.stringResource
@@ -226,7 +230,20 @@ fun NotificationsScreen(
                 item { SectionLabel(stringResource(R.string.push_section)) }
                 item {
                     TmCard {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .switchRow(push.enabled, enabled = !push.noDistributor) { on ->
+                                    if (!on) {
+                                        pushViewModel.disable()
+                                    } else if (PushNotifier.allowed(context)) {
+                                        pushViewModel.enable()
+                                    } else {
+                                        askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                    }
+                                },
+                        ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = stringResource(R.string.push_title),
@@ -248,19 +265,7 @@ fun NotificationsScreen(
                                     color = palette.muted,
                                 )
                             }
-                            Switch(
-                                checked = push.enabled,
-                                enabled = !push.noDistributor,
-                                onCheckedChange = { on ->
-                                    if (!on) {
-                                        pushViewModel.disable()
-                                    } else if (PushNotifier.allowed(context)) {
-                                        pushViewModel.enable()
-                                    } else {
-                                        askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                    }
-                                },
-                            )
+                            RowSwitch(push.enabled, enabled = !push.noDistributor)
                         }
                         if (push.error.isNotBlank()) {
                             Text(
@@ -278,7 +283,12 @@ fun NotificationsScreen(
                 item { SectionLabel(stringResource(R.string.route_checks_section)) }
                 item {
                     TmCard {
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .switchRow(state.routeCheckEnabled, enabled = !state.savingRouteCheck) { viewModel.setRouteChecks(enabled = it) },
+                        ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = stringResource(R.string.route_checks_title),
@@ -291,11 +301,7 @@ fun NotificationsScreen(
                                     color = palette.muted,
                                 )
                             }
-                            Switch(
-                                checked = state.routeCheckEnabled,
-                                enabled = !state.savingRouteCheck,
-                                onCheckedChange = { viewModel.setRouteChecks(enabled = it) },
-                            )
+                            RowSwitch(state.routeCheckEnabled, enabled = !state.savingRouteCheck)
                         }
                         if (state.routeCheckEnabled) {
                             CardDivider(modifier = Modifier.padding(vertical = TmSpacing.xs))
@@ -531,7 +537,11 @@ private fun ChannelRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Switch(checked = channel.enabled, onCheckedChange = { onToggle() })
+            Switch(
+                checked = channel.enabled,
+                onCheckedChange = { onToggle() },
+                modifier = Modifier.semantics { contentDescription = channel.name },
+            )
         }
         CardDivider(modifier = Modifier.padding(vertical = TmSpacing.xs))
         Row(horizontalArrangement = Arrangement.spacedBy(TmSpacing.xs)) {

@@ -12,10 +12,12 @@ import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.node.RootForTest
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.AnnotatedString
 import dev.chr0nzz.traefikmanager.ui.theme.TmTheme
 import java.util.concurrent.TimeUnit
@@ -28,6 +30,8 @@ import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowLooper
 
 class HostActivity : ComponentActivity()
+
+data class ShownSwitch(val name: String, val on: Boolean, val enabled: Boolean, val height: Float)
 
 class ScreenHost(saved: Map<String, List<Any?>> = emptyMap(), content: @Composable () -> Unit) {
 
@@ -113,6 +117,24 @@ class ScreenHost(saved: Map<String, List<Any?>> = emptyMap(), content: @Composab
         val node = if (last) found.last() else found.first()
         node.config[SemanticsActions.OnClick].action?.invoke()
         turn()
+    }
+
+    fun toggles(): Int = nodes().count { it.config.getOrNull(SemanticsProperties.ToggleableState) != null }
+
+    fun switches(): List<ShownSwitch> {
+        fun all(node: SemanticsNode): List<SemanticsNode> = listOf(node) + node.children.flatMap(::all)
+        return roots().flatMap { root -> all(root.semanticsOwner.rootSemanticsNode).map { it to root.density.density } }
+            .filter { (node, _) -> node.config.getOrNull(SemanticsProperties.Role) == Role.Switch }
+            .map { (node, density) ->
+                val said = node.config.getOrNull(SemanticsProperties.ContentDescription)
+                    ?: node.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text }
+                ShownSwitch(
+                    said.joinToString(", "),
+                    node.config.getOrNull(SemanticsProperties.ToggleableState) == ToggleableState.On,
+                    node.config.getOrNull(SemanticsProperties.Disabled) == null,
+                    node.touchBoundsInRoot.height / density,
+                )
+            }
     }
 
     fun type(text: String) {

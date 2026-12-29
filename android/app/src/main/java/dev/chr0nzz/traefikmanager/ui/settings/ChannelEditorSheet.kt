@@ -30,7 +30,6 @@ import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -50,7 +49,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
 import dev.chr0nzz.traefikmanager.data.model.ChannelKinds
+import dev.chr0nzz.traefikmanager.ui.components.RowSwitch
 import dev.chr0nzz.traefikmanager.ui.components.SectionLabel
+import dev.chr0nzz.traefikmanager.ui.components.switchRow
 import dev.chr0nzz.traefikmanager.ui.theme.LocalTmPalette
 import dev.chr0nzz.traefikmanager.ui.theme.TmSpacing
 import androidx.compose.ui.res.stringResource
@@ -341,6 +342,7 @@ private fun ToggleLine(title: String, subtitle: String, checked: Boolean, onChan
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
+            .switchRow(checked, onChange = onChange)
             .padding(top = TmSpacing.xs),
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -351,7 +353,7 @@ private fun ToggleLine(title: String, subtitle: String, checked: Boolean, onChan
             )
             Text(text = subtitle, style = MaterialTheme.typography.labelSmall, color = palette.muted)
         }
-        Switch(checked = checked, onCheckedChange = onChange)
+        RowSwitch(checked)
     }
 }
 
