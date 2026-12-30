@@ -2075,6 +2075,8 @@
     <string name="names_error_characters">Un nombre no puede contener @ / , : { o }</string>
     <string name="middlewares_error_no_name">El nombre del middleware es obligatorio.</string>
     <string name="middlewares_error_empty">El contenido del middleware no puede estar vacío.</string>
+    <string name="middlewares_error_twin">Existe otro middleware llamado %1$s (%2$s). El servidor no puede distinguirlos, así que no se ha hecho nada. Cambia primero el nombre de uno de ellos en su archivo de configuración.</string>
+    <string name="middlewares_error_taken">Ya existe un middleware llamado %1$s</string>
     <string name="routes_error_no_name">El nombre de la ruta es obligatorio.</string>
     <string name="routes_error_no_service">Elige el servicio al que apunta esta ruta.</string>
     <string name="routes_error_backend_service">Elige un servicio para cada backend de servicio.</string>

@@ -22,7 +22,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -42,8 +41,10 @@ import dagger.hilt.android.AndroidEntryPoint
 import dev.chr0nzz.traefikmanager.data.repo.ServerEntry
 import dev.chr0nzz.traefikmanager.data.repo.ServersRepository
 import dev.chr0nzz.traefikmanager.ui.components.CardDivider
+import dev.chr0nzz.traefikmanager.ui.components.RowSwitch
 import dev.chr0nzz.traefikmanager.ui.components.SectionLabel
 import dev.chr0nzz.traefikmanager.ui.components.TmCard
+import dev.chr0nzz.traefikmanager.ui.components.switchRow
 import dev.chr0nzz.traefikmanager.ui.theme.LocalTmPalette
 import dev.chr0nzz.traefikmanager.ui.theme.TmSpacing
 import androidx.lifecycle.lifecycleScope
@@ -173,7 +174,12 @@ private fun LauncherSetup(
             item { SectionLabel(stringResource(R.string.widget_launcher_names), modifier = Modifier.padding(top = TmSpacing.sm)) }
             item {
                 TmCard {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .switchRow(hideNames) { hideNames = it },
+                    ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(stringResource(R.string.widget_launcher_hide_names), style = MaterialTheme.typography.bodyMedium)
                             Text(
@@ -182,7 +188,7 @@ private fun LauncherSetup(
                                 color = palette.muted,
                             )
                         }
-                        Switch(checked = hideNames, onCheckedChange = { hideNames = it })
+                        RowSwitch(hideNames)
                     }
                 }
             }

@@ -1978,6 +1978,8 @@
     <string name="names_error_characters">Ein Name darf kein @ / , : { oder } enthalten</string>
     <string name="middlewares_error_no_name">Ein Middleware-Name ist erforderlich.</string>
     <string name="middlewares_error_empty">Middleware-Inhalt darf nicht leer sein.</string>
+    <string name="middlewares_error_twin">Es gibt eine weitere Middleware namens %1$s (%2$s). Der Server kann sie nicht unterscheiden, daher wurde nichts ausgeführt. Benenne zuerst eine davon in ihrer Konfigurationsdatei um.</string>
+    <string name="middlewares_error_taken">Eine Middleware namens %1$s existiert bereits</string>
     <string name="routes_error_no_name">Ein Routenname ist erforderlich.</string>
     <string name="routes_error_no_service">Wähle den Service, auf den diese Route zeigt.</string>
     <string name="routes_error_backend_service">Wähle für jedes Service-Backend einen Service.</string>

@@ -235,12 +235,12 @@ class MiddlewareWizardTest {
 
         val counts = MiddlewareUsage.countsFor(routes, middlewares)
 
-        assertEquals(1, counts["auth"])
-        assertEquals(1, counts["crowdsec"])
-        assertEquals(1, counts["bundle"])
-        assertEquals(1, counts["inner"])
-        assertEquals(0, counts["orphan"])
-        assertNotNull(counts["orphan"])
+        assertEquals(1, counts["http:auth"])
+        assertEquals(1, counts["http:crowdsec"])
+        assertEquals(1, counts["http:bundle"])
+        assertEquals(1, counts["http:inner"])
+        assertEquals(0, counts["http:orphan"])
+        assertNotNull(counts["http:orphan"])
     }
 }
 

@@ -41,6 +41,6 @@ class MiddlewareUsageTest {
                 MiddlewareDef(name = "unused", type = "http"),
             ),
         )
-        assertEquals(mapOf("auth" to listOf("dash@kubernetescrd")), external)
+        assertEquals(mapOf("http:auth" to listOf("dash@kubernetescrd")), external)
     }
 }

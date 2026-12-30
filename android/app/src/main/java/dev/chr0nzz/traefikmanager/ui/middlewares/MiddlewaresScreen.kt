@@ -71,7 +71,10 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareChoice
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareDef
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
+import dev.chr0nzz.traefikmanager.data.model.key
 import dev.chr0nzz.traefikmanager.ui.components.CardColumns
 import dev.chr0nzz.traefikmanager.ui.components.cardRows
 import dev.chr0nzz.traefikmanager.ui.components.DrawerButton
@@ -110,7 +113,8 @@ fun MiddlewaresScreen(
     val navigator = rememberListDetailPaneScaffoldNavigator<String>(scaffoldDirective = paneDirective)
     val twoPanes = paneDirective.maxHorizontalPartitions > 1
     val scope = rememberCoroutineScope()
-    var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedText by rememberSaveable { mutableStateOf<String?>(null) }
+    val selected = remember(selectedText, state.middlewares) { selectedText?.let(MiddlewareChoice::decode)?.find(state.middlewares) }
     var pendingDelete by remember { mutableStateOf<MiddlewareDef?>(null) }
     val searchBarState = rememberSearchBarState()
     val queryState = remember { TextFieldState() }
@@ -197,8 +201,8 @@ fun MiddlewaresScreen(
                     scrollBehavior = scrollBehavior,
                     onFilterChange = viewModel::onFilterChange,
                     onResultClick = { middleware ->
-                        selectedName = middleware.name
-                        scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, middleware.name) }
+                        selectedText = MiddlewareChoice.of(middleware, state.middlewares).encode()
+                        scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, selectedText) }
                     },
                     onRefresh = viewModel::refresh,
                     onOpenTemplates = onOpenTemplates,
@@ -216,12 +220,12 @@ fun MiddlewaresScreen(
                     Box(modifier = Modifier.fillMaxSize()) {
                         MiddlewareListPane(
                             state = state,
-                            selectedName = selectedName,
+                            selectedKey = selected?.key,
                             contentPadding = insets,
                             onSelect = { middleware ->
-                                selectedName = middleware.name
+                                selectedText = MiddlewareChoice.of(middleware, state.middlewares).encode()
                                 scope.launch {
-                                    navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, middleware.name)
+                                    navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, selectedText)
                                 }
                             },
                             onRefresh = viewModel::refresh,
@@ -247,15 +251,14 @@ fun MiddlewaresScreen(
             },
             detailPane = {
                 AnimatedPane {
-                    val selected = state.middlewares.firstOrNull { it.name == selectedName }
                     MiddlewareDetailPane(
                         middleware = selected,
-                        usageCount = selected?.let { state.usageFor(it.name) } ?: 0,
-                        externalUsers = selected?.let { state.externalFor(it.name) }.orEmpty(),
+                        usageCount = selected?.let(state::usageFor) ?: 0,
+                        externalUsers = selected?.let(state::externalFor).orEmpty(),
                         showBack = navigator.canNavigateBack(),
                         contentPadding = insets,
                         onBack = { scope.launch { navigator.navigateBack() } },
-                        onEdit = { middleware -> onEdit(middleware.name) },
+                        onEdit = { middleware -> onEdit(MiddlewareChoice.of(middleware, state.middlewares).encode()) },
                         onDelete = { middleware -> pendingDelete = middleware },
                     )
                 }
@@ -268,7 +271,7 @@ fun MiddlewaresScreen(
 @Composable
 private fun MiddlewareListPane(
     state: MiddlewaresUiState,
-    selectedName: String?,
+    selectedKey: MiddlewareKey?,
     contentPadding: PaddingValues,
     onSelect: (MiddlewareDef) -> Unit,
     onRefresh: () -> Unit,
@@ -326,8 +329,8 @@ private fun MiddlewareListPane(
                         cardRows(state.visible, columns, key = { "${it.type}:${it.name}:${it.configFile}" }) { middleware, cardModifier ->
                             MiddlewareCard(
                                 middleware = middleware,
-                                usageCount = state.usageFor(middleware.name),
-                                selected = middleware.name == selectedName,
+                                usageCount = state.usageFor(middleware),
+                                selected = middleware.key == selectedKey,
                                 onClick = { onSelect(middleware) },
                                 modifier = cardModifier,
                             )
