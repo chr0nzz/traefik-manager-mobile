@@ -2,7 +2,7 @@ import XCTest
 @testable import TraefikManager
 
 final class PlacedManagerProtocol: URLProtocol, @unchecked Sendable {
-    struct Row: Equatable { var id: String; var file: String; var proto = "http"; var enabled = true; var target = "10.0.0.1:80" }
+    struct Row: Equatable { var id: String; var file: String; var proto = "http"; var enabled = true; var target = "10.0.0.1:80"; var name = "web" }
 
     nonisolated(unsafe) static var rows: [Row] = []
     nonisolated(unsafe) static var middlewares: [String] = []
@@ -11,9 +11,12 @@ final class PlacedManagerProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var answer: (Int, String)?
     nonisolated(unsafe) static var writes: [(path: String, body: String)] = []
     nonisolated(unsafe) static var reads: [String] = []
+    nonisolated(unsafe) static var services: [String] = []
+    nonisolated(unsafe) static var accent = ""
+    nonisolated(unsafe) static var onWrite: () -> Void = {}
 
     static func reset() {
-        rows = []; middlewares = []; typed = false; placed = false; answer = nil; writes = []; reads = []
+        rows = []; middlewares = []; typed = false; placed = false; answer = nil; writes = []; reads = []; services = []; accent = ""; onWrite = {}
     }
 
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "placed.invalid" }
@@ -33,7 +36,7 @@ final class PlacedManagerProtocol: URLProtocol, @unchecked Sendable {
     override func startLoading() {
         let path = request.url?.path ?? ""
         let get = request.httpMethod == "GET"
-        if get { Self.reads.append(request.url?.absoluteString ?? "") } else { Self.writes.append((path, sentBody)) }
+        if get { Self.reads.append(request.url?.absoluteString ?? "") } else { Self.writes.append((path, sentBody)); if Self.answer == nil { Self.onWrite() } }
         var out = (200, get ? "{}" : #"{"ok":true}"#)
         if path == "/openapi.yaml" {
             out.1 = "openapi: 3\ninfo:\n  title: API\n  version: 1.17.3\npaths:\n"
@@ -43,9 +46,13 @@ final class PlacedManagerProtocol: URLProtocol, @unchecked Sendable {
             out.1 = #"{"version":"1.17.3"}"#
         } else if path.hasSuffix("/routes"), get {
             let apps = Self.rows.map {
-                #"{"id":"\#($0.id)","name":"web","protocol":"\#($0.proto)","enabled":\#($0.enabled),"configFile":"\#($0.file)","provider":"file","rule":"Host(`x`)","target":"\#($0.target)"}"#
+                #"{"id":"\#($0.id)","name":"\#($0.name)","protocol":"\#($0.proto)","enabled":\#($0.enabled),"configFile":"\#($0.file)","provider":"file","rule":"Host(`x`)","target":"\#($0.target)"}"#
             }
             out.1 = #"{"apps":[\#(apps.joined(separator: ","))],"middlewares":[\#(Self.middlewares.joined(separator: ","))]}"#
+        } else if path == "/api/settings/ui", get {
+            out.1 = #"{"ok":true,"ui_prefs":{}\#(Self.accent)}"#
+        } else if path == "/api/traefik/services", get {
+            out.1 = #"{"http":[\#(Self.services.joined(separator: ","))],"tcp":[],"udp":[]}"#
         } else if let answer = Self.answer {
             out = answer
         } else if path.hasSuffix("/raw"), get {

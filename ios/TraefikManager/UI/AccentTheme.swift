@@ -14,6 +14,8 @@ struct AccentColors: Hashable, Sendable {
         onSelected: Palette.onSecondaryContainerHex
     )
 
+    static let ink = Palette.Pair(light: 0xFFFFFF, dark: 0x04141D)
+
     static func from(_ server: ServerAccent) -> AccentColors {
         func shade(_ hex: String, _ side: KeyPath<Palette.Pair, UInt32>, dark: Bool) -> UInt32 {
             AccentShade.readable(AccentShade.parse(hex), bg: Palette.bgHex[keyPath: side], card: Palette.cardHex[keyPath: side], dark: dark)
@@ -21,7 +23,7 @@ struct AccentColors: Hashable, Sendable {
         let accent = Palette.Pair(light: shade(server.light, \.light, dark: false), dark: shade(server.dark, \.dark, dark: true))
         return AccentColors(
             accent: accent,
-            onAccent: Palette.Pair(light: 0xFFFFFF, dark: 0x04141D),
+            onAccent: ink,
             selected: Palette.Pair(light: AccentShade.mix(Palette.cardHex.light, accent.light, 0.2),
                                    dark: AccentShade.mix(Palette.cardHex.dark, accent.dark, 0.25)),
             onSelected: Palette.textHex
@@ -72,23 +74,26 @@ private struct ProminentButton: ViewModifier {
 }
 
 private struct OnAccentRow: ViewModifier {
+    @Environment(\.backgroundProminence) private var prominence
     let selected: Bool
 
     func body(content: Content) -> some View {
-        if selected, AccentTheme.shared.server != nil {
-            content.labelStyle(OnAccentLabel())
+        if selected {
+            content.labelStyle(SelectedLabel(ink: prominence == .increased ? Palette.color(AccentColors.ink) : Palette.text))
         } else {
             content
         }
     }
 }
 
-private struct OnAccentLabel: LabelStyle {
+private struct SelectedLabel: LabelStyle {
+    let ink: Color
+
     func makeBody(configuration: Configuration) -> some View {
         Label {
-            configuration.title.foregroundStyle(Palette.onAccent)
+            configuration.title.foregroundStyle(ink)
         } icon: {
-            configuration.icon.foregroundStyle(Palette.onAccent)
+            configuration.icon.foregroundStyle(ink)
         }
     }
 }
