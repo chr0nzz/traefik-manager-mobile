@@ -372,7 +372,7 @@ private fun ConnectedApp(
                     onOpenDrawer = { scope.launch { drawerState.open() } },
                     onCreateRoute = { navController.navigate(ROUTE_FORM) },
                     onEditRoute = { key ->
-                        navController.navigate("$ROUTE_FORM?route=${Uri.encode(key.encode())}")
+                        navController.navigate("$ROUTE_FORM?routeId=${Uri.encode(key.encode())}")
                     },
                     onEditYaml = { key ->
                         navController.navigate("$ROUTE_RAW/${Uri.encode(key.encode())}")
@@ -380,9 +380,9 @@ private fun ConnectedApp(
                 )
             }
             composable(
-                route = "$ROUTE_FORM?route={route}",
+                route = "$ROUTE_FORM?routeId={routeId}",
                 arguments = listOf(
-                    navArgument("route") {
+                    navArgument("routeId") {
                         type = NavType.StringType
                         nullable = true
                         defaultValue = null
@@ -390,16 +390,16 @@ private fun ConnectedApp(
                 ),
             ) { entry ->
                 RouteFormScreen(
-                    route = RouteKey.decode(entry.arguments?.getString("route")),
+                    route = RouteKey.saved(entry.arguments?.getString("routeId")),
                     onClose = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
                 )
             }
             composable(
-                route = "$ROUTE_RAW/{route}",
-                arguments = listOf(navArgument("route") { type = NavType.StringType }),
+                route = "$ROUTE_RAW/{routeId}",
+                arguments = listOf(navArgument("routeId") { type = NavType.StringType }),
             ) { entry ->
-                val route = RouteKey.decode(entry.arguments?.getString("route")) ?: return@composable
+                val route = RouteKey.saved(entry.arguments?.getString("routeId")) ?: return@composable
                 RouteRawScreen(
                     route = route,
                     onClose = { navController.popBackStack() },

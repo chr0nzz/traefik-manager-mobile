@@ -1,7 +1,9 @@
 package dev.chr0nzz.traefikmanager.ui.routes
 
 import dev.chr0nzz.traefikmanager.data.model.RouteKey
+import dev.chr0nzz.traefikmanager.data.model.chosen
 import dev.chr0nzz.traefikmanager.data.model.exactly
+import dev.chr0nzz.traefikmanager.data.model.key
 import dev.chr0nzz.traefikmanager.data.model.place
 import dev.chr0nzz.traefikmanager.data.repo.RoutesSnapshot
 import androidx.lifecycle.ViewModel
@@ -72,6 +74,7 @@ class RouteFormViewModel @Inject constructor(
     private val _state = MutableStateFlow(RouteFormUiState())
     val state: StateFlow<RouteFormUiState> = _state.asStateFlow()
 
+    private var asked: RouteKey? = null
     private var editKey: RouteKey? = null
     private val server = viewModelScope.async { routesRepository.server() }
     private var optionsLoaded = false
@@ -88,7 +91,8 @@ class RouteFormViewModel @Inject constructor(
     }
 
     fun loadRoute(key: RouteKey) {
-        if (editKey == key) return
+        if (asked == key) return
+        asked = key
         editKey = key
         if (!optionsLoaded) return
         viewModelScope.launch {
@@ -97,7 +101,9 @@ class RouteFormViewModel @Inject constructor(
         }
     }
 
-    private suspend fun find(key: RouteKey, snapshot: RoutesSnapshot?) {
+    private suspend fun find(wanted: RouteKey, snapshot: RoutesSnapshot?) {
+        val key = if (wanted.onlyId) snapshot?.routes?.chosen(wanted)?.key ?: wanted else wanted
+        editKey = key
         pendingRoute = snapshot?.routes?.exactly(key)
         val twin = snapshot?.let { routesRepository.editHits(key, it.routes, server.await()) }
         val name = key.id.substringAfter("::")

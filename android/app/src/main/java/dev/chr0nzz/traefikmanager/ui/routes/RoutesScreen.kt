@@ -95,7 +95,7 @@ fun RoutesScreen(
     val twoPanes = paneDirective.maxHorizontalPartitions > 1
     val scope = rememberCoroutineScope()
     var selectedText by rememberSaveable { mutableStateOf<String?>(null) }
-    val selectedKey = remember(selectedText) { RouteKey.decode(selectedText) }
+    val selectedKey = remember(selectedText) { RouteKey.saved(selectedText) }
     val selected = state.routes.chosen(selectedKey)
     var pendingDelete by remember(state.server?.place) { mutableStateOf<Route?>(null) }
 

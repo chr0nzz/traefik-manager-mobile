@@ -42,6 +42,7 @@ class RouteRawViewModel @Inject constructor(
 
     val content = TextFieldState()
 
+    private var asked: RouteKey? = null
     private var route: RouteKey? = null
     private var server: ApiState.Ready? = null
     private var fingerprints = JsonObject(emptyMap())
@@ -51,12 +52,12 @@ class RouteRawViewModel @Inject constructor(
     private val RouteKey.name: String get() = id.substringAfter("::")
 
     fun load(key: RouteKey) {
-        if (route == key && _state.value.loadError == null) return
-        route = key
+        if (asked == key && _state.value.loadError == null) return
+        asked = key
         _state.update { it.copy(loading = true, loadError = null, error = null) }
         viewModelScope.launch {
             val on = bound()
-            runCatching { repository.rawYaml(key, key.name, on) }.fold(
+            runCatching { repository.named(key, on).let { route = it; repository.rawYaml(it, it.name, on) } }.fold(
                 onSuccess = { raw ->
                     content.setTextAndPlaceCursorAtEnd(raw.raw)
                     fingerprints = raw.fingerprints

@@ -6,6 +6,8 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class RouteKey(val id: String, val protocol: String, val enabled: Boolean, val configFile: String = "") {
 
+    val onlyId: Boolean get() = protocol.isEmpty()
+
     fun inAnotherFile(other: RouteKey): Boolean = configFile != other.configFile && copy(configFile = other.configFile) == other
 
     fun encode(): String = Json.encodeToString(serializer(), this)
@@ -13,6 +15,9 @@ data class RouteKey(val id: String, val protocol: String, val enabled: Boolean, 
     companion object {
         fun decode(text: String?): RouteKey? =
             text?.let { runCatching { Json.decodeFromString(serializer(), it) }.getOrNull() }
+
+        fun saved(text: String?): RouteKey? =
+            decode(text) ?: text?.takeIf { it.isNotEmpty() }?.let { RouteKey(it, protocol = "", enabled = true) }
     }
 }
 
@@ -28,7 +33,7 @@ fun List<Route>.exactly(key: RouteKey): Route? = firstOrNull { it.key == key }
 fun List<Route>.chosen(key: RouteKey?): Route? {
     if (key == null) return null
     return exactly(key) ?: filter {
-        it.id == key.id && it.key.protocol == key.protocol && (key.configFile.isEmpty() || it.configFile == key.configFile)
+        it.id == key.id && (key.onlyId || it.key.protocol == key.protocol) && (key.configFile.isEmpty() || it.configFile == key.configFile)
     }.singleOrNull()
 }
 

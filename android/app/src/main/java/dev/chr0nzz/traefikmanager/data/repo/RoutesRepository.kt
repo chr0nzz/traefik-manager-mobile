@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.data.repo
 
+import dev.chr0nzz.traefikmanager.data.model.chosen
 import dev.chr0nzz.traefikmanager.data.model.failHttp
 import androidx.annotation.StringRes
 import dev.chr0nzz.traefikmanager.data.model.fail
@@ -265,6 +266,9 @@ class RoutesRepository @Inject constructor(
         if (!result.ok) fail(result.message ?: result.error, R.string.routes_error_delete)
         notifyChanged()
     }
+
+    suspend fun named(key: RouteKey, on: ApiState.Ready): RouteKey =
+        if (key.onlyId) loadOn(on).routes.chosen(key)?.key ?: key else key
 
     suspend fun rawYaml(route: RouteKey, name: String, on: ApiState.Ready): RawRoute =
         reporting(R.string.routes_raw_error_load) {
