@@ -7,7 +7,7 @@ struct MiddlewareFormView: View {
 
     /// nil creates a new middleware.
     let key: MiddlewareKey?
-    var onSaved: (String) -> Void = { _ in }
+    var onSaved: (SavedItem) -> Void = { _ in }
 
     @State private var bound: TMService?
     @State private var model = MiddlewareFormModel()
@@ -256,7 +256,8 @@ struct MiddlewareFormView: View {
             if await model.save(service: service, check: { try app.stillOn(service) }) {
                 app.routes.noteExternalChange()
                 await app.refreshRoutes()
-                onSaved(model.form.name)
+                let type = MiddlewareTwins.blockType(model.form.yaml) ?? model.form.protocol.rawValue
+                onSaved(SavedItem(name: model.form.name.trimmed, type: type, configFile: model.form.configFile))
                 dismiss()
             }
         }

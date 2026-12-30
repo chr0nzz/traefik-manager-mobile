@@ -71,7 +71,7 @@ struct MiddlewaresView: View {
             }
             .shellSheet(isPresented: $creating) {
                 NavigationStack {
-                    MiddlewareFormView(key: nil) { message = String(localized: "\($0) saved", locale: NumberFormat.locale) }
+                    MiddlewareFormView(key: nil) { message = String(localized: "\($0.name) saved", locale: NumberFormat.locale) }
                 }
             }
             .shellSheet(isPresented: $showTemplates) {

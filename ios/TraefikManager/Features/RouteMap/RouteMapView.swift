@@ -56,7 +56,7 @@ struct RouteMapView: View {
             }
             .shellSheet(item: $editing) { id in
                 NavigationStack {
-                    RouteFormView(routeKey: id) { message = String(localized: "\($0) saved", locale: NumberFormat.locale) }
+                    RouteFormView(routeKey: id) { message = String(localized: "\($0.name) saved", locale: NumberFormat.locale) }
                 }
             }
             .task(id: app.generation) { await app.refreshRoutes() }

@@ -13,15 +13,17 @@ struct MiddlewareDetailView: View {
     @State private var editing = false
     @State private var confirmDelete = false
     @State private var leaving = false
+    @State private var followed: MiddlewareKey?
     @State private var blocked: (message: String, routers: [String], external: [String])?
 
+    private var shownKey: MiddlewareKey { followed ?? key }
     private var middleware: MiddlewareDef? { shown(app.routes.snapshot?.middlewares) }
     private var liveMiddleware: MiddlewareDef? { shown(app.routes.liveMiddlewares) }
 
     private func shown(_ all: [MiddlewareDef]?) -> MiddlewareDef? {
         guard let all else { return nil }
-        if let chosen = all.chosen(key) { return chosen }
-        let named = all.filter { $0.name == key.name }
+        if let chosen = all.chosen(shownKey) { return chosen }
+        let named = all.filter { $0.name == shownKey.name }
         return alone == true && named.count == 1 ? named[0] : nil
     }
 
@@ -45,6 +47,19 @@ struct MiddlewareDetailView: View {
                 systemImage: "hand.tap",
                 description: Text("Pick one from the list to see its configuration.")
             )
+        }
+    }
+
+    private func saved(_ item: SavedItem) {
+        message = String(localized: "\(item.name) saved", locale: NumberFormat.locale)
+        guard app.routes.error == nil else { return }
+        let all = app.routes.snapshot?.middlewares ?? []
+        if let found = item.middleware(in: all) {
+            followed = found.key
+            alone = all.count { $0.name == found.name } == 1
+        } else {
+            leaving = true
+            dismiss()
         }
     }
 
@@ -127,7 +142,7 @@ struct MiddlewareDetailView: View {
         }
         .shellSheet(isPresented: $editing) {
             NavigationStack {
-                MiddlewareFormView(key: middleware.key) { message = String(localized: "\($0) saved", locale: NumberFormat.locale) }
+                MiddlewareFormView(key: middleware.key) { saved($0) }
             }
         }
         .confirmationDialog(String(localized: "Delete \(middleware.name)?", locale: NumberFormat.locale), isPresented: $confirmDelete, titleVisibility: .visible) {

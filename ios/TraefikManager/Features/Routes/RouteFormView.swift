@@ -7,7 +7,7 @@ struct RouteFormView: View {
 
     /// nil creates a new route.
     let routeKey: RouteKey?
-    var onSaved: (String) -> Void = { _ in }
+    var onSaved: (SavedItem) -> Void = { _ in }
 
     @State private var model = RouteFormModel()
     @State private var showConfigPicker = false
@@ -624,7 +624,7 @@ struct RouteFormView: View {
             if await model.save(service: service, check: { try app.stillOn(service) }) {
                 app.routes.noteExternalChange()
                 await app.refreshRoutes()
-                onSaved(model.form.name)
+                onSaved(SavedItem(name: model.form.name.trimmed, type: model.form.protocol.rawValue, configFile: model.form.configFile))
                 dismiss()
             }
         }

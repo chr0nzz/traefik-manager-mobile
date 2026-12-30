@@ -21,7 +21,7 @@ struct ToastModifier: ViewModifier {
                     .accessibilityAddTraits(.updatesFrequently)
                     .task(id: message) {
                         UIAccessibility.post(notification: .announcement, argument: message)
-                        try? await Task.sleep(for: .seconds(2.5))
+                        guard (try? await Task.sleep(for: .seconds(2.5))) != nil else { return }
                         withAnimation { self.message = nil }
                     }
             }

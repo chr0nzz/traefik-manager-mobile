@@ -67,7 +67,7 @@ struct RoutesView: View {
             }
             .shellSheet(isPresented: $creating) {
                 NavigationStack {
-                    RouteFormView(routeKey: nil) { name in message = String(localized: "\(name) saved", locale: NumberFormat.locale) }
+                    RouteFormView(routeKey: nil) { message = String(localized: "\($0.name) saved", locale: NumberFormat.locale) }
                 }
             }
             .navigationDestination(for: RouteKey.self) { id in

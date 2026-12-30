@@ -40,6 +40,24 @@ extension Array where Element == Route {
     }
 }
 
+struct SavedItem: Equatable {
+    var name: String
+    var type: String
+    var configFile: String
+
+    private func here(_ file: String) -> Bool { configFile.isEmpty || file.isEmpty || file == configFile }
+
+    func route(in all: [Route], before: RouteKey) -> Route? {
+        let same = all.filter { $0.isFileRoute && $0.name == name && $0.key.proto == type && here($0.configFile) }
+        return same.exactly(before) ?? (same.count == 1 ? same[0] : nil)
+    }
+
+    func middleware(in all: [MiddlewareDef]) -> MiddlewareDef? {
+        let same = all.filter { $0.name == name && $0.key.type == type && here($0.configFile) }
+        return same.count == 1 ? same[0] : nil
+    }
+}
+
 struct MiddlewareKey: Hashable, Codable, Sendable, Identifiable {
     var type: String
     var name: String
@@ -79,7 +97,7 @@ enum MiddlewareTwins {
         if taken { throw APIError.server(String(localized: "A middleware named \(target.name) already exists")) }
     }
 
-    private static func blockType(_ yaml: String) -> String? {
+    static func blockType(_ yaml: String) -> String? {
         let content = yaml.components(separatedBy: .newlines)
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .drop { $0.isEmpty || $0.hasPrefix("#") || $0 == "---" || $0.hasPrefix("--- #") }

@@ -24,8 +24,10 @@ struct RouteDetailView: View {
     @State private var confirmDelete = false
     @State private var working = false
     @State private var leaving = false
+    @State private var followed: RouteKey?
 
-    private var route: Route? { fixedRoute ?? app.routes.routes.chosen(routeKey) }
+    private var shownKey: RouteKey { followed ?? routeKey }
+    private var route: Route? { fixedRoute ?? app.routes.routes.chosen(shownKey) }
 
     var body: some View {
         detail.onChange(of: app.generation) {
@@ -47,6 +49,21 @@ struct RouteDetailView: View {
                 description: Text("Pick a route from the list to see its configuration.")
             )
         }
+    }
+
+    private func saved(_ item: SavedItem) {
+        message = String(localized: "\(item.name) saved", locale: NumberFormat.locale)
+        guard app.routes.error == nil else { return }
+        if let found = item.route(in: app.routes.routes, before: shownKey) {
+            followed = found.key
+        } else {
+            leave()
+        }
+    }
+
+    private func leave() {
+        leaving = true
+        dismiss()
     }
 
     private func content(_ route: Route) -> some View {
@@ -80,14 +97,17 @@ struct RouteDetailView: View {
                     showRaw = false
                     if saved {
                         message = String(localized: "Saved")
-                        Task { await app.refreshRoutes() }
+                        Task {
+                            await app.refreshRoutes()
+                            if route == nil, app.routes.error == nil { leave() }
+                        }
                     }
                 }
             }
         }
         .shellSheet(isPresented: $editing) {
             NavigationStack {
-                RouteFormView(routeKey: route.key) { name in message = String(localized: "\(name) saved", locale: NumberFormat.locale) }
+                RouteFormView(routeKey: route.key) { saved($0) }
             }
         }
         .confirmationDialog(
