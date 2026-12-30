@@ -2117,6 +2117,8 @@
     <string name="names_error_characters">Název nesmí obsahovat @ / , : { nebo }</string>
     <string name="middlewares_error_no_name">Název middleware je povinný.</string>
     <string name="middlewares_error_empty">Obsah middleware nesmí být prázdný.</string>
+    <string name="middlewares_error_twin">Existuje další middleware s názvem %1$s (%2$s). Server je nedokáže rozlišit, proto se nic nestalo. Nejprve jeden z nich přejmenujte v jeho konfiguračním souboru.</string>
+    <string name="middlewares_error_taken">Middleware s názvem %1$s již existuje</string>
     <string name="routes_error_no_name">Název trasy je povinný.</string>
     <string name="routes_error_no_service">Vyberte službu, na kterou tato trasa směřuje.</string>
     <string name="routes_error_backend_service">Vyberte službu pro každý backend typu služba.</string>

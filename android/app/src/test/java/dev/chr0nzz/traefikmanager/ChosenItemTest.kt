@@ -21,7 +21,7 @@ import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.compose.composable
 import androidx.navigation.createGraph
 import androidx.test.core.app.ApplicationProvider
-import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareChoice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -80,7 +80,7 @@ class ChosenItemTest {
     private fun middlewaresScreen(manager: FakeManager): ScreenHost {
         val w = wiring(manager)
         val model = MiddlewaresViewModel(w.routes, MiddlewaresRepository(w.provider, w.routes))
-        return ScreenHost { MiddlewaresScreen(onEdit = { edited = it.toString(); encoded = it.encode() }, viewModel = model) }.also { hosts += it }
+        return ScreenHost { MiddlewaresScreen(onEdit = { edited = it.toString(); encoded = it }, viewModel = model) }.also { hosts += it }
     }
 
     private fun ScreenHost.delete(button: String) {
@@ -261,7 +261,7 @@ class ChosenItemTest {
             list.tap(name, last = true)
             list.await("the TCP detail of $name") { list.shows("Delete middleware") && list.shows("TCP") }
             list.tap("Edit middleware")
-            assertEquals(MiddlewareKey("tcp", name, "dir/m 1%.yml"), carried(MiddlewareKey::decode))
+            assertEquals(MiddlewareChoice("tcp", name, "dir/m 1%.yml"), carried { it?.let(MiddlewareChoice::decode) })
         }
     }
 

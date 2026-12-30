@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.data.repo
 
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareTwins
 import dev.chr0nzz.traefikmanager.data.model.fail
 import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
@@ -34,7 +35,8 @@ class MiddlewaresRepository @Inject constructor(
 
     suspend fun save(form: MiddlewareForm, edited: MiddlewareKey?, on: ApiState.Ready) {
         val ready = apiProvider.stillOn(on)
-        if (edited != null) requireThere(edited, ready)
+        val all = if (edited != null) requireThere(edited, ready) else routesRepository.middlewaresOn(ready)
+        MiddlewareTwins.requireFree(form, edited, all)
         val builder = FormBody.Builder()
         MiddlewareFormEncoder.fields(form, ready.agentId).forEach { (key, value) ->
             builder.add(key, value)
@@ -47,7 +49,7 @@ class MiddlewaresRepository @Inject constructor(
     private suspend fun requireThere(chosen: MiddlewareKey, server: ApiState.Ready): List<MiddlewareDef> {
         val all = routesRepository.middlewaresOn(server)
         if (all.none { it.key == chosen }) fail(null, R.string.error_item_gone, chosen.name)
-        all.copyOf(chosen)?.let { fail(null, R.string.error_middleware_twin, chosen.name, it.place) }
+        all.copyOf(chosen)?.let { fail(null, R.string.middlewares_error_twin, chosen.name, it.place) }
         return all
     }
 

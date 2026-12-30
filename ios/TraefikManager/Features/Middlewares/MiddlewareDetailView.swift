@@ -5,16 +5,24 @@ struct MiddlewareDetailView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     let key: MiddlewareKey
-    let usage: Int
-    var externalUsers: [String] = []
+    let usage: [String: Int]
+    var externalUsers: [String: [String]] = [:]
     @Binding var message: String?
 
+    @State private var alone: Bool?
     @State private var editing = false
     @State private var confirmDelete = false
     @State private var blocked: (message: String, routers: [String], external: [String])?
 
-    private var middleware: MiddlewareDef? { app.routes.snapshot?.middlewares.chosen(key) }
-    private var liveMiddleware: MiddlewareDef? { app.routes.liveMiddlewares?.chosen(key) }
+    private var middleware: MiddlewareDef? { shown(app.routes.snapshot?.middlewares) }
+    private var liveMiddleware: MiddlewareDef? { shown(app.routes.liveMiddlewares) }
+
+    private func shown(_ all: [MiddlewareDef]?) -> MiddlewareDef? {
+        guard let all else { return nil }
+        if let chosen = all.chosen(key) { return chosen }
+        let named = all.filter { $0.name == key.name }
+        return alone == true && named.count == 1 ? named[0] : nil
+    }
 
     var body: some View {
         detail.onChange(of: app.generation) {
@@ -28,6 +36,7 @@ struct MiddlewareDetailView: View {
     private var detail: some View {
         if let middleware {
             content(liveMiddleware ?? middleware)
+                .onAppear { if alone == nil { alone = app.routes.snapshot?.middlewares.filter { $0.name == key.name }.count == 1 } }
         } else {
             ContentUnavailableView(
                 "Select a middleware",
@@ -38,7 +47,9 @@ struct MiddlewareDetailView: View {
     }
 
     private func content(_ middleware: MiddlewareDef) -> some View {
-        ScrollView {
+        let usage = usage[middleware.key.used] ?? 0
+        let externalUsers = externalUsers[middleware.key.used] ?? []
+        return ScrollView {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 HStack(spacing: Spacing.sm) {
                     Image(systemName: MiddlewareTemplates.icon(for: middleware.kind))

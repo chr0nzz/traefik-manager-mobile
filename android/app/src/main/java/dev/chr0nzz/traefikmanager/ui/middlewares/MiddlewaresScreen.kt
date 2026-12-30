@@ -1,8 +1,8 @@
 package dev.chr0nzz.traefikmanager.ui.middlewares
 
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareChoice
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
 import dev.chr0nzz.traefikmanager.data.model.key
-import dev.chr0nzz.traefikmanager.data.model.chosen
 import dev.chr0nzz.traefikmanager.data.model.place
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -104,7 +104,7 @@ import androidx.compose.ui.platform.LocalResources
 fun MiddlewaresScreen(
     onOpenDrawer: () -> Unit = {},
     onCreate: () -> Unit = {},
-    onEdit: (MiddlewareKey) -> Unit = {},
+    onEdit: (String) -> Unit = {},
     onOpenTemplates: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: MiddlewaresViewModel = hiltViewModel(),
@@ -115,7 +115,7 @@ fun MiddlewaresScreen(
     val twoPanes = paneDirective.maxHorizontalPartitions > 1
     val scope = rememberCoroutineScope()
     var selectedText by rememberSaveable { mutableStateOf<String?>(null) }
-    val selected = remember(selectedText, state.middlewares) { state.middlewares.chosen(MiddlewareKey.decode(selectedText)) }
+    val selected = remember(selectedText, state.middlewares) { selectedText?.let(MiddlewareChoice::decode)?.find(state.middlewares) }
     var pendingDelete by remember(state.server?.place) { mutableStateOf<MiddlewareDef?>(null) }
     val searchBarState = rememberSearchBarState()
     val queryState = remember { TextFieldState() }
@@ -204,8 +204,8 @@ fun MiddlewaresScreen(
                     scrollBehavior = scrollBehavior,
                     onFilterChange = viewModel::onFilterChange,
                     onResultClick = { middleware ->
-                        selectedText = middleware.key.encode()
-                        scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, middleware.key.encode()) }
+                        selectedText = MiddlewareChoice.of(middleware, state.middlewares).encode()
+                        scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, selectedText) }
                     },
                     onRefresh = viewModel::refresh,
                     onOpenTemplates = onOpenTemplates,
@@ -226,9 +226,9 @@ fun MiddlewaresScreen(
                             selectedKey = selected?.key,
                             contentPadding = insets,
                             onSelect = { middleware ->
-                                selectedText = middleware.key.encode()
+                                selectedText = MiddlewareChoice.of(middleware, state.middlewares).encode()
                                 scope.launch {
-                                    navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, middleware.key.encode())
+                                    navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, selectedText)
                                 }
                             },
                             onRefresh = viewModel::refresh,
@@ -261,7 +261,7 @@ fun MiddlewaresScreen(
                         showBack = navigator.canNavigateBack(),
                         contentPadding = insets,
                         onBack = { scope.launch { navigator.navigateBack() } },
-                        onEdit = { middleware -> onEdit(middleware.key) },
+                        onEdit = { middleware -> onEdit(MiddlewareChoice.of(middleware, state.middlewares).encode()) },
                         onDelete = { middleware -> pendingDelete = middleware },
                     )
                 }

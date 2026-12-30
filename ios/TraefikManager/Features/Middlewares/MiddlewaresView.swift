@@ -64,10 +64,10 @@ struct MiddlewaresView: View {
                 }
             }
             .navigationDestination(for: MiddlewareKey.self) { key in
-                MiddlewareDetailView(key: key, usage: usage[key.used] ?? 0, externalUsers: external[key.used] ?? [], message: $message)
+                MiddlewareDetailView(key: key, usage: usage, externalUsers: external, message: $message)
             }
             .navigationDestination(item: $opened) { key in
-                MiddlewareDetailView(key: key, usage: usage[key.used] ?? 0, externalUsers: external[key.used] ?? [], message: $message)
+                MiddlewareDetailView(key: key, usage: usage, externalUsers: external, message: $message)
             }
             .shellSheet(isPresented: $creating) {
                 NavigationStack {

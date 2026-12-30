@@ -1,6 +1,5 @@
 package dev.chr0nzz.traefikmanager.ui.middlewares
 
-import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -88,7 +87,7 @@ import dev.chr0nzz.traefikmanager.data.model.UiText
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MiddlewareFormScreen(
-    middleware: MiddlewareKey?,
+    middleware: String?,
     onClose: () -> Unit,
     onSaved: (String) -> Unit,
     viewModel: MiddlewareFormViewModel = hiltViewModel(),

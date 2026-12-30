@@ -1,7 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.nav
 
 import dev.chr0nzz.traefikmanager.data.model.RouteKey
-import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
 import dev.chr0nzz.traefikmanager.data.store.MigrationNotice
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -411,14 +410,14 @@ private fun ConnectedApp(
                 MiddlewaresScreen(
                     onOpenDrawer = { scope.launch { drawerState.open() } },
                     onCreate = { navController.navigate(MW_FORM) },
-                    onEdit = { key -> navController.navigate("$MW_FORM?middleware=${Uri.encode(key.encode())}") },
+                    onEdit = { choice -> navController.navigate("$MW_FORM?name=${Uri.encode(choice)}") },
                     onOpenTemplates = { navController.navigate(MW_TEMPLATES) },
                 )
             }
             composable(
-                route = "$MW_FORM?middleware={middleware}",
+                route = "$MW_FORM?name={name}",
                 arguments = listOf(
-                    navArgument("middleware") {
+                    navArgument("name") {
                         type = NavType.StringType
                         nullable = true
                         defaultValue = null
@@ -426,7 +425,7 @@ private fun ConnectedApp(
                 ),
             ) { entry ->
                 MiddlewareFormScreen(
-                    middleware = MiddlewareKey.decode(entry.arguments?.getString("middleware")),
+                    middleware = entry.arguments?.getString("name"),
                     onClose = { navController.popBackStack() },
                     onSaved = { navController.popBackStack() },
                 )

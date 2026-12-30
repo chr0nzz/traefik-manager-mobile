@@ -8,7 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import dev.chr0nzz.traefikmanager.data.model.BackendServer
-import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareChoice
 import dev.chr0nzz.traefikmanager.data.model.RouteKey
 import dev.chr0nzz.traefikmanager.data.repo.DashboardRepository
 import dev.chr0nzz.traefikmanager.data.repo.MiddlewaresRepository
@@ -79,10 +79,10 @@ class FormRefusalTest {
         return model to screen { RouteFormScreen(route = key, onClose = {}, onSaved = {}, viewModel = model) }
     }
 
-    private fun middlewareForm(key: MiddlewareKey?): Pair<MiddlewareFormViewModel, ScreenHost> {
+    private fun middlewareForm(key: MiddlewareChoice?): Pair<MiddlewareFormViewModel, ScreenHost> {
         val on = wiring()
         val model = MiddlewareFormViewModel(MiddlewaresRepository(on.provider, on.routes), on.routes)
-        return model to screen { MiddlewareFormScreen(middleware = key, onClose = {}, onSaved = {}, viewModel = model) }
+        return model to screen { MiddlewareFormScreen(middleware = key?.encode(), onClose = {}, onSaved = {}, viewModel = model) }
     }
 
     private fun ScreenHost.refusedTwice(button: String, text: String, away: Float) {
@@ -129,7 +129,7 @@ class FormRefusalTest {
 
     @Test
     fun `a middleware that could not be loaded keeps saying so while the form is used`() {
-        val (model, screen) = middlewareForm(MiddlewareKey("http", "auth", "a.yml"))
+        val (model, screen) = middlewareForm(MiddlewareChoice("http", "auth", "a.yml"))
         val text = "Could not load auth"
         screen.await("the reason") { screen.shows(text) }
         screen.type("typed")
@@ -158,7 +158,7 @@ class FormRefusalTest {
 
     @Test
     fun `a middleware that could not be loaded opens at the reason`() {
-        val (_, screen) = middlewareForm(MiddlewareKey("http", "auth", "a.yml"))
+        val (_, screen) = middlewareForm(MiddlewareChoice("http", "auth", "a.yml"))
         screen.await("the reason in view") { screen.inView("Could not load auth") }
     }
 
@@ -174,7 +174,7 @@ class FormRefusalTest {
         manager.before = { request ->
             if (request.path == "/save-middleware") manager.ok("""{"ok":false,"message":"$taken"}""", 409) else null
         }
-        val (model, screen) = middlewareForm(MiddlewareKey("http", "auth", "a.yml"))
+        val (model, screen) = middlewareForm(MiddlewareChoice("http", "auth", "a.yml"))
         screen.await("the form") { model.state.value.form.isEdit }
         screen.refusedTwice("Save", taken, 10_000f)
         assertEquals("auth-http: {}", model.content.text.toString())
@@ -199,7 +199,7 @@ class FormRefusalTest {
     fun `a saved middleware cannot be sent again while the form closes`() {
         manager.middlewares += FakeMiddleware("auth", "http")
         manager.before = { if (it.path.orEmpty().startsWith("/save-middleware")) manager.ok("""{"ok":true}""").also { sent.incrementAndGet() } else null }
-        val (model, screen) = middlewareForm(MiddlewareKey("http", "auth", "a.yml"))
+        val (model, screen) = middlewareForm(MiddlewareChoice("http", "auth", "a.yml"))
         screen.await("the form") { model.state.value.form.isEdit }
         screen.tap("Save")
         screen.await("the save") { model.state.value.saved }

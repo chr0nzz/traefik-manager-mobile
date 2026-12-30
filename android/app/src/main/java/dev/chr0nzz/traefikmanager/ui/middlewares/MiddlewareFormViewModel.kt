@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.middlewares
 
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareChoice
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
 import dev.chr0nzz.traefikmanager.data.model.key
 import androidx.compose.foundation.text.input.TextFieldState
@@ -67,7 +68,8 @@ class MiddlewareFormViewModel @Inject constructor(
 
     val content = TextFieldState()
 
-    private var editKey: MiddlewareKey? = null
+    private var editText: String? = null
+    private var edited: MiddlewareKey? = null
     private var loadProblem: UiText? = null
     private val server = viewModelScope.async { routesRepository.server() }
 
@@ -94,23 +96,25 @@ class MiddlewareFormViewModel @Inject constructor(
         }
     }
 
-    fun load(key: MiddlewareKey) {
-        if (editKey == key) return
-        editKey = key
+    fun load(text: String) {
+        if (editText == text) return
+        editText = text
+        val choice = MiddlewareChoice.decode(text)
         loadProblem = null
         _state.update { it.copy(loading = true) }
         viewModelScope.launch {
             val existing = runCatching { routesRepository.loadOn(server.await()) }
                 .getOrNull()
                 ?.middlewares
-                ?.firstOrNull { it.key == key }
+                ?.let(choice::find)
             if (existing == null) {
-                val problem = UiText.of(R.string.middlewares_error_load_named, key.name)
+                val problem = UiText.of(R.string.middlewares_error_load_named, choice.name)
                 loadProblem = problem
                 refuse(problem)
                 _state.update { it.copy(loading = false) }
                 return@launch
             }
+            edited = existing.key
             val protocol = MiddlewareProtocol.from(existing.type.ifEmpty { "http" })
             content.setTextAndPlaceCursorAtEnd(existing.yaml.trimEnd())
             _state.update { current ->
@@ -257,8 +261,7 @@ class MiddlewareFormViewModel @Inject constructor(
 
     fun save() {
         if (_state.value.saving || _state.value.saved) return
-        val key = editKey
-        if (key != null && !_state.value.form.isEdit) {
+        if (editText != null && !_state.value.form.isEdit) {
             loadProblem?.let(::refuse)
             return
         }
@@ -272,7 +275,7 @@ class MiddlewareFormViewModel @Inject constructor(
         }
         _state.update { it.copy(saving = true, error = null, form = form) }
         viewModelScope.launch {
-            runCatching { middlewaresRepository.save(form, editKey, server.await()) }.fold(
+            runCatching { middlewaresRepository.save(form, edited, server.await()) }.fold(
                 onSuccess = { _state.update { it.copy(saving = false, saved = !it.closed) } },
                 onFailure = { refuse(UiText.failure(it, R.string.middlewares_error_save)) },
             )

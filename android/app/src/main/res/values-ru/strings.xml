@@ -2117,6 +2117,8 @@
     <string name="names_error_characters">Имя не может содержать @ / , : { или }</string>
     <string name="middlewares_error_no_name">Имя middleware обязательно.</string>
     <string name="middlewares_error_empty">Содержимое middleware не может быть пустым.</string>
+    <string name="middlewares_error_twin">Есть ещё один middleware с именем %1$s (%2$s). Сервер не может их различить, поэтому ничего не сделано. Сначала переименуйте один из них в его файле конфигурации.</string>
+    <string name="middlewares_error_taken">Middleware с именем %1$s уже существует</string>
     <string name="routes_error_no_name">Имя маршрута обязательно.</string>
     <string name="routes_error_no_service">Выберите сервис, на который указывает этот маршрут.</string>
     <string name="routes_error_backend_service">Выберите сервис для каждого бэкенда-сервиса.</string>

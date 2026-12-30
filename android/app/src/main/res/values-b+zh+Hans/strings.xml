@@ -1883,6 +1883,8 @@
     <string name="names_error_characters">名称不能包含 @ / , : { 或 }</string>
     <string name="middlewares_error_no_name">中间件名称为必填项。</string>
     <string name="middlewares_error_empty">中间件内容不能为空。</string>
+    <string name="middlewares_error_twin">还有另一个名为 %1$s 的中间件（%2$s）。服务器无法区分它们，因此未执行任何操作。请先在配置文件中重命名其中一个。</string>
+    <string name="middlewares_error_taken">名为 %1$s 的中间件已存在</string>
     <string name="routes_error_no_name">路由名称为必填项。</string>
     <string name="routes_error_no_service">选择此路由指向的服务。</string>
     <string name="routes_error_backend_service">为每个服务后端选择一个服务。</string>

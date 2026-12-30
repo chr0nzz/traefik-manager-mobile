@@ -37,27 +37,14 @@ fun List<Route>.copyOf(key: RouteKey): Route? = filter { it.inFile && it.key == 
 fun List<Route>.twinsOf(key: RouteKey): List<Route> =
     listOfNotNull(copyOf(key)) + filter { it.inFile && it.id == key.id && it.key != key }
 
-@Serializable
 data class MiddlewareKey(val type: String, val name: String, val configFile: String) {
-
     val used: String get() = "$type:$name"
-
-    fun encode(): String = Json.encodeToString(serializer(), this)
-
-    companion object {
-        fun decode(text: String?): MiddlewareKey? =
-            text?.let { runCatching { Json.decodeFromString(serializer(), it) }.getOrNull() }
-    }
 }
 
-val MiddlewareDef.key: MiddlewareKey get() = MiddlewareKey(type.ifEmpty { "http" }.lowercase(), name, configFile)
+val MiddlewareDef.key: MiddlewareKey
+    get() = MiddlewareKey(MiddlewareProtocol.from(type.ifEmpty { "http" }).wire, name, configFile)
 
 val MiddlewareDef.place: String
     get() = listOf(key.type.uppercase(), configFile).filter { it.isNotEmpty() }.joinToString(UiText.SEPARATOR)
 
 fun List<MiddlewareDef>.copyOf(key: MiddlewareKey): MiddlewareDef? = filter { it.key == key }.getOrNull(1)
-
-fun List<MiddlewareDef>.chosen(key: MiddlewareKey?): MiddlewareDef? {
-    if (key == null) return null
-    return firstOrNull { it.key == key } ?: filter { it.key.used == key.used }.singleOrNull()
-}

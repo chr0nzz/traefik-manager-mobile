@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager
 
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareChoice
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareDef
 import dev.chr0nzz.traefikmanager.data.model.Route
 import dev.chr0nzz.traefikmanager.data.model.RouteKey
@@ -126,7 +127,7 @@ class ServerRulesTest {
         assertNull(ServerRules.middlewareDeleteHits("1.17.3", b, listOf(a, b)))
         assertEquals(a, ServerRules.middlewareDeleteHits("1.17.2", b, listOf(a, b)))
         assertNull(ServerRules.middlewareDeleteHits("1.17.2", a, listOf(a, c)))
-        assertEquals(b, listOf(a, b, c).chosen(b.key))
+        assertEquals(b, MiddlewareChoice.of(b, listOf(a, b, c)).find(listOf(a, b, c)))
     }
 
     @Test

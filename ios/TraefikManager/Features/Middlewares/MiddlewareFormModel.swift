@@ -176,7 +176,9 @@ final class MiddlewareFormModel {
         defer { saving = false }
         do {
             try check()
-            if let edited { try await RoutesStore.fetch(service: service).middlewares.requireOne(edited) }
+            let all = try await RoutesStore.fetch(service: service).middlewares
+            if let edited { try all.requireOne(edited) }
+            try MiddlewareTwins.requireFree(form, edited: edited, in: all)
             let result = try await service.saveMiddleware(form)
             guard result.worked else {
                 refuse(result.message ?? result.error ?? String(localized: "Could not save the middleware"))

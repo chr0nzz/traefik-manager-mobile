@@ -1,7 +1,7 @@
 package dev.chr0nzz.traefikmanager
 
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareChoice
 import dev.chr0nzz.traefikmanager.data.model.RouteKey
 import dev.chr0nzz.traefikmanager.data.repo.DashboardRepository
 import dev.chr0nzz.traefikmanager.data.repo.MiddlewaresRepository
@@ -44,7 +44,7 @@ private fun RouteRawViewModel.open() = load(RouteKey("a.yml::web", "http", true,
 
 private fun RouteFormViewModel.open() = loadRoute(RouteKey("a.yml::web", "http", true, "a.yml"))
 
-private fun MiddlewareFormViewModel.open() = load(MiddlewareKey("http", "gzip", "a.yml"))
+private fun MiddlewareFormViewModel.open() = load(MiddlewareChoice("http", "gzip", "a.yml").encode())
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)

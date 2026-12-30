@@ -1979,6 +1979,8 @@
     <string name="names_error_characters">Et navn må ikke indeholde @ / , : { eller }</string>
     <string name="middlewares_error_no_name">Et middleware-navn er påkrævet.</string>
     <string name="middlewares_error_empty">Middleware-indholdet må ikke være tomt.</string>
+    <string name="middlewares_error_twin">Der findes en anden middleware med navnet %1$s (%2$s). Serveren kan ikke skelne dem fra hinanden, så intet blev udført. Omdøb først en af dem i dens konfigurationsfil.</string>
+    <string name="middlewares_error_taken">Der findes allerede en middleware med navnet %1$s</string>
     <string name="routes_error_no_name">Et rutenavn er påkrævet.</string>
     <string name="routes_error_no_service">Vælg den service, denne rute peger på.</string>
     <string name="routes_error_backend_service">Vælg en service for hver service-backend.</string>

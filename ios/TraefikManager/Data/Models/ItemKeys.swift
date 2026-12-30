@@ -50,7 +50,7 @@ struct MiddlewareKey: Hashable, Codable, Sendable, Identifiable {
 }
 
 extension MiddlewareDef {
-    var key: MiddlewareKey { MiddlewareKey(type: type.ifEmpty("http").lowercased(), name: name, configFile: configFile) }
+    var key: MiddlewareKey { MiddlewareKey(type: proto.rawValue, name: name, configFile: configFile) }
 
     var place: String { [key.type.uppercased(), configFile].filter { !$0.isEmpty }.joined(separator: " · ") }
 }
@@ -59,13 +59,36 @@ extension Array where Element == MiddlewareDef {
     func requireOne(_ key: MiddlewareKey) throws {
         let same = filter { $0.key == key }
         guard let first = same.first else { throw ServerRules.gone(key.name) }
-        if same.count > 1 { throw ServerRules.refusal(key.name, first) }
+        if same.count > 1 { throw MiddlewareTwins.refusal(first) }
     }
 
     func chosen(_ key: MiddlewareKey) -> MiddlewareDef? {
         if let exact = first(where: { $0.key == key }) { return exact }
         let near = filter { $0.key.used == key.used }
         return near.count == 1 ? near[0] : nil
+    }
+}
+
+enum MiddlewareTwins {
+    static func requireFree(_ form: MiddlewareForm, edited: MiddlewareKey?, in all: [MiddlewareDef]) throws {
+        let target = MiddlewareKey(type: blockType(form.yaml) ?? form.protocol.rawValue, name: form.name.trimmed, configFile: form.configFile)
+        let taken = target != edited && all.contains { other in
+            other.key != edited && other.key.used == target.used
+                && (other.configFile == target.configFile || other.configFile.isEmpty || target.configFile.isEmpty)
+        }
+        if taken { throw APIError.server(String(localized: "A middleware named \(target.name) already exists")) }
+    }
+
+    private static func blockType(_ yaml: String) -> String? {
+        let content = yaml.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .drop { $0.isEmpty || $0.hasPrefix("#") || $0 == "---" || $0.hasPrefix("--- #") }
+            .joined(separator: "\n")
+        return content.prefixMatch(of: #/(?:---[ \t]+)?\{?\s*["']?(http|tcp)["']?[ \t]*:/#).map { String($0.1) }
+    }
+
+    static func refusal(_ other: MiddlewareDef) -> APIError {
+        .server(String(localized: "Another middleware named \(other.name) exists (\(other.place)). The server cannot tell them apart, so nothing was done. Rename one of them in its config file first."))
     }
 }
 

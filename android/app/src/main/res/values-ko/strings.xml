@@ -1757,6 +1757,8 @@
     <string name="names_error_characters">이름에는 @ / , : { 또는 }를 사용할 수 없습니다</string>
     <string name="middlewares_error_no_name">미들웨어 이름은 필수입니다.</string>
     <string name="middlewares_error_empty">미들웨어 내용은 비워 둘 수 없습니다.</string>
+    <string name="middlewares_error_twin">이름이 %1$s인 다른 미들웨어가 있습니다(%2$s). 서버가 둘을 구분할 수 없어 아무 작업도 하지 않았습니다. 먼저 구성 파일에서 하나의 이름을 바꾸세요.</string>
+    <string name="middlewares_error_taken">%1$s 미들웨어가 이미 있습니다</string>
     <string name="routes_error_no_name">라우트 이름은 필수입니다.</string>
     <string name="routes_error_no_service">이 라우트가 가리킬 서비스를 선택하세요.</string>
     <string name="routes_error_backend_service">모든 서비스 백엔드에 서비스를 선택하세요.</string>

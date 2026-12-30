@@ -20212,6 +20212,94 @@
         }
       }
     },
+    "A middleware named %@ already exists": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A middleware named %@ already exists"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名为 %@ 的中间件已存在"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Middleware s názvem %@ již existuje"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der findes allerede en middleware med navnet %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Middleware namens %@ existiert bereits"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya existe un middleware llamado %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un middleware nommé %@ existe déjà"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un middleware nommé %@ existe déjà"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er bestaat al een middleware met de naam %@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já existe um middleware com o nome %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já existe um middleware chamado %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Middleware с именем %@ уже существует"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 미들웨어가 이미 있습니다"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "میان‌افزاری با نام %@ از قبل وجود دارد"
+          }
+        }
+      }
+    },
     "A name cannot contain @ / , : { or }": {
       "localizations": {
         "zh-Hans": {
@@ -28507,6 +28595,95 @@
           "stringUnit": {
             "state": "translated",
             "value": "فیلدهای انتخاب‌شده گواهی نیز ارسال شود"
+          }
+        }
+      }
+    },
+    "Another middleware named %@ exists (%@). The server cannot tell them apart, so nothing was done. Rename one of them in its config file first.": {
+      "comment": "The second placeholder is a protocol and a config file, such as TCP · routes.yml",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another middleware named %1$@ exists (%2$@). The server cannot tell them apart, so nothing was done. Rename one of them in its config file first."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还有另一个名为 %1$@ 的中间件（%2$@）。服务器无法区分它们，因此未执行任何操作。请先在配置文件中重命名其中一个。"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existuje další middleware s názvem %1$@ (%2$@). Server je nedokáže rozlišit, proto se nic nestalo. Nejprve jeden z nich přejmenujte v jeho konfiguračním souboru."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der findes en anden middleware med navnet %1$@ (%2$@). Serveren kan ikke skelne dem fra hinanden, så intet blev udført. Omdøb først en af dem i dens konfigurationsfil."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es gibt eine weitere Middleware namens %1$@ (%2$@). Der Server kann sie nicht unterscheiden, daher wurde nichts ausgeführt. Benenne zuerst eine davon in ihrer Konfigurationsdatei um."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existe otro middleware llamado %1$@ (%2$@). El servidor no puede distinguirlos, así que no se ha hecho nada. Cambia primero el nombre de uno de ellos en su archivo de configuración."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un autre middleware nommé %1$@ existe (%2$@). Le serveur ne peut pas les distinguer, rien n’a donc été fait. Renommez d’abord l’un d’eux dans son fichier de configuration."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un autre middleware nommé %1$@ existe (%2$@). Le serveur ne peut pas les distinguer, rien n’a donc été fait. Renommez d’abord l’un d’eux dans son fichier de configuration."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er is nog een middleware met de naam %1$@ (%2$@). De server kan ze niet uit elkaar houden, dus er is niets gedaan. Hernoem er eerst één in het configuratiebestand."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existe outro middleware com o nome %1$@ (%2$@). O servidor não consegue distingui-los, por isso nada foi feito. Mude primeiro o nome de um deles no respetivo ficheiro de configuração."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Existe outro middleware chamado %1$@ (%2$@). O servidor não consegue diferenciá-los, então nada foi feito. Renomeie primeiro um deles no arquivo de configuração."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Есть ещё один middleware с именем %1$@ (%2$@). Сервер не может их различить, поэтому ничего не сделано. Сначала переименуйте один из них в его файле конфигурации."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이름이 %1$@인 다른 미들웨어가 있습니다(%2$@). 서버가 둘을 구분할 수 없어 아무 작업도 하지 않았습니다. 먼저 구성 파일에서 하나의 이름을 바꾸세요."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "میان‌افزار دیگری با نام %1$@ وجود دارد (%2$@). سرور نمی‌تواند آن‌ها را از هم تشخیص دهد، بنابراین کاری انجام نشد. ابتدا نام یکی از آن‌ها را در فایل پیکربندی‌اش تغییر دهید."
           }
         }
       }

@@ -80,7 +80,7 @@ private struct DetailHost: View {
             Color.clear
                 .navigationTitle("root")
                 .navigationDestination(for: RouteKey.self) { RouteDetailView(routeKey: $0, message: .constant(nil)) }
-                .navigationDestination(for: MiddlewareKey.self) { MiddlewareDetailView(key: $0, usage: 0, message: .constant(nil)) }
+                .navigationDestination(for: MiddlewareKey.self) { MiddlewareDetailView(key: $0, usage: [:], message: .constant(nil)) }
         }
     }
 }
