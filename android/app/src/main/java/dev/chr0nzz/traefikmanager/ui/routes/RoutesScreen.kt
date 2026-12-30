@@ -111,12 +111,14 @@ fun RoutesScreen(
     }
     LaunchedEffect(saved) {
         val item = saved ?: return@LaunchedEffect
-        if (selectedText != null && viewModel.reload()) {
+        val before = selectedText
+        if (before != null && viewModel.reload()) {
             val found = item.route(viewModel.state.value.routes, selectedKey)
-            selectedText = found?.key?.encode()
+            val stayed = selectedText == before
+            if (stayed) selectedText = found?.key?.encode()
             if (found == null) {
                 viewModel.tellSaved(item)
-                if (navigator.canNavigateBack()) navigator.navigateBack()
+                if (stayed && navigator.canNavigateBack()) navigator.navigateBack()
             }
         }
         onSavedShown()

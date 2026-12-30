@@ -16,12 +16,15 @@ import dev.chr0nzz.traefikmanager.ui.routes.RoutesScreen
 import dev.chr0nzz.traefikmanager.ui.routes.RoutesViewModel
 import dev.chr0nzz.traefikmanager.ui.services.ServicesScreen
 import dev.chr0nzz.traefikmanager.ui.services.ServicesViewModel
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -171,6 +174,52 @@ class MovedItemTest {
         screen.await("the list") { screen.shows("gone saved") && screen.shows("other") && !screen.shows("Edit middleware") && !screen.shows("Select a middleware") }
     }
 
+    private fun ScreenHost.tapsAnotherWhileTheListLoads(another: String, item: SavedItem) {
+        val gate = CountDownLatch(1)
+        val asked = CountDownLatch(1)
+        manager.before = { request ->
+            if (request.path.orEmpty().substringBefore('?').endsWith("/routes")) {
+                asked.countDown()
+                gate.await(20, TimeUnit.SECONDS)
+            }
+            null
+        }
+        saved = item
+        await("the request for the list") { asked.count == 0L }
+        tap(another)
+        gate.countDown()
+        await("the end of the save") { saved == null }
+        settle(300)
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp")
+    fun `a route tapped while the list loads stays open`() {
+        for (after in listOf(FakeRoute("shop", "http"), FakeRoute("else", "udp"))) {
+            manager.before = null
+            manager.routes.clear()
+            manager.routes += listOf(FakeRoute("web", "http"), FakeRoute("other", "tcp"))
+            val screen = routes()
+            screen.openRoute()
+            manager.routes[0] = after
+            screen.tapsAnotherWhileTheListLoads("t-tcp-on", SavedItem("shop", "http", "a.yml"))
+            assertTrue("${after.name}: ${screen.texts()}", screen.shows("Disable other") && screen.shows("Edit route"))
+            assertEquals(after.name == "else", screen.shows("shop saved"))
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp")
+    fun `a middleware tapped while the list loads stays open`() {
+        manager.middlewares += listOf(FakeMiddleware("allow", "http"), FakeMiddleware("other", "tcp"))
+        val screen = middlewares()
+        screen.tap("allow")
+        screen.await("the page") { screen.shows("Edit middleware") }
+        manager.middlewares[0] = FakeMiddleware("deny", "http")
+        screen.tapsAnotherWhileTheListLoads("other", SavedItem("deny", "http", "a.yml"))
+        assertTrue("${screen.texts()}", screen.texts().count { it == "other" } > 1 && screen.texts().count { it == "deny" } == 1)
+    }
+
     @Volatile
     private var live = ""
 
@@ -219,6 +268,30 @@ class MovedItemTest {
         val screen = rename(service("api") + "," + service("shop", "docker"))
         screen.await("the list") { screen.shows("Service shop saved") && !screen.shows("Back to services") && screen.shows("api") }
         assertFalse(screen.shows("Edit service"))
+    }
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp")
+    fun `a service tapped while the save runs stays open`() {
+        val (screen, model) = openService(service("shop") + "," + service("other"))
+        live += "," + service("other")
+        model.refresh()
+        screen.await("both cards") { screen.shows("other") }
+        val answer = requireNotNull(manager.before)
+        val gate = CountDownLatch(1)
+        manager.before = { request ->
+            if (request.path.orEmpty().startsWith("/api/services")) gate.await(20, TimeUnit.SECONDS)
+            answer(request)
+        }
+        screen.tap("Edit service")
+        screen.await("the editor") { model.state.value.editing != null }
+        model.onDraftChange(model.state.value.editing!!.copy(name = "shop"))
+        model.save()
+        model.cancelEdit()
+        screen.tap("other")
+        gate.countDown()
+        screen.await("the new list") { screen.shows("shop") && model.state.value.moved == null }
+        assertTrue("${screen.texts()}", screen.texts().count { it == "other" } > 1 && screen.texts().count { it == "shop" } == 1)
     }
 
     @Test

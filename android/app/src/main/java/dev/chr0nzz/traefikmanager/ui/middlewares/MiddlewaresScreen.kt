@@ -122,13 +122,15 @@ fun MiddlewaresScreen(
     var pendingDelete by remember(state.server?.place) { mutableStateOf<MiddlewareDef?>(null) }
     LaunchedEffect(saved) {
         val item = saved ?: return@LaunchedEffect
-        if (selectedText != null && viewModel.reload()) {
+        val before = selectedText
+        if (before != null && viewModel.reload()) {
             val all = viewModel.state.value.middlewares
             val found = item.middleware(all)
-            selectedText = found?.let { MiddlewareChoice.of(it, all).encode() }
+            val stayed = selectedText == before
+            if (stayed) selectedText = found?.let { MiddlewareChoice.of(it, all).encode() }
             if (found == null) {
                 viewModel.tellSaved(item)
-                if (navigator.canNavigateBack()) navigator.navigateBack()
+                if (stayed && navigator.canNavigateBack()) navigator.navigateBack()
             }
         }
         onSavedShown()
