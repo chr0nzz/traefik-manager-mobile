@@ -205,7 +205,7 @@ class ServicesViewModel @Inject constructor(
             if (result.isSuccess && repository.isOn(server)) {
                 val name = result.getOrThrow()
                 load(initial = false) { rows ->
-                    ServiceMove(from, rows.singleOrNull { it.proto == ServiceProtocol.Http && it.shortName == name }?.key)
+                    ServiceMove(from, rows.singleOrNull { it.proto == ServiceProtocol.Http && it.provider == "file" && it.shortName == name }?.key)
                         .takeUnless { draft.adding || draft.originalName == name }
                 }
             }

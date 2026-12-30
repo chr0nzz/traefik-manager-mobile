@@ -174,7 +174,7 @@ class MovedItemTest {
     @Volatile
     private var live = ""
 
-    private fun service(name: String) = """{"name":"$name@file","provider":"file","status":"enabled","loadBalancer":{"servers":[{"url":"http://10.0.0.1:80"}]}}"""
+    private fun service(name: String, provider: String = "file") = """{"name":"$name@$provider","provider":"$provider","status":"enabled","loadBalancer":{"servers":[{"url":"http://10.0.0.1:80"}]}}"""
 
     private fun openService(answer: String): Pair<ScreenHost, ServicesViewModel> {
         live = service("api")
@@ -212,6 +212,13 @@ class MovedItemTest {
     fun `a renamed service Traefik does not know yet goes back to the list`() {
         val screen = rename(service("api"))
         screen.await("the list") { screen.shows("Service shop saved") && !screen.shows("Edit service") && screen.shows("api") && !screen.shows("Select a service") }
+    }
+
+    @Test
+    fun `a renamed service never opens one of another provider`() {
+        val screen = rename(service("api") + "," + service("shop", "docker"))
+        screen.await("the list") { screen.shows("Service shop saved") && !screen.shows("Back to services") && screen.shows("api") }
+        assertFalse(screen.shows("Edit service"))
     }
 
     @Test
