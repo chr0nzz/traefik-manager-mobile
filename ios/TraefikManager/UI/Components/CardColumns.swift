@@ -1,5 +1,11 @@
 import SwiftUI
 
+extension View {
+    func opensPage(_ open: @escaping () -> Void) -> some View {
+        accessibilityAddTraits(.isButton).accessibilityAction(.default, open)
+    }
+}
+
 /// Narrowest a list card gets before the screen drops a column. The unfolded iPhone Duo has
 /// about 590pt beside the sidebar, which fits two at roughly the width of the Dashboard's tiles.
 private let minCardWidth: CGFloat = 270
@@ -31,6 +37,22 @@ extension View {
 /// Cards laid out `columns` to a row inside an existing `List`, so search, pull to refresh and
 /// header rows keep working. Cards in a row share the tallest card's height.
 ///
+struct Listed<Item>: Identifiable {
+    let id: String
+    let item: Item
+}
+
+extension Array {
+    func listed(by key: (Element) -> String) -> [Listed<Element>] {
+        var seen: [String: Int] = [:]
+        return map { item in
+            let base = key(item)
+            seen[base, default: 0] += 1
+            return Listed(id: "\(seen[base] ?? 1)|\(base)", item: item)
+        }
+    }
+}
+
 /// Rows hold several tappable cards, so cells need their own buttons with `.buttonStyle(.plain)`.
 /// A `NavigationLink` in a cell fires for every card in the row when the row is tapped.
 /// Per-card actions belong in a context menu rather than swipe actions, which would act on the whole row.

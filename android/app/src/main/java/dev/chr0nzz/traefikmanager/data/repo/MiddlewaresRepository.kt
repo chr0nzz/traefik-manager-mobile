@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.data.repo
 
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareTwins
 import dev.chr0nzz.traefikmanager.data.model.fail
 import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
@@ -10,6 +12,7 @@ import dev.chr0nzz.traefikmanager.data.model.MiddlewareFormEncoder
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareTemplate
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareUsage
 import dev.chr0nzz.traefikmanager.data.model.TemplateBody
+import dev.chr0nzz.traefikmanager.data.model.key
 import javax.inject.Inject
 import javax.inject.Singleton
 import okhttp3.FormBody
@@ -25,8 +28,9 @@ class MiddlewaresRepository @Inject constructor(
         MiddlewareUsage.liveUsers(apiProvider.ready().api.middlewares())
     }.getOrDefault(emptyMap())
 
-    suspend fun save(form: MiddlewareForm) {
+    suspend fun save(form: MiddlewareForm, edited: MiddlewareKey?) {
         val ready = apiProvider.ready()
+        MiddlewareTwins.requireFree(form, edited, routesRepository.middlewaresOn(ready))
         val builder = FormBody.Builder()
         MiddlewareFormEncoder.fields(form, ready.agentId).forEach { (key, value) ->
             builder.add(key, value)
@@ -36,15 +40,21 @@ class MiddlewaresRepository @Inject constructor(
         routesRepository.notifyChangedExternally()
     }
 
-    suspend fun delete(name: String, configFile: String, force: Boolean = false) {
+    suspend fun delete(chosen: MiddlewareKey, force: Boolean = false) {
         val ready = apiProvider.ready()
+        val named = routesRepository.middlewaresOn(ready).filter { it.name == chosen.name }
+        if (named.size > 1 || named.any { it.key != chosen }) {
+            val host = if (ready.agentId == null) ready.api else apiProvider.apiFor(null)
+            MiddlewareTwins.requireOne(chosen, runCatching { host.managerVersion().version }.getOrNull(), named)
+        }
         val body = FormBody.Builder()
-            .add("configFile", configFile)
+            .add("configFile", chosen.configFile)
+            .add("mwProtocol", chosen.type)
             .add("agent_id", ready.agentId.orEmpty())
             .apply { if (force) add("force", "true") }
             .build()
         val result = try {
-            ready.api.deleteMiddleware(name, body)
+            ready.api.deleteMiddleware(chosen.name, body)
         } catch (exception: HttpException) {
             throw InUse.from(exception, R.string.middlewares_error_delete)
         }

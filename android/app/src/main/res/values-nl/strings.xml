@@ -1979,6 +1979,8 @@
     <string name="names_error_characters">Een naam mag geen @ / , : { of } bevatten</string>
     <string name="middlewares_error_no_name">Een middlewarenaam is verplicht.</string>
     <string name="middlewares_error_empty">De inhoud van de middleware mag niet leeg zijn.</string>
+    <string name="middlewares_error_twin">Er is nog een middleware met de naam %1$s (%2$s). De server kan ze niet uit elkaar houden, dus er is niets gedaan. Hernoem er eerst één in het configuratiebestand.</string>
+    <string name="middlewares_error_taken">Er bestaat al een middleware met de naam %1$s</string>
     <string name="routes_error_no_name">Een routenaam is verplicht.</string>
     <string name="routes_error_no_service">Kies de service waar deze route naar verwijst.</string>
     <string name="routes_error_backend_service">Kies een service voor elke servicebackend.</string>

@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.data.repo
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.failHttp
 import androidx.annotation.StringRes
 import dev.chr0nzz.traefikmanager.data.model.fail
@@ -123,6 +124,9 @@ class RoutesRepository @Inject constructor(
         }
         return snapshot
     }
+
+    suspend fun middlewaresOn(server: ApiState.Ready): List<MiddlewareDef> =
+        (server.agentId?.let { server.api.agentRoutes(it) } ?: server.api.routes()).middlewares
 
     private suspend fun <T> reporting(@StringRes what: Int, call: suspend () -> T): T = try {
         call()

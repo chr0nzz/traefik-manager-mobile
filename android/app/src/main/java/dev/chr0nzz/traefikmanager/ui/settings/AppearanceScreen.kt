@@ -27,7 +27,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -41,9 +40,11 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chr0nzz.traefikmanager.data.store.ThemeMode
 import dev.chr0nzz.traefikmanager.ui.components.CardDivider
+import dev.chr0nzz.traefikmanager.ui.components.RowSwitch
 import dev.chr0nzz.traefikmanager.ui.components.SectionLabel
 import dev.chr0nzz.traefikmanager.ui.components.TmCard
 import dev.chr0nzz.traefikmanager.ui.components.TopBarTitle
+import dev.chr0nzz.traefikmanager.ui.components.switchRow
 import dev.chr0nzz.traefikmanager.ui.theme.LocalTmPalette
 import dev.chr0nzz.traefikmanager.ui.theme.TmSpacing
 import androidx.compose.foundation.layout.size
@@ -205,7 +206,12 @@ fun AppearanceScreen(
             item { SectionLabel(stringResource(R.string.appearance_navigation), modifier = Modifier.padding(top = TmSpacing.sm)) }
             item {
                 TmCard {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .switchRow(preferences.hideNavBar, onChange = viewModel::setHideNavBar),
+                    ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.appearance_hide_nav),
@@ -218,10 +224,7 @@ fun AppearanceScreen(
                                 color = palette.muted,
                             )
                         }
-                        Switch(
-                            checked = preferences.hideNavBar,
-                            onCheckedChange = viewModel::setHideNavBar,
-                        )
+                        RowSwitch(preferences.hideNavBar)
                     }
                     CardDivider(modifier = Modifier.padding(vertical = TmSpacing.sm))
                     Row(
@@ -384,6 +387,7 @@ private fun ToggleRow(
         horizontalArrangement = Arrangement.spacedBy(TmSpacing.md),
         modifier = Modifier
             .fillMaxWidth()
+            .switchRow(checked, enabled, onCheckedChange)
             .padding(vertical = TmSpacing.xs),
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -394,6 +398,6 @@ private fun ToggleRow(
             )
             Text(text = subtitle, style = MaterialTheme.typography.labelSmall, color = palette.muted)
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+        RowSwitch(checked, enabled)
     }
 }

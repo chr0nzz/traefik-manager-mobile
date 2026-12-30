@@ -79,6 +79,67 @@ enum MiddlewareProtocol: String, CaseIterable, Identifiable, Sendable {
 extension MiddlewareDef {
     var proto: MiddlewareProtocol { MiddlewareProtocol(wire: type) }
     var kind: String { MiddlewareTemplates.kind(of: yaml) }
+    var key: MiddlewareKey { MiddlewareKey(type: proto.rawValue, name: name, configFile: configFile) }
+}
+
+struct MiddlewareKey: Hashable, Codable, Sendable, Identifiable {
+    var type: String
+    var name: String
+    var configFile: String
+
+    var id: String { "\(type)|\(configFile)|\(name)" }
+    var used: String { "\(type):\(name)" }
+}
+
+extension Array where Element == MiddlewareDef {
+    func chosen(_ key: MiddlewareKey) -> MiddlewareDef? {
+        if let exact = first(where: { $0.key == key }) { return exact }
+        let near = filter { $0.key.used == key.used }
+        return near.count == 1 ? near[0] : nil
+    }
+}
+
+enum MiddlewareTwins {
+    static func requireOne(_ key: MiddlewareKey, deletedBy version: String?, in all: [MiddlewareDef]) throws {
+        if let other = twin(of: key, in: all) ?? (tellsTypesApart(version) ? nil : all.first(where: { other in
+            other.name == key.name && other.key != key && (key.configFile.isEmpty || other.configFile == key.configFile)
+        })) {
+            throw refusal(other)
+        }
+    }
+
+    static func requireFree(_ form: MiddlewareForm, edited: MiddlewareKey?, in all: [MiddlewareDef]) throws {
+        if let edited, let other = twin(of: edited, in: all) { throw refusal(other) }
+        let target = MiddlewareKey(type: blockType(form.yaml) ?? form.protocol.rawValue, name: form.name.trimmed, configFile: form.configFile)
+        let taken = target != edited && all.contains { other in
+            other.key != edited && other.key.used == target.used
+                && (other.configFile == target.configFile || other.configFile.isEmpty || target.configFile.isEmpty)
+        }
+        if taken { throw APIError.server(String(localized: "A middleware named \(target.name) already exists")) }
+    }
+
+    private static func blockType(_ yaml: String) -> String? {
+        let content = yaml.components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .drop { $0.isEmpty || $0.hasPrefix("#") || $0 == "---" || $0.hasPrefix("--- #") }
+            .joined(separator: "\n")
+        return content.prefixMatch(of: #/(?:---[ \t]+)?\{?\s*["']?(http|tcp)["']?[ \t]*:/#).map { String($0.1) }
+    }
+
+    private static func twin(of key: MiddlewareKey, in all: [MiddlewareDef]) -> MiddlewareDef? {
+        all.filter { $0.key == key }.dropFirst().first
+    }
+
+    private static func tellsTypesApart(_ version: String?) -> Bool {
+        guard let version, let match = version.trimmed.wholeMatch(of: #/v?(\d+)\.(\d+)\.(\d+)(?:[-+].*)?/#),
+              let major = Int(match.1), let minor = Int(match.2), let patch = Int(match.3) else { return false }
+        return ![major, minor, patch].lexicographicallyPrecedes([1, 17, 3])
+    }
+
+    private static func refusal(_ other: MiddlewareDef) -> APIError {
+        let place = [other.proto.rawValue.uppercased(), other.configFile].filter { !$0.isEmpty }.joined(separator: " · ")
+        return .server(String(localized: "Another middleware named \(other.name) exists (\(place)). The server cannot tell them apart, so nothing was done. Rename one of them in its config file first."))
+    }
 }
 
 /// The add/edit middleware form. Port of `MiddlewareForm`.
@@ -118,18 +179,18 @@ enum MiddlewareUsage {
     static func counts(routes: [Route], middlewares: [MiddlewareDef]) -> [String: Int] {
         var referenced: [String: Int] = [:]
         for route in routes {
-            for name in Set((route.middlewareNames + route.entrypointMiddlewares).map(RouteDetailView.shortName)) {
+            for name in Set((route.middlewareNames + route.entrypointMiddlewares).map { "\(route.protocol.lowercased()):\(RouteDetailView.shortName($0))" }) {
                 referenced[name, default: 0] += 1
             }
         }
         let chainMembers = middlewares.flatMap { middleware in
-            chainRefs(middleware.yaml).map { (RouteDetailView.shortName($0), middleware.name) }
+            chainRefs(middleware.yaml).map { ("\(middleware.key.type):\(RouteDetailView.shortName($0))", middleware.key.used) }
         }
         for (member, owner) in chainMembers {
             let ownerUses = referenced[owner] ?? 0
             if ownerUses > 0 { referenced[member, default: 0] += ownerUses }
         }
-        return Dictionary(uniqueKeysWithValues: middlewares.map { ($0.name, referenced[$0.name] ?? 0) })
+        return Dictionary(middlewares.map { ($0.key.used, referenced[$0.key.used] ?? 0) }, uniquingKeysWith: { first, _ in first })
     }
 
     /// Routers from other providers that use a file middleware, keyed `proto:name`.
@@ -151,7 +212,7 @@ enum MiddlewareUsage {
             let users = (live["\(middleware.proto.rawValue):\(RouteDetailView.shortName(middleware.name))"] ?? [])
                 .filter { !known.contains($0) }
                 .sorted()
-            if !users.isEmpty { out[middleware.name] = users }
+            if !users.isEmpty { out[middleware.key.used] = users }
         }
         return out
     }

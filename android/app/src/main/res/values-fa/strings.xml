@@ -2020,6 +2020,8 @@
     <string name="names_error_characters">نام نمی‌تواند شامل @ / , : { یا } باشد</string>
     <string name="middlewares_error_no_name">نام میان‌افزار الزامی است.</string>
     <string name="middlewares_error_empty">محتوای میان‌افزار نمی‌تواند خالی باشد.</string>
+    <string name="middlewares_error_twin">میان‌افزار دیگری با نام %1$s وجود دارد (%2$s). سرور نمی‌تواند آن‌ها را از هم تشخیص دهد، بنابراین کاری انجام نشد. ابتدا نام یکی از آن‌ها را در فایل پیکربندی‌اش تغییر دهید.</string>
+    <string name="middlewares_error_taken">میان‌افزاری با نام %1$s از قبل وجود دارد</string>
     <string name="routes_error_no_name">نام مسیر الزامی است.</string>
     <string name="routes_error_no_service">سرویسی را که این مسیر به آن اشاره می‌کند انتخاب کنید.</string>
     <string name="routes_error_backend_service">برای هر بک‌اند سرویس، یک سرویس انتخاب کنید.</string>

@@ -4,21 +4,30 @@ import SwiftUI
 struct MiddlewareDetailView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
-    let name: String
-    let usage: Int
-    var externalUsers: [String] = []
+    let key: MiddlewareKey
+    let usage: [String: Int]
+    var externalUsers: [String: [String]] = [:]
     @Binding var message: String?
 
+    @State private var alone: Bool?
     @State private var editing = false
     @State private var confirmDelete = false
     @State private var blocked: (message: String, routers: [String], external: [String])?
 
-    private var middleware: MiddlewareDef? { app.routes.snapshot?.middlewares.first { $0.name == name } }
-    private var liveMiddleware: MiddlewareDef? { app.routes.liveMiddlewares?.first { $0.name == name } }
+    private var middleware: MiddlewareDef? { shown(app.routes.snapshot?.middlewares) }
+    private var liveMiddleware: MiddlewareDef? { shown(app.routes.liveMiddlewares) }
+
+    private func shown(_ all: [MiddlewareDef]?) -> MiddlewareDef? {
+        guard let all else { return nil }
+        if let chosen = all.chosen(key) { return chosen }
+        let named = all.filter { $0.name == key.name }
+        return alone == true && named.count == 1 ? named[0] : nil
+    }
 
     var body: some View {
         if let middleware {
             content(liveMiddleware ?? middleware)
+                .onAppear { if alone == nil { alone = app.routes.snapshot?.middlewares.filter { $0.name == key.name }.count == 1 } }
         } else {
             ContentUnavailableView(
                 "Select a middleware",
@@ -29,7 +38,9 @@ struct MiddlewareDetailView: View {
     }
 
     private func content(_ middleware: MiddlewareDef) -> some View {
-        ScrollView {
+        let usage = usage[middleware.key.used] ?? 0
+        let externalUsers = externalUsers[middleware.key.used] ?? []
+        return ScrollView {
             VStack(alignment: .leading, spacing: Spacing.md) {
                 HStack(spacing: Spacing.sm) {
                     Image(systemName: MiddlewareTemplates.icon(for: middleware.kind))
@@ -105,7 +116,7 @@ struct MiddlewareDetailView: View {
         }
         .shellSheet(isPresented: $editing) {
             NavigationStack {
-                MiddlewareFormView(name: middleware.name) { message = String(localized: "\($0) saved", locale: NumberFormat.locale) }
+                MiddlewareFormView(key: middleware.key) { message = String(localized: "\($0) saved", locale: NumberFormat.locale) }
             }
         }
         .confirmationDialog(String(localized: "Delete \(middleware.name)?", locale: NumberFormat.locale), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -127,7 +138,7 @@ struct MiddlewareDetailView: View {
         guard let service = app.service else { return }
         Task {
             do {
-                let result = try await service.deleteMiddleware(middleware.name, configFile: middleware.configFile, force: force)
+                let result = try await RoutesStore.delete(middleware.key, force: force, service: service)
                 guard result.worked else {
                     message = result.message ?? result.error ?? String(localized: "Could not delete the middleware")
                     return
