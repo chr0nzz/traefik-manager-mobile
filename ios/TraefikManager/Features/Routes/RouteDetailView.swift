@@ -23,6 +23,7 @@ struct RouteDetailView: View {
     @State private var ping: PingState?
     @State private var confirmDelete = false
     @State private var working = false
+    @State private var leaving = false
 
     private var route: Route? { fixedRoute ?? app.routes.routes.chosen(routeKey) }
 
@@ -32,6 +33,7 @@ struct RouteDetailView: View {
             showRaw = false
             editing = false
         }
+        .toast($message, leaving: leaving)
     }
 
     @ViewBuilder
@@ -354,6 +356,7 @@ struct RouteDetailView: View {
         Task {
             do {
                 let freed = try await app.routes.delete(route, service: service)
+                leaving = true
                 message = String(localized: "\(route.name) deleted", locale: NumberFormat.locale)
                 dismiss()
                 await app.refreshRoutes()

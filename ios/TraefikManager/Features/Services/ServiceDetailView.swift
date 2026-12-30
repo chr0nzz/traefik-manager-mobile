@@ -9,6 +9,7 @@ struct ServiceDetailView: View {
 
     @State private var editing: ServiceDraft?
     @State private var confirmDelete = false
+    @State private var leaving = false
     @State private var blocked: (message: String, routers: [String], parents: [String])?
 
     private var row: ServiceRow? { app.services.rows.first { $0.key == key || $0.shortName == key } }
@@ -19,6 +20,7 @@ struct ServiceDetailView: View {
             editing = nil
             blocked = nil
         }
+        .toast($message, leaving: leaving)
     }
 
     @ViewBuilder
@@ -165,6 +167,7 @@ struct ServiceDetailView: View {
         Task {
             do {
                 try await app.services.delete(row.shortName, force: force, service: service)
+                leaving = true
                 message = String(localized: "Service \(row.shortName) deleted", locale: NumberFormat.locale)
                 dismiss()
                 await app.refreshServices()

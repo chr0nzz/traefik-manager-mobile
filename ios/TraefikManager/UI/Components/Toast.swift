@@ -3,10 +3,12 @@ import SwiftUI
 /// Brief bottom message, the iOS stand-in for Android's snackbar.
 struct ToastModifier: ViewModifier {
     @Binding var message: String?
+    var leaving = false
+    @State private var onScreen = true
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottom) {
-            if let message {
+            if let message, onScreen, !leaving {
                 Text(message)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.white)
@@ -25,11 +27,13 @@ struct ToastModifier: ViewModifier {
             }
         }
         .animation(.spring(duration: 0.3), value: message)
+        .onAppear { onScreen = true }
+        .onDisappear { onScreen = false }
     }
 }
 
 extension View {
-    func toast(_ message: Binding<String?>) -> some View {
-        modifier(ToastModifier(message: message))
+    func toast(_ message: Binding<String?>, leaving: Bool = false) -> some View {
+        modifier(ToastModifier(message: message, leaving: leaving))
     }
 }

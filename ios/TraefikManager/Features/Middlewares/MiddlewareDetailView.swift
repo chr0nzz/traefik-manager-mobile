@@ -12,6 +12,7 @@ struct MiddlewareDetailView: View {
     @State private var alone: Bool?
     @State private var editing = false
     @State private var confirmDelete = false
+    @State private var leaving = false
     @State private var blocked: (message: String, routers: [String], external: [String])?
 
     private var middleware: MiddlewareDef? { shown(app.routes.snapshot?.middlewares) }
@@ -30,6 +31,7 @@ struct MiddlewareDetailView: View {
             editing = false
             blocked = nil
         }
+        .toast($message, leaving: leaving)
     }
 
     @ViewBuilder
@@ -152,6 +154,7 @@ struct MiddlewareDetailView: View {
                     message = result.message ?? result.error ?? String(localized: "Could not delete the middleware")
                     return
                 }
+                leaving = true
                 message = String(localized: "\(middleware.name) deleted", locale: NumberFormat.locale)
                 dismiss()
                 app.routes.noteExternalChange()
