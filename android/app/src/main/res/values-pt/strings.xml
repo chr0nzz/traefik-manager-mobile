@@ -1556,6 +1556,7 @@
     <string name="routes_enabled_named">%1$s ativada</string>
     <string name="routes_error_toggle">Não foi possível alterar o estado da rota</string>
     <string name="routes_deleted_named">%1$s eliminado</string>
+    <string name="routes_saved_named">%1$s guardado</string>
     <string name="routes_error_delete">Não foi possível eliminar a rota</string>
     <string name="common_error_unknown">erro desconhecido</string>
     <string name="routes_error_unreadable">O servidor enviou uma rota que a aplicação não conseguiu ler: %1$s</string>

@@ -240,7 +240,7 @@ private fun RouteMapEditSheet(route: RouteKey, visit: Int, onClose: () -> Unit) 
         RouteFormScreen(
             route = route,
             onClose = onClose,
-            onSaved = onClose,
+            onSaved = { onClose() },
             viewModel = hiltViewModel(key = "route-map-edit-$visit"),
         )
     }

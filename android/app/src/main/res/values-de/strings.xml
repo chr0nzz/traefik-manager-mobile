@@ -1460,6 +1460,7 @@
     <string name="routes_enabled_named">%1$s aktiviert</string>
     <string name="routes_error_toggle">Route konnte nicht umgeschaltet werden</string>
     <string name="routes_deleted_named">%1$s gelöscht</string>
+    <string name="routes_saved_named">%1$s gespeichert</string>
     <string name="routes_error_delete">Route konnte nicht gelöscht werden</string>
     <string name="common_error_unknown">unbekannter Fehler</string>
     <string name="routes_error_unreadable">Die App konnte eine vom Server gesendete Route nicht lesen: %1$s</string>

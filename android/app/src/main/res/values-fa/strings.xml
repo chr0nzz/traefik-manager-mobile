@@ -1504,6 +1504,7 @@
     <string name="routes_enabled_named">%1$s فعال شد</string>
     <string name="routes_error_toggle">تغییر وضعیت مسیر ممکن نشد</string>
     <string name="routes_deleted_named">%1$s حذف شد</string>
+    <string name="routes_saved_named">%1$s ذخیره شد</string>
     <string name="routes_error_delete">حذف مسیر ممکن نشد</string>
     <string name="common_error_unknown">خطای ناشناخته</string>
     <string name="routes_error_unreadable">سرور مسیری فرستاد که برنامه نتوانست آن را بخواند: %1$s</string>

@@ -41,6 +41,8 @@ data class BlockedDelete(
     val row: ServiceRow,
 )
 
+data class ServiceMove(val from: String, val to: String?)
+
 data class ServicesUiState(
     val server: ApiState.Ready? = null,
     val loading: Boolean = true,
@@ -62,6 +64,7 @@ data class ServicesUiState(
     val pendingDelete: ServiceRow? = null,
     val blockedDelete: BlockedDelete? = null,
     val message: UiText? = null,
+    val moved: ServiceMove? = null,
 ) {
     val protocols: List<ServiceProtocol>
         get() = ServiceProtocol.entries.filter { proto -> services.any { it.proto == proto } }
@@ -106,6 +109,7 @@ class ServicesViewModel @Inject constructor(
     val queryState = TextFieldState()
 
     private var editors = 0
+    private var editedKey = ""
     private var visits = 0
 
     init {
@@ -138,6 +142,7 @@ class ServicesViewModel @Inject constructor(
         if (!_state.value.authorable) return
         val definition = _state.value.raw[row.shortName] ?: return
         val editor = ++editors
+        editedKey = row.key
         _state.update {
             it.copy(editing = ServiceDraft.of(row.name, definition), editor = editor, editError = null, editRefusals = 0)
         }
@@ -159,6 +164,8 @@ class ServicesViewModel @Inject constructor(
 
     fun consumeMessage() = _state.update { it.copy(message = null) }
 
+    fun consumeMove() = _state.update { it.copy(moved = null) }
+
     fun save() {
         val server = _state.value.server ?: return
         if (_state.value.busy) return
@@ -170,6 +177,7 @@ class ServicesViewModel @Inject constructor(
         }
         val editor = _state.value.editor
         val visit = visits
+        val from = editedKey
         _state.update { it.copy(busy = true, editError = null) }
         viewModelScope.launch {
             val result = runCatching { repository.save(draft.payload(), server) }
@@ -194,7 +202,13 @@ class ServicesViewModel @Inject constructor(
                     },
                 )
             }
-            if (result.isSuccess && repository.isOn(server)) load(initial = false)
+            if (result.isSuccess && repository.isOn(server)) {
+                val name = result.getOrThrow()
+                load(initial = false) { rows ->
+                    ServiceMove(from, rows.singleOrNull { it.proto == ServiceProtocol.Http && it.shortName == name }?.key)
+                        .takeUnless { draft.adding || draft.originalName == name }
+                }
+            }
         }
     }
 
@@ -205,7 +219,7 @@ class ServicesViewModel @Inject constructor(
         viewModelScope.launch {
             runCatching { repository.delete(row.shortName, server, force) }.fold(
                 onSuccess = {
-                    _state.update { it.copy(busy = false, message = UiText.of(R.string.services_deleted, row.shortName)) }
+                    _state.update { it.copy(busy = false, message = UiText.of(R.string.services_deleted, row.shortName), moved = ServiceMove(row.key, null)) }
                     load(initial = false)
                 },
                 onFailure = { throwable ->
@@ -291,7 +305,7 @@ class ServicesViewModel @Inject constructor(
         }
     }
 
-    private fun load(initial: Boolean) {
+    private fun load(initial: Boolean, move: (List<ServiceRow>) -> ServiceMove? = { null }) {
         _state.update { it.copy(loading = initial, refreshing = !initial, error = null) }
         viewModelScope.launch {
             val server = repository.server()
@@ -299,12 +313,14 @@ class ServicesViewModel @Inject constructor(
             if (!repository.isOn(server)) return@launch
             result.fold(
                 onSuccess = { envelope ->
+                    val rows = ServiceRows.from(envelope)
                     _state.update {
                         it.copy(
+                            moved = move(rows) ?: it.moved,
                             server = server,
                             loading = false,
                             refreshing = false,
-                            services = ServiceRows.from(envelope),
+                            services = rows,
                             raw = rawByName(envelope),
                             authorable = true,
                             reachable = envelope.reachable,

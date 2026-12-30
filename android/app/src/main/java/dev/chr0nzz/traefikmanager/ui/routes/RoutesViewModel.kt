@@ -2,6 +2,7 @@ package dev.chr0nzz.traefikmanager.ui.routes
 
 import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.RouteKey
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
 import dev.chr0nzz.traefikmanager.data.model.key
 import dev.chr0nzz.traefikmanager.data.model.twinsOf
 import dev.chr0nzz.traefikmanager.data.model.LocalizedException
@@ -23,6 +24,7 @@ import dev.chr0nzz.traefikmanager.data.repo.RouteHealthRepository
 import dev.chr0nzz.traefikmanager.data.repo.RoutesRepository
 import dev.chr0nzz.traefikmanager.data.repo.ServicesRepository
 import javax.inject.Inject
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -141,6 +143,10 @@ class RoutesViewModel @Inject constructor(
     }
 
     fun refresh() = load(initial = false)
+
+    suspend fun reload(): Boolean = viewModelScope.async { fetch() }.await()
+
+    fun tellSaved(item: SavedItem) = _state.update { it.copy(message = UiText.of(R.string.routes_saved_named, item.name)) }
 
     fun onQueryChange(value: String) = _state.update { it.copy(query = value) }
 
@@ -329,36 +335,39 @@ class RoutesViewModel @Inject constructor(
 
     private fun load(initial: Boolean) {
         _state.update { it.copy(loading = initial && it.routes.isEmpty(), refreshing = !initial, error = null) }
-        viewModelScope.launch {
-            val server = repository.server()
-            _state.update { it.on(server) }
-            val result = runCatching { repository.loadOn(server) }
-            if (!repository.isOn(server)) return@launch
-            result.fold(
-                onSuccess = { snapshot ->
-                    loadHealth(server)
-                    loadServices(server)
-                    _state.update {
-                        it.copy(
-                            server = server,
-                            loading = false,
-                            refreshing = false,
-                            routes = snapshot.routes,
-                            configErrors = snapshot.configErrors,
-                            error = null,
-                        )
-                    }
-                },
-                onFailure = { throwable ->
-                    _state.update {
-                        it.copy(
-                            loading = false,
-                            refreshing = false,
-                            error = describeLoadFailure(throwable),
-                        )
-                    }
-                },
-            )
-        }
+        viewModelScope.launch { fetch() }
+    }
+
+    private suspend fun fetch(): Boolean {
+        val server = repository.server()
+        _state.update { it.on(server) }
+        val result = runCatching { repository.loadOn(server) }
+        if (!repository.isOn(server)) return false
+        result.fold(
+            onSuccess = { snapshot ->
+                loadHealth(server)
+                loadServices(server)
+                _state.update {
+                    it.copy(
+                        server = server,
+                        loading = false,
+                        refreshing = false,
+                        routes = snapshot.routes,
+                        configErrors = snapshot.configErrors,
+                        error = null,
+                    )
+                }
+            },
+            onFailure = { throwable ->
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        refreshing = false,
+                        error = describeLoadFailure(throwable),
+                    )
+                }
+            },
+        )
+        return result.isSuccess
     }
 }

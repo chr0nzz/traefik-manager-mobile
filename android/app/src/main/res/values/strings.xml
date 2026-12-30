@@ -1375,6 +1375,7 @@
     <string name="routes_error_toggle">Could not toggle the route</string>
     <!-- %1$s is the name of the route or middleware that was deleted -->
     <string name="routes_deleted_named">%1$s deleted</string>
+    <string name="routes_saved_named">%1$s saved</string>
     <string name="routes_error_delete">Could not delete the route</string>
     <!-- Lowercase -->
     <string name="common_error_unknown">unknown error</string>

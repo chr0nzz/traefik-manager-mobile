@@ -1597,6 +1597,7 @@
     <string name="routes_enabled_named">Маршрут %1$s включён</string>
     <string name="routes_error_toggle">Не удалось переключить маршрут</string>
     <string name="routes_deleted_named">Удалено: %1$s</string>
+    <string name="routes_saved_named">%1$s сохранено</string>
     <string name="routes_error_delete">Не удалось удалить маршрут</string>
     <string name="common_error_unknown">неизвестная ошибка</string>
     <string name="routes_error_unreadable">Сервер прислал маршрут, который приложение не может прочитать: %1$s</string>

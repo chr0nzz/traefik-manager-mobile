@@ -77,6 +77,8 @@ fun ServiceDetailPane(
             icon = Icons.Outlined.TouchApp,
             headline = stringResource(R.string.services_select),
             body = stringResource(R.string.services_select_body),
+            actionLabel = stringResource(R.string.services_back).takeIf { showBack },
+            onAction = onBack,
             modifier = modifier
                 .fillMaxSize()
                 .padding(contentPadding)

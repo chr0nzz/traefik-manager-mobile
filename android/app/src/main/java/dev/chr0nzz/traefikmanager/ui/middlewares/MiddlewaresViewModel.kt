@@ -1,6 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.middlewares
 
 import dev.chr0nzz.traefikmanager.data.api.ApiState
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
 import dev.chr0nzz.traefikmanager.data.model.key
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,6 +14,7 @@ import dev.chr0nzz.traefikmanager.data.repo.MiddlewaresRepository
 import dev.chr0nzz.traefikmanager.data.repo.RoutesRepository
 import javax.inject.Inject
 import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -84,6 +86,10 @@ class MiddlewaresViewModel @Inject constructor(
 
     fun refresh() = load(initial = false)
 
+    suspend fun reload(): Boolean = viewModelScope.async { fetch() }.await()
+
+    fun tellSaved(item: SavedItem) = _state.update { it.copy(message = UiText.of(R.string.routes_saved_named, item.name)) }
+
     fun onQueryChange(value: String) = _state.update { it.copy(query = value) }
 
     fun onFilterChange(value: MiddlewareFilter) = _state.update { it.copy(filter = value) }
@@ -136,41 +142,44 @@ class MiddlewaresViewModel @Inject constructor(
         _state.update {
             it.copy(loading = initial && it.middlewares.isEmpty(), refreshing = !initial, error = null)
         }
-        viewModelScope.launch {
-            val server = routesRepository.server()
-            val live = async { middlewaresRepository.liveUsers(server) }
-            val before = _state.value.server
-            if (before != null && before.place != server.place) {
-                _state.update { it.copy(server = server, middlewares = emptyList(), blockedDelete = null, loading = true) }
-            }
-            val result = runCatching { routesRepository.loadOn(server) to live.await() }
-            if (!routesRepository.isOn(server)) return@launch
-            result.fold(
-                onSuccess = { (snapshot, users) ->
-                    val external = MiddlewareUsage.externalUsersFor(users, snapshot.routes, snapshot.middlewares)
-                    _state.update {
-                        it.copy(
-                            loading = false,
-                            refreshing = false,
-                            server = server,
-                            middlewares = snapshot.middlewares,
-                            usage = MiddlewareUsage.countsFor(snapshot.routes, snapshot.middlewares),
-                            externalUsers = external,
-                            error = null,
-                        )
-                    }
-                },
-                onFailure = { throwable ->
-                    _state.update {
-                        it.copy(
-                            loading = false,
-                            refreshing = false,
-                            error = UiText.failure(throwable, R.string.middlewares_error_load),
-                        )
-                    }
-                },
-            )
+        viewModelScope.launch { fetch() }
+    }
+
+    private suspend fun fetch(): Boolean = coroutineScope {
+        val server = routesRepository.server()
+        val live = async { middlewaresRepository.liveUsers(server) }
+        val before = _state.value.server
+        if (before != null && before.place != server.place) {
+            _state.update { it.copy(server = server, middlewares = emptyList(), blockedDelete = null, loading = true) }
         }
+        val result = runCatching { routesRepository.loadOn(server) to live.await() }
+        if (!routesRepository.isOn(server)) return@coroutineScope false
+        result.fold(
+            onSuccess = { (snapshot, users) ->
+                val external = MiddlewareUsage.externalUsersFor(users, snapshot.routes, snapshot.middlewares)
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        refreshing = false,
+                        server = server,
+                        middlewares = snapshot.middlewares,
+                        usage = MiddlewareUsage.countsFor(snapshot.routes, snapshot.middlewares),
+                        externalUsers = external,
+                        error = null,
+                    )
+                }
+            },
+            onFailure = { throwable ->
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        refreshing = false,
+                        error = UiText.failure(throwable, R.string.middlewares_error_load),
+                    )
+                }
+            },
+        )
+        result.isSuccess
     }
 }
 

@@ -42,6 +42,28 @@ fun List<Route>.copyOf(key: RouteKey): Route? = filter { it.inFile && it.key == 
 fun List<Route>.twinsOf(key: RouteKey): List<Route> =
     listOfNotNull(copyOf(key)) + filter { it.inFile && it.id == key.id && it.key != key }
 
+@Serializable
+data class SavedItem(val name: String, val type: String = "", val configFile: String = "") {
+
+    fun encode(): String = Json.encodeToString(serializer(), this)
+
+    fun route(all: List<Route>, before: RouteKey?): Route? {
+        if (type.isEmpty()) return all.chosen(before)
+        val same = all.filter { it.inFile && it.name == name && it.key.protocol == type && here(it.configFile) }
+        return before?.let(same::exactly) ?: same.singleOrNull()
+    }
+
+    fun middleware(all: List<MiddlewareDef>): MiddlewareDef? =
+        all.filter { it.name == name && it.key.type == type && here(it.configFile) }.singleOrNull()
+
+    private fun here(file: String): Boolean = configFile.isEmpty() || file.isEmpty() || file == configFile
+
+    companion object {
+        fun decode(text: String?): SavedItem? =
+            text?.let { runCatching { Json.decodeFromString(serializer(), it) }.getOrNull() }
+    }
+}
+
 data class MiddlewareKey(val type: String, val name: String, val configFile: String) {
     val used: String get() = "$type:$name"
 }

@@ -63,6 +63,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareProtocol
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareTemplates
 import dev.chr0nzz.traefikmanager.data.model.WizardField
@@ -89,7 +90,7 @@ import dev.chr0nzz.traefikmanager.data.model.UiText
 fun MiddlewareFormScreen(
     middleware: String?,
     onClose: () -> Unit,
-    onSaved: (String) -> Unit,
+    onSaved: (SavedItem?) -> Unit,
     viewModel: MiddlewareFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -98,7 +99,7 @@ fun MiddlewareFormScreen(
         if (middleware != null) viewModel.load(middleware)
     }
     LaunchedEffect(state.saved, state.closed) {
-        if (state.saved) onSaved(state.form.name) else if (state.closed) onClose()
+        if (state.saved) onSaved(state.savedAs) else if (state.closed) onClose()
     }
 
     val waiting = state.loading || (middleware != null && !state.form.isEdit && state.error == null)

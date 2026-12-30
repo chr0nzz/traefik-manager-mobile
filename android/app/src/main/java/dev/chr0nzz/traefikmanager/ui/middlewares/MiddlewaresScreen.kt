@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareDef
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
 import dev.chr0nzz.traefikmanager.ui.components.CardColumns
 import dev.chr0nzz.traefikmanager.ui.components.cardRows
 import dev.chr0nzz.traefikmanager.ui.components.DrawerButton
@@ -106,6 +107,8 @@ fun MiddlewaresScreen(
     onCreate: () -> Unit = {},
     onEdit: (String) -> Unit = {},
     onOpenTemplates: () -> Unit = {},
+    saved: SavedItem? = null,
+    onSavedShown: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: MiddlewaresViewModel = hiltViewModel(),
 ) {
@@ -117,6 +120,19 @@ fun MiddlewaresScreen(
     var selectedText by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = remember(selectedText, state.middlewares) { selectedText?.let(MiddlewareChoice::decode)?.find(state.middlewares) }
     var pendingDelete by remember(state.server?.place) { mutableStateOf<MiddlewareDef?>(null) }
+    LaunchedEffect(saved) {
+        val item = saved ?: return@LaunchedEffect
+        if (selectedText != null && viewModel.reload()) {
+            val all = viewModel.state.value.middlewares
+            val found = item.middleware(all)
+            selectedText = found?.let { MiddlewareChoice.of(it, all).encode() }
+            if (found == null) {
+                viewModel.tellSaved(item)
+                if (navigator.canNavigateBack()) navigator.navigateBack()
+            }
+        }
+        onSavedShown()
+    }
     val searchBarState = rememberSearchBarState()
     val queryState = remember { TextFieldState() }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -254,7 +270,7 @@ fun MiddlewaresScreen(
             },
             detailPane = {
                 AnimatedPane {
-                    MiddlewareDetailPane(
+                    if (saved != null && selected == null) LoadingState() else MiddlewareDetailPane(
                         middleware = selected,
                         usageCount = selected?.let { state.usageFor(it) } ?: 0,
                         externalUsers = selected?.let { state.externalFor(it) }.orEmpty(),

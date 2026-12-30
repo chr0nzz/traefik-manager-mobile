@@ -1461,6 +1461,7 @@
     <string name="routes_enabled_named">%1$s aktiveret</string>
     <string name="routes_error_toggle">Kunne ikke slå ruten til eller fra</string>
     <string name="routes_deleted_named">%1$s slettet</string>
+    <string name="routes_saved_named">%1$s gemt</string>
     <string name="routes_error_delete">Kunne ikke slette ruten</string>
     <string name="common_error_unknown">ukendt fejl</string>
     <string name="routes_error_unreadable">Serveren sendte en rute, som appen ikke kunne læse: %1$s</string>

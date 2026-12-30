@@ -1556,6 +1556,7 @@
     <string name="routes_enabled_named">Route %1$s activée</string>
     <string name="routes_error_toggle">Impossible d’activer ou de désactiver la route</string>
     <string name="routes_deleted_named">Suppression de %1$s effectuée</string>
+    <string name="routes_saved_named">%1$s enregistré</string>
     <string name="routes_error_delete">Impossible de supprimer la route</string>
     <string name="common_error_unknown">erreur inconnue</string>
     <string name="routes_error_unreadable">Le serveur a envoyé une route que l’application n’a pas pu lire : %1$s</string>

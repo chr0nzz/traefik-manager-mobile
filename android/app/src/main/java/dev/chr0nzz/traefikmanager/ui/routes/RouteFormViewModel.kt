@@ -1,6 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.routes
 
 import dev.chr0nzz.traefikmanager.data.model.RouteKey
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
 import dev.chr0nzz.traefikmanager.data.model.chosen
 import dev.chr0nzz.traefikmanager.data.model.exactly
 import dev.chr0nzz.traefikmanager.data.model.key
@@ -57,6 +58,7 @@ data class RouteFormUiState(
     val transportTlsGate: TransportTlsGate = TransportTlsGate(),
     val saving: Boolean = false,
     val saved: Boolean = false,
+    val savedAs: SavedItem? = null,
     val error: UiText? = null,
     val refusals: Int = 0,
     val closed: Boolean = false,
@@ -435,7 +437,10 @@ class RouteFormViewModel @Inject constructor(
         _state.update { it.copy(saving = true, error = null) }
         viewModelScope.launch {
             runCatching { routesRepository.save(form, key, server.await()) }.fold(
-                onSuccess = { _state.update { it.copy(saving = false, saved = !it.closed) } },
+                onSuccess = {
+                    val item = SavedItem(form.name.trim(), form.protocol.wire, form.configFile)
+                    _state.update { it.copy(saving = false, saved = !it.closed, savedAs = item) }
+                },
                 onFailure = { refuse(UiText.failure(it, R.string.routes_error_save)) },
             )
         }

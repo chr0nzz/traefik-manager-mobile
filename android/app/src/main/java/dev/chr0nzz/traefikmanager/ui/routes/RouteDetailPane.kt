@@ -98,6 +98,8 @@ fun RouteDetailPane(
             icon = Icons.Outlined.TouchApp,
             headline = stringResource(R.string.routes_select),
             body = stringResource(R.string.routes_select_body),
+            actionLabel = stringResource(R.string.routes_back).takeIf { showBack },
+            onAction = onBack,
             modifier = modifier
                 .fillMaxSize()
                 .padding(contentPadding)

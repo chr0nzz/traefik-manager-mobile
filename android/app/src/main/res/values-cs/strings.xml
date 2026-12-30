@@ -1595,6 +1595,7 @@
     <string name="routes_enabled_named">Trasa %1$s zapnuta</string>
     <string name="routes_error_toggle">Trasu se nepodařilo přepnout</string>
     <string name="routes_deleted_named">Smazáno: %1$s</string>
+    <string name="routes_saved_named">%1$s uloženo</string>
     <string name="routes_error_delete">Trasu se nepodařilo smazat</string>
     <string name="common_error_unknown">neznámá chyba</string>
     <string name="routes_error_unreadable">Server odeslal trasu, kterou aplikace nedokázala přečíst: %1$s</string>

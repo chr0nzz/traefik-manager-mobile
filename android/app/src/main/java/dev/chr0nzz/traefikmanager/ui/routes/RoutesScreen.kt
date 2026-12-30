@@ -1,6 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.routes
 
 import dev.chr0nzz.traefikmanager.data.model.RouteKey
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
 import dev.chr0nzz.traefikmanager.data.model.key
 import dev.chr0nzz.traefikmanager.data.model.chosen
 import dev.chr0nzz.traefikmanager.data.model.place
@@ -82,6 +83,8 @@ fun RoutesScreen(
     initialStatus: String? = null,
     initialProto: String? = null,
     initialRouteId: String? = null,
+    saved: SavedItem? = null,
+    onSavedShown: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: RoutesViewModel = hiltViewModel(),
 ) {
@@ -105,6 +108,18 @@ fun RoutesScreen(
         val route = state.routes.firstOrNull { it.id == wanted } ?: return@LaunchedEffect
         selectedText = route.key.encode()
         navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, route.key.encode())
+    }
+    LaunchedEffect(saved) {
+        val item = saved ?: return@LaunchedEffect
+        if (selectedText != null && viewModel.reload()) {
+            val found = item.route(viewModel.state.value.routes, selectedKey)
+            selectedText = found?.key?.encode()
+            if (found == null) {
+                viewModel.tellSaved(item)
+                if (navigator.canNavigateBack()) navigator.navigateBack()
+            }
+        }
+        onSavedShown()
     }
     val searchBarState = rememberSearchBarState()
     val searchScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
@@ -224,7 +239,7 @@ fun RoutesScreen(
             },
             detailPane = {
                 AnimatedPane {
-                    RouteDetailPane(
+                    if (saved != null && selected == null) LoadingState() else RouteDetailPane(
                         route = selected,
                         showBack = navigator.canNavigateBack(),
                         contentPadding = insets,

@@ -2,6 +2,8 @@ package dev.chr0nzz.traefikmanager.ui.middlewares
 
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareChoice
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareTwins
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
 import dev.chr0nzz.traefikmanager.data.model.key
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
@@ -47,6 +49,7 @@ data class MiddlewareFormUiState(
     val generatorError: UiText? = null,
     val saving: Boolean = false,
     val saved: Boolean = false,
+    val savedAs: SavedItem? = null,
     val error: UiText? = null,
     val refusals: Int = 0,
 ) {
@@ -276,7 +279,11 @@ class MiddlewareFormViewModel @Inject constructor(
         _state.update { it.copy(saving = true, error = null, form = form) }
         viewModelScope.launch {
             runCatching { middlewaresRepository.save(form, edited, server.await()) }.fold(
-                onSuccess = { _state.update { it.copy(saving = false, saved = !it.closed) } },
+                onSuccess = {
+                    val type = MiddlewareTwins.blockType(form.yaml) ?: form.protocol.wire
+                    val item = SavedItem(form.name.trim(), type, form.configFile)
+                    _state.update { it.copy(saving = false, saved = !it.closed, savedAs = item) }
+                },
                 onFailure = { refuse(UiText.failure(it, R.string.middlewares_error_save)) },
             )
         }

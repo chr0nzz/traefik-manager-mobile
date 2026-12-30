@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.routes
 
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
 import dev.chr0nzz.traefikmanager.data.model.RouteKey
 import dev.chr0nzz.traefikmanager.data.model.Route38Form
 import androidx.compose.foundation.layout.Arrangement
@@ -84,7 +85,7 @@ import dev.chr0nzz.traefikmanager.ui.components.asString
 fun RouteFormScreen(
     route: RouteKey?,
     onClose: () -> Unit,
-    onSaved: () -> Unit,
+    onSaved: (SavedItem?) -> Unit,
     viewModel: RouteFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -94,7 +95,7 @@ fun RouteFormScreen(
     }
 
     LaunchedEffect(state.saved, state.closed) {
-        if (state.saved) onSaved() else if (state.closed) onClose()
+        if (state.saved) onSaved(state.savedAs) else if (state.closed) onClose()
     }
 
     Scaffold(

@@ -1556,6 +1556,7 @@
     <string name="routes_enabled_named">%1$s activada</string>
     <string name="routes_error_toggle">No se pudo cambiar el estado de la ruta</string>
     <string name="routes_deleted_named">Se eliminó %1$s</string>
+    <string name="routes_saved_named">%1$s guardado</string>
     <string name="routes_error_delete">No se pudo eliminar la ruta</string>
     <string name="common_error_unknown">error desconocido</string>
     <string name="routes_error_unreadable">El servidor envió una ruta que la app no pudo leer: %1$s</string>

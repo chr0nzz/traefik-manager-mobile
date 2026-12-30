@@ -1461,6 +1461,7 @@
     <string name="routes_enabled_named">%1$s ingeschakeld</string>
     <string name="routes_error_toggle">Route in-/uitschakelen mislukt</string>
     <string name="routes_deleted_named">%1$s verwijderd</string>
+    <string name="routes_saved_named">%1$s opgeslagen</string>
     <string name="routes_error_delete">Route verwijderen mislukt</string>
     <string name="common_error_unknown">onbekende fout</string>
     <string name="routes_error_unreadable">De server stuurde een route die de app niet kon lezen: %1$s</string>

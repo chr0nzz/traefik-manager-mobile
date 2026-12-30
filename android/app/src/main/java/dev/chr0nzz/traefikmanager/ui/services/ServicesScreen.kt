@@ -99,6 +99,17 @@ fun ServicesScreen(
         scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, service.key) }
     }
 
+    val moved = state.moved
+    val shownKey = if (moved != null && moved.from == selectedKey) moved.to else selectedKey
+    LaunchedEffect(moved) {
+        if (moved == null) return@LaunchedEffect
+        if (moved.from == selectedKey) {
+            selectedKey = moved.to
+            if (moved.to == null && navigator.canNavigateBack()) navigator.navigateBack()
+        }
+        viewModel.consumeMove()
+    }
+
     val detailOnly = navigator.canNavigateBack()
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
@@ -209,7 +220,7 @@ fun ServicesScreen(
                 AnimatedPane {
                     ServicesListPane(
                         state = state,
-                        selectedKey = selectedKey,
+                        selectedKey = shownKey,
                         contentPadding = insets,
                         onSelect = select,
                         onProviderClick = viewModel::onProviderChange,
@@ -220,7 +231,7 @@ fun ServicesScreen(
             },
             detailPane = {
                 AnimatedPane {
-                    val selected = state.services.firstOrNull { it.key == selectedKey }
+                    val selected = state.services.firstOrNull { it.key == shownKey }
                     ServiceDetailPane(
                         service = selected,
                         showBack = navigator.canNavigateBack(),

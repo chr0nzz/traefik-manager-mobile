@@ -1366,6 +1366,7 @@
     <string name="routes_enabled_named">%1$s 已启用</string>
     <string name="routes_error_toggle">无法切换路由状态</string>
     <string name="routes_deleted_named">%1$s 已删除</string>
+    <string name="routes_saved_named">%1$s 已保存</string>
     <string name="routes_error_delete">无法删除路由</string>
     <string name="common_error_unknown">未知错误</string>
     <string name="routes_error_unreadable">服务器发送了应用无法读取的路由：%1$s</string>

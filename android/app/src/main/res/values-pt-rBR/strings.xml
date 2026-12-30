@@ -1556,6 +1556,7 @@
     <string name="routes_enabled_named">%1$s ativada</string>
     <string name="routes_error_toggle">Não foi possível ativar ou desativar a rota</string>
     <string name="routes_deleted_named">Exclusão de %1$s concluída</string>
+    <string name="routes_saved_named">%1$s salvo</string>
     <string name="routes_error_delete">Não foi possível excluir a rota</string>
     <string name="common_error_unknown">erro desconhecido</string>
     <string name="routes_error_unreadable">O servidor enviou uma rota que o app não conseguiu ler: %1$s</string>
