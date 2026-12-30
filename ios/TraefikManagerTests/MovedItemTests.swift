@@ -11,8 +11,8 @@ final class MovedItemTests: OpenPageCase {
         if !done() { throw NotReached(errorDescription: "\(what), shown: \(texts)") }
     }
 
-    private func service(_ name: String) -> String {
-        #"{"name":"\#(name)@file","provider":"file","status":"enabled","loadBalancer":{"servers":[{"url":"http://10.0.0.1:80"}]}}"#
+    private func service(_ name: String, _ provider: String = "file") -> String {
+        #"{"name":"\#(name)@\#(provider)","provider":"\#(provider)","status":"enabled","loadBalancer":{"servers":[{"url":"http://10.0.0.1:80"}]}}"#
     }
 
     private func middleware(_ name: String, _ type: String = "http") -> String {
@@ -87,11 +87,11 @@ final class MovedItemTests: OpenPageCase {
         try await until("the list with the message") { app.sheet == nil && shows("Add middleware") && !shows("Select a middleware") && times("deny saved") == 1 }
     }
 
-    private func renameService(_ after: String) async throws {
+    private func renameService(_ after: String, beside: [String] = []) async throws {
         Fake.services = [service("api")]
         try await show(.services)
         try await open("api")
-        Fake.onWrite = { Fake.services = [self.service(after)] }
+        Fake.onWrite = { Fake.services = [self.service(after)] + beside }
         try await save("Edit service", "api", "shop")
     }
 
@@ -103,6 +103,11 @@ final class MovedItemTests: OpenPageCase {
     func testARenamedServiceTraefikDoesNotKnowYetGoesBack() async throws {
         try await renameService("api")
         try await until("the list with the message") { app.sheet == nil && shows("Add a service") && !shows("Select a service") && texts.contains { $0.hasPrefix("Service ") && $0.hasSuffix(" saved") } }
+    }
+
+    func testARenamedServiceNeverOpensOneOfAnotherProvider() async throws {
+        try await renameService("api", beside: [service("shop", "docker")])
+        try await until("the list with the message") { app.sheet == nil && shows("Add a service") && texts.contains { $0.hasPrefix("Service ") && $0.hasSuffix(" saved") } }
     }
 
     func testTheSavedRouteIsFoundOnlyWhenItIsCertain() async throws {

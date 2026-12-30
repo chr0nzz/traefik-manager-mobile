@@ -39,7 +39,7 @@ struct ServiceDetailView: View {
     private func saved(_ name: String, was: String) {
         message = String(localized: "Service \(name) saved", locale: NumberFormat.locale)
         guard name != was, app.services.error == nil else { return }
-        let found = app.services.rows.filter { $0.proto == .http && $0.shortName == name }
+        let found = app.services.rows.filter { $0.proto == .http && $0.provider == "file" && $0.shortName == name }
         if found.count == 1 {
             followed = found[0].key
         } else {
