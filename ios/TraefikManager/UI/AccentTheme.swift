@@ -73,33 +73,34 @@ private struct ProminentButton: ViewModifier {
     }
 }
 
-private struct OnAccentRow: ViewModifier {
-    @Environment(\.backgroundProminence) private var prominence
-    let selected: Bool
-
-    func body(content: Content) -> some View {
-        if selected {
-            content.labelStyle(SelectedLabel(ink: prominence == .increased ? Palette.color(AccentColors.ink) : Palette.text))
-        } else {
-            content
-        }
+private struct SelectedInk: ShapeStyle {
+    func resolve(in environment: EnvironmentValues) -> Color {
+        environment.backgroundProminence == .increased ? Palette.color(AccentColors.ink) : Palette.text
     }
 }
 
 private struct SelectedLabel: LabelStyle {
-    let ink: Color
-
     func makeBody(configuration: Configuration) -> some View {
         Label {
-            configuration.title.foregroundStyle(ink)
+            configuration.title.foregroundStyle(SelectedInk())
         } icon: {
-            configuration.icon.foregroundStyle(ink)
+            configuration.icon.foregroundStyle(SelectedInk())
         }
     }
 }
 
 extension View {
-    func onAccentRow(_ selected: Bool) -> some View { modifier(OnAccentRow(selected: selected)) }
+    @ViewBuilder
+    func sidebarRow(badge: NavBadge?, selected: Bool) -> some View {
+        let alerts = badge?.alerts ?? 0
+        let shown = alerts > 0 ? alerts : badge?.count ?? 0
+        let count = shown > 0 ? Text(NavBadge.label(shown)) : nil
+        if selected {
+            labelStyle(SelectedLabel()).badge(count?.foregroundStyle(SelectedInk()))
+        } else {
+            self.badge(alerts > 0 ? count?.foregroundStyle(Palette.red) : count)
+        }
+    }
 
     func prominentButton() -> some View { modifier(ProminentButton()) }
 }

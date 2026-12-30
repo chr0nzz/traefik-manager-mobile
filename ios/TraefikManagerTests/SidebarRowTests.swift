@@ -65,7 +65,8 @@ final class SidebarRowTests: OpenPageCase {
         let area = cell.convert(cell.bounds.insetBy(dx: 14, dy: 8), to: window)
         let words = CGRect(x: area.minX + 36, y: area.minY, width: 90, height: area.height)
         let icon = CGRect(x: area.minX, y: area.minY, width: 30, height: area.height)
-        for (part, place) in [("words", words), ("icon", icon)] {
+        let count = CGRect(x: area.maxX - 26, y: area.minY, width: 26, height: area.height)
+        for (part, place) in [("words", words), ("icon", icon), ("count", count)] {
             let (value, ground) = try contrast(of: place)
             XCTAssertGreaterThan(value, 4.5, "\(part) of \(accent), \(state), on \(ground)")
         }
@@ -73,12 +74,15 @@ final class SidebarRowTests: OpenPageCase {
 
     func testTheSelectedRowIsReadable() async throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "the sidebar is an iPad layout")
+        Fake.services = (1 ... 8).map { #"{"name":"api\#($0)@file","provider":"file","status":"disabled","error":["x"],"loadBalancer":{"servers":[]}}"# }
         for style in [UIUserInterfaceStyle.light, .dark] {
             for (dark, light) in accents {
                 Fake.accent = dark.isEmpty ? "" : ##","accent":{"dark":"\##(dark)","light":"\##(light)"}"##
-                try await show(.routes, .regular, style)
+                try await show(.services, .regular, style)
                 try await until("the accent \(dark)") { AccentTheme.shared.server?.dark == (dark.isEmpty ? nil : dark) }
                 try await until("the selected row") { selected != nil && searchField(window) != nil }
+                await app.refreshDashboard()
+                try await until("the alerts") { app.navBadges[.services]?.alerts == 8 }
                 try await measure("focused", style == .dark ? dark : light)
                 window.traitOverrides.activeAppearance = .inactive
                 try await measure("window not active", style == .dark ? dark : light)

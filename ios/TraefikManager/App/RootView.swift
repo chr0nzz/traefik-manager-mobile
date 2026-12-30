@@ -158,8 +158,7 @@ private struct SidebarShell: View {
                         Section(section.label) {
                             ForEach(items) { destination in
                                 Label(destination.label, systemImage: destination.systemImage)
-                                    .onAccentRow(destination == app.selection)
-                                    .badge(sidebarBadge(badges[destination]))
+                                    .sidebarRow(badge: badges[destination], selected: destination == app.selection)
                                     .tag(destination)
                             }
                         }
@@ -178,13 +177,6 @@ private struct SidebarShell: View {
             if !destinations.contains(app.selection) { app.selection = .home }
         }
     }
-}
-
-private func sidebarBadge(_ badge: NavBadge?) -> Text? {
-    guard let badge else { return nil }
-    if badge.alerts > 0 { return Text(NavBadge.label(badge.alerts)).foregroundStyle(Palette.red) }
-    if badge.count > 0 { return Text(NavBadge.label(badge.count)) }
-    return nil
 }
 
 private func tabBadge(_ badge: NavBadge?) -> Text? {
