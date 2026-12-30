@@ -68,6 +68,41 @@ final class PageMessageTests: OpenPageCase {
         try await until("the message on the list") { shows("New route") && times("web disabled") == 1 }
     }
 
+    private func leaveForAnotherPage(_ start: () async throws -> Void) async throws {
+        let other = PlacedManagerProtocol.Row(id: "a.yml::other", file: "a.yml", target: "10.0.0.2:80", name: "other")
+        Fake.rows = [.init(id: "a.yml::web", file: "a.yml"), other]
+        try await show(.routes)
+        try await open("10.0.0.1")
+        Fake.writeDelay = 3
+        try await start()
+        try await until("the request") { !Fake.writes.isEmpty }
+        back()
+        try await until("the list") { shows("New route") }
+        try await open("10.0.0.2")
+    }
+
+    private func toldOnlyOnTheList(_ words: String) async throws {
+        for _ in 0 ..< 100 {
+            XCTAssertEqual(times(words), 0, "on the page of another route")
+            if times(words) > 0 { return }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        XCTAssertTrue(shows("Disable other"), "the other page is still open: \(texts)")
+        back()
+        try await until("the message on the list") { shows("New route") && times(words) == 1 }
+    }
+
+    func testALateRefusalIsNotToldOnAnotherPage() async throws {
+        refuse()
+        try await leaveForAnotherPage { try press("Disable web") }
+        try await toldOnlyOnTheList(no)
+    }
+
+    func testALateDeleteIsNotToldOnAnotherPage() async throws {
+        try await leaveForAnotherPage { try await delete("Delete route") }
+        try await toldOnlyOnTheList("web deleted")
+    }
+
     func testAMiddlewarePageTellsItsMessages() async throws {
         Fake.middlewares = [#"{"name":"allow","type":"http","configFile":"a.yml","yaml":"headers: {}"}"#]
         try await show(.middlewares)

@@ -15,9 +15,10 @@ final class PlacedManagerProtocol: URLProtocol, @unchecked Sendable {
     nonisolated(unsafe) static var accent = ""
     nonisolated(unsafe) static var onWrite: () -> Void = {}
     nonisolated(unsafe) static var healthDelay = 0.0
+    nonisolated(unsafe) static var writeDelay = 0.0
 
     static func reset() {
-        rows = []; middlewares = []; typed = false; placed = false; answer = nil; writes = []; reads = []; services = []; accent = ""; onWrite = {}; healthDelay = 0
+        rows = []; middlewares = []; typed = false; placed = false; answer = nil; writes = []; reads = []; services = []; accent = ""; onWrite = {}; healthDelay = 0; writeDelay = 0
     }
 
     override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "placed.invalid" }
@@ -60,6 +61,7 @@ final class PlacedManagerProtocol: URLProtocol, @unchecked Sendable {
             out.1 = #"{"raw":"http: {}","configFile":"a.yml","proto":"http","fingerprints":{}}"#
         }
         if path.hasSuffix("/health"), Self.healthDelay > 0 { Thread.sleep(forTimeInterval: Self.healthDelay) }
+        if !get, Self.writeDelay > 0 { Thread.sleep(forTimeInterval: Self.writeDelay) }
         let response = HTTPURLResponse(url: request.url!, statusCode: out.0, httpVersion: "HTTP/1.1", headerFields: ["Content-Type": "application/json"])!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(out.1.utf8))

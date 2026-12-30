@@ -24,6 +24,7 @@ struct RouteDetailView: View {
     @State private var confirmDelete = false
     @State private var working = false
     @State private var leaving = false
+    @State private var said: String?
     @State private var followed: RouteKey?
 
     private var shownKey: RouteKey { followed ?? routeKey }
@@ -35,7 +36,7 @@ struct RouteDetailView: View {
             showRaw = false
             editing = false
         }
-        .toast($message, leaving: leaving)
+        .toast($message, hidden: leaving || message != said)
     }
 
     @ViewBuilder
@@ -52,7 +53,7 @@ struct RouteDetailView: View {
     }
 
     private func saved(_ item: SavedItem) {
-        message = String(localized: "\(item.name) saved", locale: NumberFormat.locale)
+        say(String(localized: "\(item.name) saved", locale: NumberFormat.locale))
         guard app.routes.error == nil else { return }
         if let found = item.route(in: app.routes.routes, before: shownKey) {
             followed = found.key
@@ -64,6 +65,11 @@ struct RouteDetailView: View {
     private func leave() {
         leaving = true
         dismiss()
+    }
+
+    private func say(_ text: String) {
+        said = text
+        message = text
     }
 
     private func content(_ route: Route) -> some View {
@@ -95,7 +101,7 @@ struct RouteDetailView: View {
             NavigationStack {
                 RouteRawView(routeKey: route.key) { saved in
                     if saved {
-                        message = String(localized: "Saved")
+                        say(String(localized: "Saved"))
                         if self.route == nil, app.routes.error == nil { leave() }
                         Task { await app.refreshRoutes() }
                     }
@@ -333,7 +339,7 @@ struct RouteDetailView: View {
                 }
                 Button {
                     UIPasteboard.general.string = route.target.isEmpty ? route.name : route.target
-                    message = String(localized: "Copied")
+                    say(String(localized: "Copied"))
                 } label: {
                     Label("Copy target", systemImage: "doc.on.doc")
                 }
@@ -359,12 +365,12 @@ struct RouteDetailView: View {
             defer { working = false }
             do {
                 try await app.routes.toggle(route, service: service)
-                message = route.enabled
+                say(route.enabled
                     ? String(localized: "\(route.name) disabled", locale: NumberFormat.locale)
-                    : String(localized: "\(route.name) enabled", locale: NumberFormat.locale)
+                    : String(localized: "\(route.name) enabled", locale: NumberFormat.locale))
                 await app.refreshRoutes()
             } catch {
-                message = error.localizedDescription
+                say(error.localizedDescription)
             }
         }
     }
@@ -375,12 +381,12 @@ struct RouteDetailView: View {
             do {
                 let freed = try await app.routes.delete(route, service: service)
                 leaving = true
-                message = String(localized: "\(route.name) deleted", locale: NumberFormat.locale)
+                say(String(localized: "\(route.name) deleted", locale: NumberFormat.locale))
                 dismiss()
                 await app.refreshRoutes()
                 app.routes.offer(freed, routeName: route.name, from: service, now: app.service)
             } catch {
-                message = error.localizedDescription
+                say(error.localizedDescription)
             }
         }
     }
