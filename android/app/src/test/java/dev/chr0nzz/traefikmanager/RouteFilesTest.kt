@@ -318,7 +318,7 @@ class RouteFilesTest {
         val repo = MiddlewaresRepository(wiring.provider, wiring.routes)
         val allow = wiring.routes.loadOn(server).middlewares.first()
         listOf<suspend () -> Unit>({ repo.save(MiddlewareForm(name = "allow", isEdit = true), allow.key, server) }, { repo.delete(allow, server, force = true) })
-            .forEach { assertEquals(R.string.error_middleware_twin, (refused(it) as UiText.Res).id) }
+            .forEach { assertEquals(R.string.middlewares_error_twin, (refused(it) as UiText.Res).id) }
         assertEquals(emptyList<String>(), manager.writes.toList())
     }
 
