@@ -192,21 +192,23 @@ class MovedItemTest {
         settle(300)
     }
 
+    private fun tapsAnotherRoute(after: FakeRoute, told: Boolean) {
+        manager.routes += listOf(FakeRoute("web", "http"), FakeRoute("other", "tcp"))
+        val screen = routes()
+        screen.openRoute()
+        manager.routes[0] = after
+        screen.tapsAnotherWhileTheListLoads("t-tcp-on", SavedItem("shop", "http", "a.yml"))
+        assertTrue("${screen.texts()}", screen.shows("Disable other") && screen.shows("Edit route"))
+        assertEquals(told, screen.shows("shop saved"))
+    }
+
     @Test
     @Config(qualifiers = "w1280dp-h800dp")
-    fun `a route tapped while the list loads stays open`() {
-        for (after in listOf(FakeRoute("shop", "http"), FakeRoute("else", "udp"))) {
-            manager.before = null
-            manager.routes.clear()
-            manager.routes += listOf(FakeRoute("web", "http"), FakeRoute("other", "tcp"))
-            val screen = routes()
-            screen.openRoute()
-            manager.routes[0] = after
-            screen.tapsAnotherWhileTheListLoads("t-tcp-on", SavedItem("shop", "http", "a.yml"))
-            assertTrue("${after.name}: ${screen.texts()}", screen.shows("Disable other") && screen.shows("Edit route"))
-            assertEquals(after.name == "else", screen.shows("shop saved"))
-        }
-    }
+    fun `a route tapped while the list loads stays open`() = tapsAnotherRoute(FakeRoute("shop", "http"), told = false)
+
+    @Test
+    @Config(qualifiers = "w1280dp-h800dp")
+    fun `a route tapped while the list loads stays open when the saved one is missing`() = tapsAnotherRoute(FakeRoute("else", "udp"), told = true)
 
     @Test
     @Config(qualifiers = "w1280dp-h800dp")
