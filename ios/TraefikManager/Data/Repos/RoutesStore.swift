@@ -89,7 +89,7 @@ final class RoutesStore {
         live = false
     }
 
-    func load(service: TMService, cacheKey: String?) async {
+    func load(service: TMService, cacheKey: String?, health wanted: Bool = true) async {
         let started = generation
         restore(cacheKey: cacheKey)
         loading = snapshot == nil
@@ -109,7 +109,7 @@ final class RoutesStore {
             }
         }
         loading = false
-        if let fetched = try? await service.routeHealth(), generation == started {
+        if wanted, let fetched = try? await service.routeHealth(), generation == started {
             health = fetched.routes
         }
     }

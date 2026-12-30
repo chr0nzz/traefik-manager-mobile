@@ -70,6 +70,18 @@ class OpenPageCase: XCTestCase {
         try await Task.sleep(for: .milliseconds(600))
     }
 
+    func openRow(_ words: String) async throws {
+        try await until("the card \(words)") { shows(words) }
+        try await Task.sleep(for: .milliseconds(500))
+        let cells = all(UICollectionViewCell.self, in: window).filter { cell in elements(cell).contains { ($0.accessibilityLabel ?? "").contains(words) } }
+        let cell = try XCTUnwrap(cells.first)
+        let list = try XCTUnwrap(sequence(first: cell as UIView, next: \.superview).lazy.compactMap { $0 as? UICollectionView }.first)
+        let row = try XCTUnwrap(list.indexPath(for: cell))
+        list.delegate?.collectionView?(list, didSelectItemAt: row)
+        try await until("the page") { pages > 1 && shows("Actions") }
+        try await Task.sleep(for: .milliseconds(600))
+    }
+
     private func all<T: UIView>(_ type: T.Type, in view: UIView) -> [T] {
         ((view as? T).map { [$0] } ?? []) + view.subviews.flatMap { all(type, in: $0) }
     }

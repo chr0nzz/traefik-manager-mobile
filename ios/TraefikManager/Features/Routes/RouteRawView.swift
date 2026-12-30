@@ -98,6 +98,7 @@ struct RouteRawView: View {
             let saved = await attempt {
                 try app.stillOn(service)
                 try await app.routes.saveRaw(routeKey, save: $0, service: service)
+                await app.refreshRoutes(health: false)
             }
             if saved { finish(true) }
         }

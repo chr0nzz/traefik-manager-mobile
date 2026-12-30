@@ -40,13 +40,34 @@ final class MovedItemTests: OpenPageCase {
 
     func testARenamedRouteStaysOpenUnderItsNewName() async throws {
         try await renameRoute([other, .init(id: "a.yml::shop", file: "a.yml", name: "shop")])
-        try await until("the page of the renamed route") { app.sheet == nil && pages == 2 && title == "shop" }
+        try await until("the page of the renamed route") { app.sheet == nil && pages == 2 && title == "shop" && shows("Actions") }
     }
 
     func testASavedRouteMissingFromTheListGoesBack() async throws {
         try await renameRoute([other])
-        try await until("the list with the message") { app.sheet == nil && pages == 1 && times("shop saved") == 1 }
+        try await until("the list with the message") { app.sheet == nil && shows("New route") && !shows("Select a route") && times("shop saved") == 1 }
     }
+
+    private func renameRaw(_ delay: Double) async throws {
+        Fake.rows = [first, other]
+        Fake.typed = true
+        Fake.placed = true
+        try await show(.routes)
+        try await openRow("10.0.0.1")
+        Fake.onWrite = {
+            Fake.rows = [self.other, .init(id: "a.yml::shop", file: "a.yml", name: "shop")]
+            Fake.healthDelay = delay
+        }
+        try await choose("Edit raw YAML")
+        try await until("the editor") { canSave }
+        try await Task.sleep(for: .milliseconds(700))
+        try pressSave()
+        try await until("the list with the message") { app.sheet == nil && shows("New route") && !shows("Select a route") && times("Saved") == 1 }
+    }
+
+    func testARawSaveThatRenamesTheRouteGoesBack() async throws { try await renameRaw(0) }
+
+    func testARawSaveDoesNotWaitForTheHealthCheck() async throws { try await renameRaw(5) }
 
     func testARenamedMiddlewareStaysOpen() async throws {
         Fake.middlewares = [middleware("allow")]
@@ -54,7 +75,7 @@ final class MovedItemTests: OpenPageCase {
         try await open("allow")
         Fake.onWrite = { Fake.middlewares = [self.middleware("deny"), self.middleware("deny", "tcp")] }
         try await save("Edit middleware", "allow", "deny")
-        try await until("the renamed page") { app.sheet == nil && pages == 2 && title == "deny" }
+        try await until("the renamed page") { app.sheet == nil && pages == 2 && title == "deny" && shows("Actions") }
     }
 
     func testASavedMiddlewareMissingFromTheListGoesBack() async throws {
@@ -63,7 +84,7 @@ final class MovedItemTests: OpenPageCase {
         try await open("allow")
         Fake.onWrite = { Fake.middlewares = [self.middleware("other")] }
         try await save("Edit middleware", "allow", "deny")
-        try await until("the list with the message") { app.sheet == nil && pages == 1 && times("deny saved") == 1 }
+        try await until("the list with the message") { app.sheet == nil && shows("Add middleware") && !shows("Select a middleware") && times("deny saved") == 1 }
     }
 
     private func renameService(_ after: String) async throws {
@@ -76,12 +97,12 @@ final class MovedItemTests: OpenPageCase {
 
     func testARenamedServiceStaysOpen() async throws {
         try await renameService("shop")
-        try await until("the renamed page") { app.sheet == nil && pages == 3 && title == "shop" }
+        try await until("the renamed page") { app.sheet == nil && pages == 3 && title == "shop" && shows("Actions") }
     }
 
     func testARenamedServiceTraefikDoesNotKnowYetGoesBack() async throws {
         try await renameService("api")
-        try await until("the list with the message") { app.sheet == nil && pages == 2 && texts.contains { $0.hasPrefix("Service ") && $0.hasSuffix(" saved") } }
+        try await until("the list with the message") { app.sheet == nil && shows("Add a service") && !shows("Select a service") && texts.contains { $0.hasPrefix("Service ") && $0.hasSuffix(" saved") } }
     }
 
     func testTheSavedRouteIsFoundOnlyWhenItIsCertain() async throws {

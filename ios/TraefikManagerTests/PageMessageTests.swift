@@ -45,7 +45,7 @@ final class PageMessageTests: OpenPageCase {
         try await openRoute()
         Fake.onWrite = { Fake.rows = [.init(id: "a.yml::other", file: "a.yml", target: "10.0.0.2:80", name: "other")] }
         try await delete("Delete route")
-        try await until("the message on the list") { pages == 1 && times("web deleted") == 1 }
+        try await until("the message on the list") { shows("New route") && times("web deleted") == 1 }
     }
 
     func testAnAcceptedSwitchIsToldOnThePageOnce() async throws {
@@ -65,7 +65,7 @@ final class PageMessageTests: OpenPageCase {
         try await until("the request") { !Fake.writes.isEmpty }
         try await until("it worked") { times("web disabled") == 1 }
         back()
-        try await until("the message on the list") { pages == 1 && times("web disabled") == 1 }
+        try await until("the message on the list") { shows("New route") && times("web disabled") == 1 }
     }
 
     func testAMiddlewarePageTellsItsMessages() async throws {

@@ -111,9 +111,9 @@ final class AppModel {
         return SnapshotStore.key(baseURL: connection.baseURL, agentId: activeAgentId)
     }
 
-    func refreshRoutes() async {
+    func refreshRoutes(health: Bool = true) async {
         guard let service else { return }
-        await routes.load(service: service, cacheKey: cacheKey)
+        await routes.load(service: service, cacheKey: cacheKey, health: health)
     }
 
     func refreshServices() async {

@@ -94,14 +94,12 @@ struct RouteDetailView: View {
         .shellSheet(isPresented: $showRaw) {
             NavigationStack {
                 RouteRawView(routeKey: route.key) { saved in
-                    showRaw = false
                     if saved {
                         message = String(localized: "Saved")
-                        Task {
-                            await app.refreshRoutes()
-                            if route == nil, app.routes.error == nil { leave() }
-                        }
+                        if self.route == nil, app.routes.error == nil { leave() }
+                        Task { await app.refreshRoutes() }
                     }
+                    showRaw = false
                 }
             }
         }
