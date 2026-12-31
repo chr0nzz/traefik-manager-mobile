@@ -58,7 +58,7 @@ struct ProviderView: View {
                 }
             }
             .navigationDestination(item: $selected) { route in
-                RouteDetailView(routeId: route.id, message: $message, fixedRoute: route.asRoute(services: serviceEnvelope))
+                RouteDetailView(routeKey: RouteKey(routeId: route.id, proto: "", enabled: true), message: $message, fixedRoute: route.asRoute(services: serviceEnvelope))
             }
             .toast($message)
             .task(id: "\(page.rawValue)-\(app.generation)") {
@@ -79,7 +79,7 @@ struct ProviderView: View {
             } description: {
                 Text(error)
             } actions: {
-                Button("Retry") { Task { await load() } }.buttonStyle(.borderedProminent)
+                Button("Retry") { Task { await load() } }.prominentButton()
             }
         } else if !reachable {
             ContentUnavailableView("Traefik API not reachable", systemImage: "exclamationmark.triangle", description: Text("Check the Traefik API URL in Settings."))
@@ -203,7 +203,7 @@ private struct ProviderRouteCard: View {
                 }
             }
             if let host = route.plainHost {
-                row("globe", host, Palette.blue, extra: route.hosts.count > 1 ? "+\(route.hosts.count - 1)" : nil)
+                row("globe", host, Palette.accent, extra: route.hosts.count > 1 ? "+\(route.hosts.count - 1)" : nil)
             } else if !route.rule.isEmpty {
                 row("globe", route.rule, Palette.muted)
             }

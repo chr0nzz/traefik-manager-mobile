@@ -17,6 +17,7 @@ enum APIError: LocalizedError, Equatable {
     /// 409 from a delete: the object is still referenced. `routers` / `parents` name the users, `external` the routers from other providers.
     case inUse(message: String?, routers: [String], parents: [String], external: [String] = [])
     case confirm(code: String, message: String, capability: ConfirmCapability?)
+    case rawSave(RawSaveQuestion)
 
     var errorDescription: String? {
         switch self {
@@ -34,6 +35,8 @@ enum APIError: LocalizedError, Equatable {
             message ?? String(localized: "Still in use")
         case let .confirm(_, message, _):
             message
+        case let .rawSave(question):
+            question.title
         }
     }
 }
@@ -79,6 +82,12 @@ struct APIClient: Sendable {
 
     func delete<T: Decodable, B: Encodable>(_ path: String, body: B?) async throws -> T {
         try await send(.delete, path, query: [], body: body)
+    }
+
+    func text(_ path: String) async throws -> String {
+        var request = try makeRequest(.get, path, query: [])
+        request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
+        return String(decoding: try await perform(request), as: UTF8.self)
     }
 
     /// POSTs `application/x-www-form-urlencoded` fields, used by the legacy `/save` and `/delete` endpoints.
@@ -155,6 +164,7 @@ struct APIClient: Sendable {
         guard let http = response as? HTTPURLResponse else { return data }
         guard (200..<300).contains(http.statusCode) else {
             if http.statusCode == 409 {
+                if let question = RawSaveQuestion(refusal: data) { throw APIError.rawSave(question) }
                 let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
                 throw APIError.inUse(
                     message: Self.errorMessage(in: data),

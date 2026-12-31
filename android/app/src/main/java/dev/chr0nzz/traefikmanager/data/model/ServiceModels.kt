@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.data.model
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
@@ -282,11 +284,12 @@ data class ServiceChildPayload(
     val percent: Int = 0,
 )
 
+@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class ServicePayload(
     val name: String,
     val type: String,
-    val originalName: String = "",
+    @EncodeDefault val originalName: String = "",
     val configFile: String = "",
     val children: List<ServiceChildPayload> = emptyList(),
     val healthCheck: HealthCheckPayload? = null,

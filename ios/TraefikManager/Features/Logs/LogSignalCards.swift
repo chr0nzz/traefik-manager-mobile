@@ -217,7 +217,7 @@ struct LogSignalCards: View {
                 Button { onFacet(.pq, "classic") } label: {
                     Text(String(localized: "Classic: \(window.pqClassicRouters.prefix(4).map { LogParser.shortName($0) }.joined(separator: ", "))"))
                         .font(.caption2.monospaced())
-                        .foregroundStyle(facets[.pq] == "classic" ? Palette.blue : Palette.muted)
+                        .foregroundStyle(facets[.pq] == "classic" ? Palette.accent : Palette.muted)
                         .lineLimit(2)
                 }
                 .buttonStyle(.plain)
@@ -319,10 +319,10 @@ struct LogSignalCards: View {
                 Text(count.fmt).font(.caption2.monospaced().weight(.bold))
                 Text(label).font(.caption2)
             }
-            .foregroundStyle(active ? Palette.blue : color)
+            .foregroundStyle(active ? Palette.accent : color)
             .padding(.horizontal, 4)
             .padding(.vertical, 1)
-            .background(active ? Palette.blue.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 4))
+            .background(active ? Palette.accent.opacity(0.12) : .clear, in: RoundedRectangle(cornerRadius: 4))
         }
         .buttonStyle(.plain)
     }
@@ -454,7 +454,7 @@ private struct RankedRows: View {
                 let active = facets[facet] == value
                 Button { onFacet(facet, value) } label: {
                     HStack(spacing: Spacing.xs) {
-                        Text(label(group)).font(.caption2.monospaced()).foregroundStyle(active ? Palette.blue : Palette.text).lineLimit(1)
+                        Text(label(group)).font(.caption2.monospaced()).foregroundStyle(active ? Palette.accent : Palette.text).lineLimit(1)
                         Spacer(minLength: Spacing.xs)
                         if group.errors > 0 {
                             let tint = group.serverErrors > 0 ? Palette.red : Palette.yellow
@@ -465,7 +465,7 @@ private struct RankedRows: View {
                     }
                     .padding(.vertical, 3)
                     .padding(.horizontal, 4)
-                    .background(active ? Palette.blue.opacity(0.1) : .clear, in: RoundedRectangle(cornerRadius: 4))
+                    .background(active ? Palette.accent.opacity(0.1) : .clear, in: RoundedRectangle(cornerRadius: 4))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

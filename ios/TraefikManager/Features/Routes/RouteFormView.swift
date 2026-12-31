@@ -6,14 +6,15 @@ struct RouteFormView: View {
     @Environment(\.dismiss) private var dismiss
 
     /// nil creates a new route.
-    let routeId: String?
-    var onSaved: (String) -> Void = { _ in }
+    let routeKey: RouteKey?
+    var onSaved: (SavedItem) -> Void = { _ in }
 
     @State private var model = RouteFormModel()
     @State private var showConfigPicker = false
     @State private var newDomain = ""
     @State private var showLoadBalancing = false
     @State private var showPreset = false
+    @State private var bound: TMService?
 
     var body: some View {
         @Bindable var model = model
@@ -26,6 +27,7 @@ struct RouteFormView: View {
                         Label(error, systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(Palette.red)
                             .font(.footnote)
+                            .id(FormRefusal.row)
                     }
                 }
                 basicsSection
@@ -41,19 +43,20 @@ struct RouteFormView: View {
                 if model.form.protocol == .http { presetSection }
             }
         }
+        .showsRefusal(model.error, refusals: model.refusals)
         .scrollDismissesKeyboard(.interactively)
         .defaultScrollAnchor(DebugLaunch.scrollToBottom ? .bottom : .top)
-        .navigationTitle(routeId == nil ? String(localized: "New route") : String(localized: "Edit route"))
+        .navigationTitle(routeKey == nil ? String(localized: "New route") : String(localized: "Edit route"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
                 Button("Cancel") { dismiss() }
             }
             ToolbarItem(placement: .confirmationAction) {
-                if model.saving {
+                if model.saving || model.saved {
                     ProgressView()
                 } else {
-                    Button(routeId == nil ? "Create" : "Save") { save() }
+                    Button(routeKey == nil ? "Create" : "Save") { save() }
                         .disabled(model.loading)
                 }
             }
@@ -67,8 +70,9 @@ struct RouteFormView: View {
             ) { model.form.configFile = $0 }
         }
         .task {
-            guard let service = app.service else { return }
-            await model.load(service: service, editing: routeId)
+            guard bound == nil, let service = app.service else { return }
+            bound = service
+            await model.load(service: service, editing: routeKey)
         }
     }
 
@@ -342,7 +346,7 @@ struct RouteFormView: View {
                             HStack {
                                 Text(name).font(.body.monospaced()).foregroundStyle(Palette.text).lineLimit(1)
                                 Spacer()
-                                Image(systemName: "plus.circle").foregroundStyle(Palette.blue)
+                                Image(systemName: "plus.circle").foregroundStyle(Palette.accent)
                             }
                         }
                     }
@@ -615,12 +619,12 @@ struct RouteFormView: View {
     }
 
     private func save() {
-        guard let service = app.service else { return }
+        guard let service = bound else { return }
         Task {
-            if await model.save(service: service) {
+            if await model.save(service: service, check: { try app.stillOn(service) }) {
                 app.routes.noteExternalChange()
                 await app.refreshRoutes()
-                onSaved(model.form.name)
+                onSaved(SavedItem(name: model.form.name.trimmed, type: model.form.protocol.rawValue, configFile: model.form.configFile))
                 dismiss()
             }
         }
@@ -741,7 +745,7 @@ struct ConfigFilePicker: View {
                                 }
                                 Spacer()
                                 if file.label == selected {
-                                    Image(systemName: "checkmark").foregroundStyle(Palette.blue)
+                                    Image(systemName: "checkmark").foregroundStyle(Palette.accent)
                                 }
                             }
                         }
@@ -778,8 +782,8 @@ private struct DomainChip: View {
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
-            .foregroundStyle(selected ? Palette.onSecondaryContainer : Palette.text)
-            .background(selected ? Palette.secondaryContainer : Color.clear, in: Capsule())
+            .foregroundStyle(selected ? Palette.onSelected : Palette.text)
+            .background(selected ? Palette.selected : Color.clear, in: Capsule())
             .overlay(Capsule().strokeBorder(selected ? Color.clear : Palette.border))
         }
         .buttonStyle(.plain)

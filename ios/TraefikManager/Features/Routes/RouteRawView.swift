@@ -4,16 +4,17 @@ import SwiftUI
 struct RouteRawView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
-    let routeId: String
+    let routeKey: RouteKey
     /// Called with `true` after a successful save, `false` on cancel.
     var onFinish: (Bool) -> Void
 
     @State private var content = ""
     @State private var configFile = ""
     @State private var loading = true
-    @State private var saving = false
+    @State private var fingerprints: JSONObject = [:]
+    @State private var flow = RawSaveFlow()
+    @State private var bound: TMService?
     @State private var loadError: String?
-    @State private var error: String?
 
     var body: some View {
         Group {
@@ -27,7 +28,7 @@ struct RouteRawView: View {
                 }
             } else {
                 VStack(spacing: 0) {
-                    if let error {
+                    if let error = flow.error {
                         Text(error)
                             .font(.footnote)
                             .foregroundStyle(Palette.red)
@@ -35,7 +36,7 @@ struct RouteRawView: View {
                             .padding(.horizontal, Spacing.lg)
                             .padding(.vertical, Spacing.sm)
                     }
-                    YamlEditor(text: $content, editable: !saving)
+                    YamlEditor(text: $content, editable: !flow.saving)
                         .background(Palette.card)
                 }
             }
@@ -56,23 +57,26 @@ struct RouteRawView: View {
                 Button("Cancel") { finish(false) }
             }
             ToolbarItem(placement: .confirmationAction) {
-                if saving {
+                if flow.saving {
                     ProgressView()
                 } else {
                     Button("Save", action: save).disabled(loading || loadError != nil)
                 }
             }
         }
-        .interactiveDismissDisabled(saving)
+        .interactiveDismissDisabled(flow.saving)
         .task { await load() }
+        .rawSaveQuestion(flow) { question in send { await flow.confirm(question, send: $0) } }
     }
 
     private func load() async {
-        guard let service = app.service else { return }
+        guard bound == nil, let service = app.service else { return }
+        bound = service
         do {
-            let raw = try await service.routeRaw(routeId)
+            let raw = try await app.routes.raw(routeKey, service: service)
             content = raw.raw
             configFile = raw.configFile
+            fingerprints = raw.fingerprints
         } catch {
             loadError = error.localizedDescription
         }
@@ -80,21 +84,23 @@ struct RouteRawView: View {
     }
 
     private func save() {
-        guard let service = app.service else { return }
         guard !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            error = String(localized: "The YAML is empty")
+            flow.error = String(localized: "The YAML is empty")
             return
         }
-        saving = true
-        error = nil
+        let save = RawRouteSave(content: content, fingerprints: fingerprints)
+        send { await flow.start(save, send: $0) }
+    }
+
+    private func send(_ attempt: @escaping (RawSaveFlow.Send) async -> Bool) {
+        guard let service = bound else { return }
         Task {
-            defer { saving = false }
-            do {
-                try await app.routes.saveRaw(routeId: routeId, content: content, service: service)
-                finish(true)
-            } catch {
-                self.error = error.localizedDescription
+            let saved = await attempt {
+                try app.stillOn(service)
+                try await app.routes.saveRaw(routeKey, save: $0, service: service)
+                await app.refreshRoutes(health: false)
             }
+            if saved { finish(true) }
         }
     }
 
@@ -103,5 +109,20 @@ struct RouteRawView: View {
     private func finish(_ saved: Bool) {
         onFinish(saved)
         dismiss()
+    }
+}
+
+extension View {
+    func rawSaveQuestion(_ flow: RawSaveFlow, onConfirm: @escaping (RawSaveQuestion) -> Void) -> some View {
+        alert(
+            flow.question?.title ?? "",
+            isPresented: Binding(get: { flow.question != nil }, set: { _ in }),
+            presenting: flow.question
+        ) { question in
+            Button(question.confirmLabel) { onConfirm(question) }
+            Button("Cancel", role: .cancel) { flow.cancel() }
+        } message: { question in
+            Text(verbatim: question.text)
+        }
     }
 }

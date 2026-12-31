@@ -1556,6 +1556,7 @@
     <string name="routes_enabled_named">%1$s ativada</string>
     <string name="routes_error_toggle">Não foi possível alterar o estado da rota</string>
     <string name="routes_deleted_named">%1$s eliminado</string>
+    <string name="routes_saved_named">%1$s guardado</string>
     <string name="routes_error_delete">Não foi possível eliminar a rota</string>
     <string name="common_error_unknown">erro desconhecido</string>
     <string name="routes_error_unreadable">O servidor enviou uma rota que a aplicação não conseguiu ler: %1$s</string>
@@ -2438,4 +2439,33 @@
     <string name="routemap_pq">pós-quântico</string>
     <string name="logs_facet_pq">troca de chaves</string>
     <string name="pq_log_lines">Linhas de registo</string>
+    <string name="routes_raw_shared_title">Guardar alterações às definições partilhadas?</string>
+    <string name="routes_raw_shared_body">Outras rotas também usam estes itens, por isso guardar altera-os em todas as rotas que os usam. Cancelar para voltar ao editor, nada é guardado.</string>
+    <string name="routes_raw_shared_confirm">Guardar em todo o lado</string>
+    <string name="routes_raw_shared_unused">%1$s, definido em %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s, definido em %2$s, usado por %3$d rota: %4$s</item>
+        <item quantity="many">%1$s, definido em %2$s, usado por %3$d rotas: %4$s</item>
+        <item quantity="other">%1$s, definido em %2$s, usado por %3$d rotas: %4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s, definido em %2$s, usado por %3$d rota, incluindo %4$s</item>
+        <item quantity="many">%1$s, definido em %2$s, usado por %3$d rotas, incluindo %4$s</item>
+        <item quantity="other">%1$s, definido em %2$s, usado por %3$d rotas, incluindo %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">Mudar o nome em todo o lado ou copiá-lo para esta rota?</string>
+    <string name="routes_raw_copy_body">Parece uma mudança de nome, mas a definição de onde veio está noutro ficheiro e guardar aqui não lhe muda o nome lá. Para mudar o nome em todo o lado, cancelar e usar o separador Middlewares.</string>
+    <string name="routes_raw_copy_confirm">Criar a cópia</string>
+    <string name="routes_raw_copy_from">%1$s mantém-se como está em %2$s</string>
+    <string name="routes_raw_copy_to">%1$s é criado no ficheiro próprio desta rota</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d outra rota ainda usa %2$s: %3$s</item>
+        <item quantity="many">%1$d outras rotas ainda usam %2$s: %3$s</item>
+        <item quantity="other">%1$d outras rotas ainda usam %2$s: %3$s</item>
+    </plurals>
+    <string name="error_route_twin">Existe outra rota com o nome %1$s (%2$s). O servidor não consegue distingui-las, por isso nada foi feito. Mude primeiro o nome de uma delas no respetivo ficheiro de configuração.</string>
+    <string name="error_middleware_twin">Existe outro middleware com o nome %1$s (%2$s). Esta versão do servidor não consegue distingui-los, por isso nada foi eliminado. Atualize primeiro o Traefik Manager.</string>
+    <string name="error_item_gone">%1$s mudou no servidor ou já não existe, por isso nada foi feito. Atualize e tente novamente.</string>
+    <string name="error_server_changed">O servidor ativo mudou, por isso nada foi feito. Abra novamente no servidor certo.</string>
+    <string name="dashboard_not_loaded">Não foi possível ler as definições do painel a partir do servidor, por isso nada foi guardado. Atualize e tente novamente.</string>
 </resources>

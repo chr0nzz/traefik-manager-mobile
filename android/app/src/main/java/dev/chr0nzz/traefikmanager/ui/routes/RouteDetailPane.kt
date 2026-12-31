@@ -98,6 +98,8 @@ fun RouteDetailPane(
             icon = Icons.Outlined.TouchApp,
             headline = stringResource(R.string.routes_select),
             body = stringResource(R.string.routes_select_body),
+            actionLabel = stringResource(R.string.routes_back).takeIf { showBack },
+            onAction = onBack,
             modifier = modifier
                 .fillMaxSize()
                 .padding(contentPadding)
@@ -478,9 +480,9 @@ private fun FlowBox(
     Column(
         modifier = modifier
             .clip(shape)
-            .background(if (highlighted) palette.blue.copy(alpha = 0.08f) else palette.bg)
+            .background(if (highlighted) palette.accent.copy(alpha = 0.08f) else palette.bg)
             .then(
-                if (highlighted) Modifier.border(1.dp, palette.blue, shape) else Modifier,
+                if (highlighted) Modifier.border(1.dp, palette.accent, shape) else Modifier,
             )
             .padding(vertical = TmSpacing.sm, horizontal = TmSpacing.xs),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -488,7 +490,7 @@ private fun FlowBox(
         Text(
             text = label.uppercase(),
             style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFamily),
-            color = if (highlighted) palette.blue else palette.muted,
+            color = if (highlighted) palette.accent else palette.muted,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

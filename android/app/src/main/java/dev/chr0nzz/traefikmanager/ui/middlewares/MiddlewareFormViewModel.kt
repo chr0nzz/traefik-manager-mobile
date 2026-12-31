@@ -1,21 +1,23 @@
 package dev.chr0nzz.traefikmanager.ui.middlewares
 
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareChoice
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareTwins
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
+import dev.chr0nzz.traefikmanager.data.model.key
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.chr0nzz.traefikmanager.data.model.ConfigFile
-import dev.chr0nzz.traefikmanager.data.model.MiddlewareChoice
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareForm
-import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareProtocol
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareTemplate
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareTemplates
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareWizard
 import dev.chr0nzz.traefikmanager.data.model.WizardField
 import dev.chr0nzz.traefikmanager.data.model.WizardValues
-import dev.chr0nzz.traefikmanager.data.model.key
 import dev.chr0nzz.traefikmanager.data.repo.MiddlewaresRepository
 import dev.chr0nzz.traefikmanager.data.repo.RoutesRepository
 import javax.inject.Inject
@@ -31,6 +33,7 @@ import dev.chr0nzz.traefikmanager.data.model.UiText
 enum class MiddlewareMode { Wizard, Yaml }
 
 data class MiddlewareFormUiState(
+    val closed: Boolean = false,
     val form: MiddlewareForm = MiddlewareForm(),
     val loading: Boolean = false,
     val mode: MiddlewareMode = MiddlewareMode.Yaml,
@@ -46,7 +49,9 @@ data class MiddlewareFormUiState(
     val generatorError: UiText? = null,
     val saving: Boolean = false,
     val saved: Boolean = false,
+    val savedAs: SavedItem? = null,
     val error: UiText? = null,
+    val refusals: Int = 0,
 ) {
     val wizard: MiddlewareWizard? get() = MiddlewareTemplates.byId(templateId)
 
@@ -68,8 +73,14 @@ class MiddlewareFormViewModel @Inject constructor(
 
     private var editText: String? = null
     private var edited: MiddlewareKey? = null
+    private var loadProblem: UiText? = null
+    private val server = viewModelScope.async { routesRepository.server() }
 
     init {
+        viewModelScope.launch {
+            routesRepository.awaitLeft(server.await())
+            _state.update { if (it.saved) it else it.copy(closed = true) }
+        }
         viewModelScope.launch {
             val configs = async { runCatching { routesRepository.configs() }.getOrNull() }
             val templates = async { middlewaresRepository.templates() }
@@ -92,14 +103,18 @@ class MiddlewareFormViewModel @Inject constructor(
         if (editText == text) return
         editText = text
         val choice = MiddlewareChoice.decode(text)
+        loadProblem = null
         _state.update { it.copy(loading = true) }
         viewModelScope.launch {
-            val existing = runCatching { routesRepository.load() }
+            val existing = runCatching { routesRepository.loadOn(server.await()) }
                 .getOrNull()
                 ?.middlewares
                 ?.let(choice::find)
             if (existing == null) {
-                _state.update { it.copy(loading = false, error = UiText.of(R.string.middlewares_error_load_named, choice.name)) }
+                val problem = UiText.of(R.string.middlewares_error_load_named, choice.name)
+                loadProblem = problem
+                refuse(problem)
+                _state.update { it.copy(loading = false) }
                 return@launch
             }
             edited = existing.key
@@ -126,7 +141,7 @@ class MiddlewareFormViewModel @Inject constructor(
     }
 
     fun update(transform: (MiddlewareForm) -> MiddlewareForm) {
-        _state.update { it.copy(form = transform(it.form), error = null) }
+        _state.update { it.copy(form = transform(it.form), error = loadProblem) }
     }
 
     fun setProtocol(protocol: MiddlewareProtocol) {
@@ -137,10 +152,10 @@ class MiddlewareFormViewModel @Inject constructor(
                     mode = MiddlewareMode.Yaml,
                     templateId = "",
                     templateLabel = null,
-                    error = null,
+                    error = loadProblem,
                 )
             } else {
-                current.copy(form = current.form.copy(protocol = protocol), error = null)
+                current.copy(form = current.form.copy(protocol = protocol), error = loadProblem)
             }
         }
     }
@@ -163,7 +178,7 @@ class MiddlewareFormViewModel @Inject constructor(
                     templateId = id,
                     templateLabel = UiText.Raw(custom.name),
                     mode = MiddlewareMode.Yaml,
-                    error = null,
+                    error = loadProblem,
                 )
             }
             return
@@ -187,18 +202,18 @@ class MiddlewareFormViewModel @Inject constructor(
                 mode = MiddlewareMode.Wizard,
                 wizardText = text,
                 wizardToggles = toggles,
-                error = null,
+                error = loadProblem,
             )
         }
     }
 
     fun setWizardText(key: String, value: String) {
-        _state.update { it.copy(wizardText = it.wizardText + (key to value), error = null) }
+        _state.update { it.copy(wizardText = it.wizardText + (key to value), error = loadProblem) }
         regenerate()
     }
 
     fun setWizardToggle(key: String, value: Boolean) {
-        _state.update { it.copy(wizardToggles = it.wizardToggles + (key to value), error = null) }
+        _state.update { it.copy(wizardToggles = it.wizardToggles + (key to value), error = loadProblem) }
         regenerate()
     }
 
@@ -243,23 +258,33 @@ class MiddlewareFormViewModel @Inject constructor(
         content.setTextAndPlaceCursorAtEnd(wizard.build(values))
     }
 
+    private fun refuse(problem: UiText) {
+        _state.update { it.copy(saving = false, error = problem, refusals = it.refusals + 1) }
+    }
+
     fun save() {
+        if (_state.value.saving || _state.value.saved) return
+        if (editText != null && !_state.value.form.isEdit) {
+            loadProblem?.let(::refuse)
+            return
+        }
         if (_state.value.mode == MiddlewareMode.Wizard) regenerate()
         val form = _state.value.form.copy(yaml = content.text.toString())
         val problem = validate(form)
         if (problem != null) {
-            _state.update { it.copy(error = problem, form = form) }
+            _state.update { it.copy(form = form) }
+            refuse(problem)
             return
         }
         _state.update { it.copy(saving = true, error = null, form = form) }
         viewModelScope.launch {
-            runCatching { middlewaresRepository.save(form, edited) }.fold(
-                onSuccess = { _state.update { it.copy(saving = false, saved = true) } },
-                onFailure = { throwable ->
-                    _state.update {
-                        it.copy(saving = false, error = UiText.failure(throwable, R.string.middlewares_error_save))
-                    }
+            runCatching { middlewaresRepository.save(form, edited, server.await()) }.fold(
+                onSuccess = {
+                    val type = MiddlewareTwins.blockType(form.yaml) ?: form.protocol.wire
+                    val item = SavedItem(form.name.trim(), type, form.configFile)
+                    _state.update { it.copy(saving = false, saved = !it.closed, savedAs = item) }
                 },
+                onFailure = { refuse(UiText.failure(it, R.string.middlewares_error_save)) },
             )
         }
     }

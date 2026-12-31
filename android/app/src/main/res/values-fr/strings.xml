@@ -1557,6 +1557,7 @@
     <string name="routes_enabled_named">%1$s activée</string>
     <string name="routes_error_toggle">Impossible d’activer ou de désactiver la route</string>
     <string name="routes_deleted_named">Suppression effectuée : %1$s</string>
+    <string name="routes_saved_named">%1$s enregistré</string>
     <string name="routes_error_delete">Impossible de supprimer la route</string>
     <string name="common_error_unknown">erreur inconnue</string>
     <string name="routes_error_unreadable">Le serveur a envoyé une route que l’application n’a pas pu lire : %1$s</string>
@@ -2438,4 +2439,33 @@
     <string name="routemap_pq">post-quantique</string>
     <string name="logs_facet_pq">échange de clés</string>
     <string name="pq_log_lines">Lignes de journal</string>
+    <string name="routes_raw_shared_title">Enregistrer les modifications dans les définitions partagées ?</string>
+    <string name="routes_raw_shared_body">D’autres routes les utilisent aussi, l’enregistrement les modifie donc pour toutes les routes qui les utilisent. Annulez pour revenir à l’éditeur, rien n’est enregistré.</string>
+    <string name="routes_raw_shared_confirm">Enregistrer partout</string>
+    <string name="routes_raw_shared_unused">%1$s, défini dans %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s, défini dans %2$s, utilisé par %3$d route : %4$s</item>
+        <item quantity="many">%1$s, défini dans %2$s, utilisé par %3$d routes : %4$s</item>
+        <item quantity="other">%1$s, défini dans %2$s, utilisé par %3$d routes : %4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s, défini dans %2$s, utilisé par %3$d route, dont %4$s</item>
+        <item quantity="many">%1$s, défini dans %2$s, utilisé par %3$d routes, dont %4$s</item>
+        <item quantity="other">%1$s, défini dans %2$s, utilisé par %3$d routes, dont %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">Le renommer partout ou le copier pour cette route ?</string>
+    <string name="routes_raw_copy_body">Cela ressemble à un renommage, mais la définition d’origine se trouve dans un autre fichier et l’enregistrement ici ne la renomme pas dans ce fichier. Pour la renommer partout, annulez et utilisez l’onglet Middlewares.</string>
+    <string name="routes_raw_copy_confirm">Créer la copie</string>
+    <string name="routes_raw_copy_from">%1$s reste inchangé dans %2$s</string>
+    <string name="routes_raw_copy_to">%1$s est créé dans le fichier propre à cette route</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d autre route utilise encore %2$s : %3$s</item>
+        <item quantity="many">%1$d autres routes utilisent encore %2$s : %3$s</item>
+        <item quantity="other">%1$d autres routes utilisent encore %2$s : %3$s</item>
+    </plurals>
+    <string name="error_route_twin">Une autre route nommée %1$s existe (%2$s). Le serveur ne peut pas les distinguer, rien n’a donc été fait. Renommez d’abord l’une d’elles dans son fichier de configuration.</string>
+    <string name="error_middleware_twin">Un autre middleware nommé %1$s existe (%2$s). Cette version du serveur ne peut pas les distinguer, rien n’a donc été supprimé. Mettez d’abord à jour Traefik Manager.</string>
+    <string name="error_item_gone">%1$s a changé sur le serveur ou n’existe plus, rien n’a donc été fait. Actualisez et réessayez.</string>
+    <string name="error_server_changed">Le serveur actif a changé, rien n’a donc été fait. Ouvrez-le à nouveau sur le bon serveur.</string>
+    <string name="dashboard_not_loaded">Les réglages du tableau de bord n’ont pas pu être lus depuis le serveur, rien n’a donc été enregistré. Actualisez et réessayez.</string>
 </resources>

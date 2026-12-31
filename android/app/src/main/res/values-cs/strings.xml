@@ -1595,6 +1595,7 @@
     <string name="routes_enabled_named">Trasa %1$s zapnuta</string>
     <string name="routes_error_toggle">Trasu se nepodařilo přepnout</string>
     <string name="routes_deleted_named">Smazáno: %1$s</string>
+    <string name="routes_saved_named">%1$s uloženo</string>
     <string name="routes_error_delete">Trasu se nepodařilo smazat</string>
     <string name="common_error_unknown">neznámá chyba</string>
     <string name="routes_error_unreadable">Server odeslal trasu, kterou aplikace nedokázala přečíst: %1$s</string>
@@ -2495,4 +2496,33 @@
     <string name="routemap_pq">postkvantové</string>
     <string name="logs_facet_pq">výměna klíčů</string>
     <string name="pq_log_lines">Řádky logu</string>
+    <string name="routes_raw_shared_title">Uložit změny sdílených definic?</string>
+    <string name="routes_raw_shared_body">Používají je i jiné trasy, takže uložení je změní pro každou trasu, která je používá. Zrušením se vrátíte do editoru, nic se neuloží.</string>
+    <string name="routes_raw_shared_confirm">Uložit všude</string>
+    <string name="routes_raw_shared_unused">%1$s, definováno v %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s, definováno v %2$s, použito v %3$d trase: %4$s</item>
+        <item quantity="few">%1$s, definováno v %2$s, použito v %3$d trasách: %4$s</item>
+        <item quantity="other">%1$s, definováno v %2$s, použito v %3$d trasách: %4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s, definováno v %2$s, použito v %3$d trase včetně %4$s</item>
+        <item quantity="few">%1$s, definováno v %2$s, použito v %3$d trasách včetně %4$s</item>
+        <item quantity="other">%1$s, definováno v %2$s, použito v %3$d trasách včetně %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">Přejmenovat všude, nebo zkopírovat pro tuto trasu?</string>
+    <string name="routes_raw_copy_body">Vypadá to jako přejmenování, ale definice, ze které pochází, je v jiném souboru a uložení zde ji tam nepřejmenuje. Chcete-li ji přejmenovat všude, zrušte akci a použijte kartu Middleware.</string>
+    <string name="routes_raw_copy_confirm">Vytvořit kopii</string>
+    <string name="routes_raw_copy_from">%1$s zůstává v %2$s beze změny</string>
+    <string name="routes_raw_copy_to">%1$s se vytvoří ve vlastním souboru této trasy</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d další trasa stále používá %2$s: %3$s</item>
+        <item quantity="few">%1$d další trasy stále používají %2$s: %3$s</item>
+        <item quantity="other">%1$d dalších tras stále používá %2$s: %3$s</item>
+    </plurals>
+    <string name="error_route_twin">Existuje další trasa s názvem %1$s (%2$s). Server je nedokáže rozlišit, proto se nic nestalo. Nejprve jednu z nich přejmenujte v jejím konfiguračním souboru.</string>
+    <string name="error_middleware_twin">Existuje další middleware s názvem %1$s (%2$s). Tato verze serveru je nedokáže rozlišit, proto se nic nesmazalo. Nejprve aktualizujte Traefik Manager.</string>
+    <string name="error_item_gone">%1$s se na serveru změnilo nebo už neexistuje, proto se nic nestalo. Obnovte seznam a zkuste to znovu.</string>
+    <string name="error_server_changed">Aktivní server se změnil, proto se nic nestalo. Otevřete to znovu na správném serveru.</string>
+    <string name="dashboard_not_loaded">Nastavení přehledu se nepodařilo načíst ze serveru, proto se nic neuložilo. Obnovte stránku a zkuste to znovu.</string>
 </resources>

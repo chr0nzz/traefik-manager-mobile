@@ -75,7 +75,7 @@ struct AppearanceView: View {
                     get: { app.launcher.density },
                     set: { value in
                         guard let service = app.service else { return }
-                        Task { await app.launcher.setDensity(value, service: service) }
+                        Task { try? await app.launcher.setDensity(value, service: service) }
                     }
                 )) {
                     Text("Rows").tag(LauncherDensity.list)
@@ -131,7 +131,7 @@ struct DiagnosticsView: View {
                 ContentUnavailableView {
                     Label("Diagnostic unavailable", systemImage: "stethoscope")
                 } description: { Text(error) } actions: {
-                    Button("Retry") { Task { await load() } }.buttonStyle(.borderedProminent)
+                    Button("Retry") { Task { await load() } }.prominentButton()
                 }
             } else if let diagnostic {
                 ScrollView {

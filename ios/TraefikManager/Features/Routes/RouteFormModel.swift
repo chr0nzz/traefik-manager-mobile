@@ -16,8 +16,11 @@ final class RouteFormModel {
     private(set) var serviceOptions: [String] = []
     private(set) var middlewareOptions: [MiddlewareDef] = []
     private(set) var saving = false
+    private(set) var saved = false
     var error: String?
+    private(set) var refusals = 0
 
+    private var edited: RouteKey?
     private var ownServices = ServicesByProtocol()
     private var providerServices = ServicesByProtocol()
 
@@ -27,7 +30,7 @@ final class RouteFormModel {
         middlewareOptions.filter { $0.type.ifEmpty("http") == form.protocol.rawValue }
     }
 
-    func load(service: TMService, editing routeId: String?) async {
+    func load(service: TMService, editing key: RouteKey?) async {
         let host = service.scoped(to: nil)
         async let settings = (try? host.settings()) ?? ServerSettings()
         async let configs = (try? service.configs()) ?? ConfigsResponse()
@@ -54,8 +57,14 @@ final class RouteFormModel {
         middlewareOptions = loadedSnapshot?.middlewares ?? []
         domainOptions = Self.mergedDomains(loadedSettings.domains, routes: loadedSnapshot?.routes ?? [])
 
-        if let routeId, let route = loadedSnapshot?.routes.first(where: { $0.id == routeId }) {
+        edited = key
+        if let key, loadedSnapshot?.routes.exactly(key) == nil {
+            error = ServerRules.gone(key.name).localizedDescription
+        } else if let key, let route = loadedSnapshot?.routes.exactly(key) {
+            if let twin = await RoutesStore.editHits(key, in: loadedSnapshot?.routes ?? [], service: service) { error = ServerRules.refusal(key.name, twin).localizedDescription }
             form = RouteFormParsing.form(from: route, knownDomains: domainOptions)
+            form.originalProtocol = key.proto
+            form.originalConfigFile = key.configFile
             form.options38 = Route38Form.from(route, supported: await supports38)
             form.transportTls = TransportTlsForm.from(
                 min: route.stMinVersion, max: route.stMaxVersion,
@@ -123,23 +132,36 @@ final class RouteFormModel {
         if form.backends.isEmpty { form.backends = [BackendServer()] }
     }
 
-    func save(service: TMService) async -> Bool {
+    private func refuse(_ problem: String) {
+        error = problem
+        refusals += 1
+    }
+
+    func save(service: TMService, check: () throws -> Void = {}) async -> Bool {
+        guard !saving, !saved else { return false }
+        if let edited, !form.isEdit {
+            if !loading { refuse(ServerRules.gone(edited.name).localizedDescription) }
+            return false
+        }
         if let problem = form.validationError {
-            error = problem
+            refuse(problem)
             return false
         }
         saving = true
         error = nil
         defer { saving = false }
         do {
+            try check()
+            if let edited { try await RoutesStore.requireEdit(edited, form: form, service: service) }
             let result = try await service.saveRoute(form)
             guard result.worked else {
-                error = result.message ?? result.error ?? String(localized: "Could not save the route")
+                refuse(result.message ?? result.error ?? String(localized: "Could not save the route"))
                 return false
             }
+            saved = true
             return true
         } catch {
-            self.error = error.localizedDescription
+            refuse(error.localizedDescription)
             return false
         }
     }

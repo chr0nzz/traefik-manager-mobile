@@ -5,6 +5,7 @@ struct DemoService: TMService {
     var agentId: String?
 
     var isDemo: Bool { true }
+    var address: String? { nil }
 
     func scoped(to agentId: String?) -> TMService { DemoService(agentId: agentId) }
 
@@ -145,9 +146,9 @@ struct DemoService: TMService {
 
     func agentRoutes(_ agentId: String) async throws -> RoutesResponse { try await routes() }
 
-    func toggleRoute(_ routeId: String, enable: Bool) async throws -> OkResponse {
+    func toggleRoute(_ key: RouteKey) async throws -> OkResponse {
         await settle()
-        DemoState.shared.setDisabled(routeId, !enable)
+        DemoState.shared.setDisabled(key.routeId, key.enabled)
         return OkResponse(ok: true)
     }
 
@@ -156,15 +157,17 @@ struct DemoService: TMService {
         return OkResponse(ok: true)
     }
 
-    func routeRaw(_ routeId: String) async throws -> RawRoute {
+    func apiDescription() async throws -> String { "" }
+
+    func routeRaw(_ key: RouteKey) async throws -> RawRoute {
         RawRoute(
-            raw: "http:\n  routers:\n    demo:\n      rule: Host(`demo.example.com`)\n      service: demo\n",
+            raw: "\(key.proto):\n  routers:\n    demo:\n      rule: Host(`demo.example.com`)\n      service: demo\n",
             configFile: "routes.yml",
-            proto: "http"
+            proto: key.proto
         )
     }
 
-    func saveRouteRaw(_ routeId: String, content: String) async throws -> OkResponse { OkResponse(ok: true) }
+    func saveRouteRaw(_ routeId: String, save: RawRouteSave) async throws -> OkResponse { OkResponse(ok: true) }
 
     func routeHealth() async throws -> RouteHealthSnapshot {
         await settle()
@@ -225,7 +228,7 @@ struct DemoService: TMService {
         return OkResponse(ok: true)
     }
 
-    func deleteMiddleware(_ key: MiddlewareKey, force: Bool) async throws -> OkResponse {
+    func deleteMiddleware(_ middleware: MiddlewareDef, force: Bool) async throws -> OkResponse {
         await settle()
         return OkResponse(ok: true)
     }

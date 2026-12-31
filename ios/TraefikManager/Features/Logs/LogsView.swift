@@ -47,7 +47,7 @@ struct LogsView: View {
             } description: {
                 Text(error)
             } actions: {
-                Button("Retry") { Task { await model.load(app: app, initial: false) } }.buttonStyle(.borderedProminent)
+                Button("Retry") { Task { await model.load(app: app, initial: false) } }.prominentButton()
             }
         } else if let error = model.serverError, model.lines.isEmpty {
             ContentUnavailableView {
@@ -226,7 +226,7 @@ private struct WindowKeyRow: View {
                 FlowLayout(spacing: Spacing.sm) {
                     SectionLabel(text: String(localized: "Filters"))
                     ForEach(LogFacet.allCases.filter { model.facets[$0] != nil }) { facet in
-                        let tint = dead.contains(facet) ? Palette.muted : Palette.blue
+                        let tint = dead.contains(facet) ? Palette.muted : Palette.accent
                         Button { model.facets[facet] = nil } label: {
                             HStack(spacing: 3) {
                                 Image(systemName: "line.3.horizontal.decrease").imageScale(.small)
@@ -243,7 +243,7 @@ private struct WindowKeyRow: View {
                         .buttonStyle(.plain)
                         .accessibilityLabel(String(localized: "Clear \(facet.label) filter", locale: NumberFormat.locale))
                     }
-                    Button("clear") { model.facets = [:] }.font(.caption2).buttonStyle(.plain).foregroundStyle(Palette.blue)
+                    Button("clear") { model.facets = [:] }.font(.caption2).buttonStyle(.plain).foregroundStyle(Palette.accent)
                 }
             }
             HStack {
@@ -308,10 +308,10 @@ struct CountryStrip: View {
                             Text(country.code).font(.caption2.monospaced())
                             Text(country.count.fmt).font(.caption2.monospaced().weight(.bold))
                         }
-                        .foregroundStyle(active ? Palette.blue : Palette.text)
+                        .foregroundStyle(active ? Palette.accent : Palette.text)
                         .padding(.horizontal, Spacing.sm)
                         .padding(.vertical, 4)
-                        .background(active ? Palette.blue.opacity(0.14) : Palette.card, in: Capsule())
+                        .background(active ? Palette.accent.opacity(0.14) : Palette.card, in: Capsule())
                         .overlay(Capsule().strokeBorder(Palette.border))
                     }
                     .buttonStyle(.plain)

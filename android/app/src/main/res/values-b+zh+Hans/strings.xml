@@ -1366,6 +1366,7 @@
     <string name="routes_enabled_named">%1$s 已启用</string>
     <string name="routes_error_toggle">无法切换路由状态</string>
     <string name="routes_deleted_named">%1$s 已删除</string>
+    <string name="routes_saved_named">%1$s 已保存</string>
     <string name="routes_error_delete">无法删除路由</string>
     <string name="common_error_unknown">未知错误</string>
     <string name="routes_error_unreadable">服务器发送了应用无法读取的路由：%1$s</string>
@@ -2216,4 +2217,27 @@
     <string name="routemap_pq">后量子</string>
     <string name="logs_facet_pq">密钥交换</string>
     <string name="pq_log_lines">日志行数</string>
+    <string name="routes_raw_shared_title">保存对共享定义的更改？</string>
+    <string name="routes_raw_shared_body">其他路由也在使用这些内容，因此保存会对使用它们的所有路由生效。选择取消可返回编辑器，不会保存任何内容。</string>
+    <string name="routes_raw_shared_confirm">在所有位置保存</string>
+    <string name="routes_raw_shared_unused">%1$s，定义于 %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="other">%1$s，定义于 %2$s，被 %3$d 个路由使用：%4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="other">%1$s，定义于 %2$s，被 %3$d 个路由使用，包括 %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">在所有位置重命名，还是仅为此路由复制一份？</string>
+    <string name="routes_raw_copy_body">这看起来像是重命名，但其原始定义位于另一个文件中，在此处保存不会在那里重命名。要在所有位置重命名，取消并使用中间件标签页。</string>
+    <string name="routes_raw_copy_confirm">创建副本</string>
+    <string name="routes_raw_copy_from">%1$s 在 %2$s 中保持不变</string>
+    <string name="routes_raw_copy_to">%1$s 将在此路由自己的文件中创建</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="other">还有 %1$d 个其他路由仍在使用 %2$s：%3$s</item>
+    </plurals>
+    <string name="error_route_twin">还有另一个名为 %1$s 的路由（%2$s）。服务器无法区分它们，因此未执行任何操作。请先在配置文件中重命名其中一个。</string>
+    <string name="error_middleware_twin">还有另一个名为 %1$s 的中间件（%2$s）。此服务器版本无法区分它们，因此未删除任何内容。请先更新 Traefik Manager。</string>
+    <string name="error_item_gone">%1$s 在服务器上已更改或已不存在，因此未执行任何操作。请刷新后重试。</string>
+    <string name="error_server_changed">当前服务器已更改，因此未执行任何操作。请在正确的服务器上重新打开。</string>
+    <string name="dashboard_not_loaded">无法从服务器读取仪表板设置，因此未保存任何内容。请刷新后重试。</string>
 </resources>

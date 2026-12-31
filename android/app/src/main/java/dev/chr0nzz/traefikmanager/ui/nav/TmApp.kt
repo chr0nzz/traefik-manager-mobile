@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.nav
 
+import dev.chr0nzz.traefikmanager.data.model.RouteKey
 import dev.chr0nzz.traefikmanager.data.store.MigrationNotice
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -59,6 +60,9 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.navigation.navArgument
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavHostController
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
 import android.net.Uri
 import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.ui.components.LoadingState
@@ -111,6 +115,20 @@ private const val ROUTE_FORM = "route_form"
 private const val ROUTE_RAW = "route_raw"
 private const val MW_FORM = "middleware_form"
 private const val MW_TEMPLATES = "middleware_templates"
+private const val SAVED = "saved"
+
+private fun NavHostController.closeSaved(item: SavedItem?) {
+    if (item != null) previousBackStackEntry?.savedStateHandle?.set(SAVED, item.encode())
+    popBackStack()
+}
+
+@Composable
+private fun NavBackStackEntry.saved(): SavedItem? {
+    val text by savedStateHandle.getStateFlow<String?>(SAVED, null).collectAsStateWithLifecycle()
+    return remember(text) { SavedItem.decode(text) }
+}
+
+private fun NavBackStackEntry.savedShown() = savedStateHandle.set<String?>(SAVED, null)
 
 @Composable
 fun TmApp(
@@ -368,13 +386,15 @@ private fun ConnectedApp(
                     initialStatus = entry.arguments?.getString("status"),
                     initialProto = entry.arguments?.getString("proto"),
                     initialRouteId = entry.arguments?.getString("id"),
+                    saved = entry.saved(),
+                    onSavedShown = { entry.savedShown() },
                     onOpenDrawer = { scope.launch { drawerState.open() } },
                     onCreateRoute = { navController.navigate(ROUTE_FORM) },
-                    onEditRoute = { routeId ->
-                        navController.navigate("$ROUTE_FORM?routeId=${Uri.encode(routeId)}")
+                    onEditRoute = { key ->
+                        navController.navigate("$ROUTE_FORM?routeId=${Uri.encode(key.encode())}")
                     },
-                    onEditYaml = { routeId ->
-                        navController.navigate("$ROUTE_RAW/${Uri.encode(routeId)}")
+                    onEditYaml = { key ->
+                        navController.navigate("$ROUTE_RAW/${Uri.encode(key.encode())}")
                     },
                 )
             }
@@ -388,27 +408,31 @@ private fun ConnectedApp(
                     },
                 ),
             ) { entry ->
+                val route = RouteKey.saved(entry.arguments?.getString("routeId"))
                 RouteFormScreen(
-                    routeId = entry.arguments?.getString("routeId"),
+                    route = route,
                     onClose = { navController.popBackStack() },
-                    onSaved = { navController.popBackStack() },
+                    onSaved = { navController.closeSaved(it.takeIf { route != null }) },
                 )
             }
             composable(
                 route = "$ROUTE_RAW/{routeId}",
                 arguments = listOf(navArgument("routeId") { type = NavType.StringType }),
             ) { entry ->
+                val route = RouteKey.saved(entry.arguments?.getString("routeId")) ?: return@composable
                 RouteRawScreen(
-                    routeId = entry.arguments?.getString("routeId").orEmpty(),
+                    route = route,
                     onClose = { navController.popBackStack() },
-                    onSaved = { navController.popBackStack() },
+                    onSaved = { navController.closeSaved(SavedItem(route.id.substringAfter("::"))) },
                 )
             }
-            composable(TmDestination.Middlewares.route) {
+            composable(TmDestination.Middlewares.route) { entry ->
                 MiddlewaresScreen(
+                    saved = entry.saved(),
+                    onSavedShown = { entry.savedShown() },
                     onOpenDrawer = { scope.launch { drawerState.open() } },
                     onCreate = { navController.navigate(MW_FORM) },
-                    onEdit = { name -> navController.navigate("$MW_FORM?name=${Uri.encode(name)}") },
+                    onEdit = { choice -> navController.navigate("$MW_FORM?name=${Uri.encode(choice)}") },
                     onOpenTemplates = { navController.navigate(MW_TEMPLATES) },
                 )
             }
@@ -422,10 +446,11 @@ private fun ConnectedApp(
                     },
                 ),
             ) { entry ->
+                val middleware = entry.arguments?.getString("name")
                 MiddlewareFormScreen(
-                    middlewareName = entry.arguments?.getString("name"),
+                    middleware = middleware,
                     onClose = { navController.popBackStack() },
-                    onSaved = { navController.popBackStack() },
+                    onSaved = { navController.closeSaved(it.takeIf { middleware != null }) },
                 )
             }
             composable(MW_TEMPLATES) {

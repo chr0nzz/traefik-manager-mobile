@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.chr0nzz.traefikmanager.data.model.ServiceHealthDraft
 import dev.chr0nzz.traefikmanager.data.model.ServiceTypes
+import dev.chr0nzz.traefikmanager.ui.components.FormRefusal
 import dev.chr0nzz.traefikmanager.ui.components.SectionLabel
 import dev.chr0nzz.traefikmanager.ui.settings.FormField
 import dev.chr0nzz.traefikmanager.ui.settings.FormSelect
@@ -48,6 +49,7 @@ fun ServiceEditorSheet(
     services: List<String>,
     busy: Boolean,
     error: String?,
+    refusals: Int,
     onChange: (ServiceDraft) -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit,
@@ -166,7 +168,7 @@ fun ServiceEditorSheet(
             }
 
             if (error != null) {
-                Text(text = error, style = MaterialTheme.typography.bodySmall, color = palette.red)
+                FormRefusal(text = error, refusals = refusals, style = MaterialTheme.typography.bodySmall)
             }
 
             Row(

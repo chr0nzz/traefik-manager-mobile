@@ -58,9 +58,10 @@ struct UIPrefsResponse: Decodable, Sendable {
     var ok = true
     var uiPrefs = UIPrefs()
     var logLineSteps: [Int] = []
+    var accent: JSONValue?
 
     private enum CodingKeys: String, CodingKey {
-        case ok
+        case ok, accent
         case uiPrefs = "ui_prefs"
         case logLineSteps = "log_line_steps"
     }
@@ -70,6 +71,7 @@ struct UIPrefsResponse: Decodable, Sendable {
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         ok = c.value(.ok, default: true)
+        accent = c.optional(.accent)
         uiPrefs = c.value(.uiPrefs, default: UIPrefs())
         logLineSteps = c.value(.logLineSteps, default: [])
     }
@@ -119,9 +121,12 @@ struct DashboardConfig: Codable, Hashable, Sendable {
     var customGroups: [CustomGroup] = []
     var tmRouteName = "traefik-manager"
     var server = ""
+    var groupOrder: [String]?
+    var readWhole = true
 
     private enum CodingKeys: String, CodingKey {
         case server
+        case groupOrder = "group_order"
         case routeOverrides = "route_overrides"
         case customGroups = "custom_groups"
         case tmRouteName = "tm_route_name"
@@ -135,6 +140,17 @@ struct DashboardConfig: Codable, Hashable, Sendable {
         customGroups = c.value(.customGroups, default: [])
         tmRouteName = c.value(.tmRouteName, default: "traefik-manager")
         server = c.value(.server, default: "")
+        if case let .array(items)? = c.optional(.groupOrder) as JSONValue? {
+            groupOrder = items.compactMap { if case let .string(name) = $0 { name } else { nil } }
+        }
+        readWhole = Self.reads([String: RouteOverride].self, c, .routeOverrides) && Self.reads([CustomGroup].self, c, .customGroups)
+    }
+}
+
+extension DashboardConfig {
+    private static func reads<T: Decodable>(_ type: T.Type, _ c: KeyedDecodingContainer<CodingKeys>, _ key: CodingKeys) -> Bool {
+        guard c.contains(key), (try? c.decodeNil(forKey: key)) != true else { return true }
+        return (try? c.decode(type, forKey: key)) != nil
     }
 }
 
@@ -214,11 +230,29 @@ enum LauncherBuilder {
         config.customGroups.map(\.name) + builtInGroups + [other]
     }
 
+    private static func sections(_ config: DashboardConfig, used: Set<String>) -> [String] {
+        guard let chosen = config.groupOrder, !chosen.isEmpty else { return order(config) }
+        let custom = distinct(config.customGroups.map(\.name))
+        let shown = builtInGroups.filter { used.contains($0) && !custom.contains($0) } + custom
+            + [other].filter { used.contains($0) && !custom.contains($0) }
+        var out = distinct(chosen).filter(shown.contains)
+        for (index, name) in shown.enumerated() where !out.contains(name) {
+            let before = shown[..<index].last(where: out.contains).flatMap(out.firstIndex(of:))
+            out.insert(name, at: before.map { $0 + 1 } ?? 0)
+        }
+        return out
+    }
+
+    private static func distinct(_ names: [String]) -> [String] {
+        var seen = Set<String>()
+        return names.filter { seen.insert($0).inserted }
+    }
+
     static func build(routes: [Route], config: DashboardConfig, includeHidden: Bool) -> [LauncherGroup] {
         let custom = Set(config.customGroups.map(\.name))
         let apps = routes.map { app($0, config: config) }.filter { includeHidden || !$0.hidden }
         let byGroup = Dictionary(grouping: apps, by: \.group)
-        return order(config).compactMap { name in
+        return sections(config, used: Set(byGroup.keys)).compactMap { name in
             guard let members = byGroup[name], !members.isEmpty else { return nil }
             return LauncherGroup(
                 name: name,

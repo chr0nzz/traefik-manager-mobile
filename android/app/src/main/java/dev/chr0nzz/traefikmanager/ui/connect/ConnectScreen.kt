@@ -79,7 +79,7 @@ fun ConnectScreen(viewModel: ConnectViewModel = hiltViewModel()) {
             Text(
                 text = buildAnnotatedString {
                     append(appName.substringBeforeLast(' ', "") + " ")
-                    withStyle(SpanStyle(color = palette.blue)) { append(appName.substringAfterLast(' ')) }
+                    withStyle(SpanStyle(color = palette.accent)) { append(appName.substringAfterLast(' ')) }
                 },
                 style = MaterialTheme.typography.headlineMedium,
                 color = MaterialTheme.colorScheme.onBackground,

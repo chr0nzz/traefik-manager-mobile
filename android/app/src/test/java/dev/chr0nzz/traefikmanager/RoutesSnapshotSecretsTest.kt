@@ -202,7 +202,7 @@ class RoutesSnapshotSecretsTest {
         val dashboard = DashboardRepository(provider, snapshots, serverScope, scope)
         withTimeout(20_000) { dashboard.refresh() }
         servicesDown = true
-        val viewModel = ServicesViewModel(ServicesRepository(provider, dashboard, serverScope), serverScope)
+        val viewModel = ServicesViewModel(ServicesRepository(provider, dashboard), serverScope)
         val cached = withTimeout(10_000) { viewModel.state.first { it.services.isNotEmpty() && !it.loading && !it.refreshing } }
         assertFalse(cached.authorable)
         assertTrue(cached.raw.isEmpty())

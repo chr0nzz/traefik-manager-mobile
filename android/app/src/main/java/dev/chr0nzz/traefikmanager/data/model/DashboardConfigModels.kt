@@ -1,7 +1,18 @@
 package dev.chr0nzz.traefikmanager.data.model
 
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.nullable
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 @Serializable
 data class UiPrefs(
@@ -19,6 +30,7 @@ data class UiPrefsResponse(
     val ok: Boolean = true,
     @SerialName("ui_prefs") val uiPrefs: UiPrefs = UiPrefs(),
     @SerialName("log_line_steps") val logLineSteps: List<Int> = emptyList(),
+    val accent: JsonElement? = null,
 )
 
 @Serializable
@@ -36,12 +48,27 @@ data class RouteOverride(
 @Serializable
 data class CustomGroup(val name: String = "")
 
+object NameList : KSerializer<List<String>?> {
+    private val names = ListSerializer(String.serializer()).nullable
+
+    override val descriptor: SerialDescriptor = names.descriptor
+
+    override fun serialize(encoder: Encoder, value: List<String>?) = names.serialize(encoder, value)
+
+    override fun deserialize(decoder: Decoder): List<String>? {
+        val json = decoder as? JsonDecoder ?: return names.deserialize(decoder)
+        val items = json.decodeJsonElement() as? JsonArray ?: return null
+        return items.mapNotNull { item -> (item as? JsonPrimitive)?.takeIf { it.isString }?.content }
+    }
+}
+
 @Serializable
 data class DashboardConfig(
     @SerialName("route_overrides") val routeOverrides: Map<String, RouteOverride> = emptyMap(),
     @SerialName("custom_groups") val customGroups: List<CustomGroup> = emptyList(),
     @SerialName("tm_route_name") val tmRouteName: String = "traefik-manager",
     val server: String = "",
+    @SerialName("group_order") @Serializable(NameList::class) val groupOrder: List<String>? = null,
 )
 
 object RouteIcons {

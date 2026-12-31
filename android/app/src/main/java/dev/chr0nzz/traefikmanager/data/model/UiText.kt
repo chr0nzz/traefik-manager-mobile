@@ -66,8 +66,8 @@ sealed interface UiText {
 
 open class LocalizedException(val text: UiText) : Exception()
 
-fun fail(message: String?, @StringRes fallback: Int): Nothing =
-    throw LocalizedException(UiText.messageOr(message, fallback))
+fun fail(message: String?, @StringRes fallback: Int, vararg args: Any): Nothing =
+    throw LocalizedException(message?.takeIf { it.isNotBlank() }?.let(UiText::Raw) ?: UiText.of(fallback, *args))
 
 fun failHttp(message: String?, @StringRes fallback: Int, code: Int): Nothing =
     throw LocalizedException(message?.takeIf { it.isNotBlank() }?.let(UiText::Raw) ?: UiText.http(fallback, code))

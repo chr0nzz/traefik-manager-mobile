@@ -1,5 +1,10 @@
 package dev.chr0nzz.traefikmanager.ui.routes
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
+import dev.chr0nzz.traefikmanager.data.model.RouteKey
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
+import dev.chr0nzz.traefikmanager.data.model.key
+import dev.chr0nzz.traefikmanager.data.model.twinsOf
 import dev.chr0nzz.traefikmanager.data.model.LocalizedException
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
@@ -19,6 +24,7 @@ import dev.chr0nzz.traefikmanager.data.repo.RouteHealthRepository
 import dev.chr0nzz.traefikmanager.data.repo.RoutesRepository
 import dev.chr0nzz.traefikmanager.data.repo.ServicesRepository
 import javax.inject.Inject
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,13 +53,15 @@ data class PingState(
 )
 
 data class CertOffer(
+    val server: ApiState.Ready,
     val routeName: String,
     val certs: List<CertEntry>,
 )
 
 data class RoutesUiState(
+    val server: ApiState.Ready? = null,
     val certOffer: CertOffer? = null,
-    val pingResults: Map<String, PingState> = emptyMap(),
+    val pingResults: Map<RouteKey, PingState> = emptyMap(),
     val icons: dev.chr0nzz.traefikmanager.data.repo.IconContext = dev.chr0nzz.traefikmanager.data.repo.IconContext(),
     val loading: Boolean = true,
     val refreshing: Boolean = false,
@@ -69,6 +77,9 @@ data class RoutesUiState(
     val error: UiText? = null,
     val message: UiText? = null,
 ) {
+    fun healthOf(route: Route): RouteHealth? =
+        health[route.id].takeIf { routes.twinsOf(route.key).isEmpty() }
+
     val visible: List<Route>
         get() = routes.filter { route ->
             val matchesProtocol = when (protocol) {
@@ -111,10 +122,12 @@ class RoutesViewModel @Inject constructor(
             _state.update { it.copy(icons = icons) }
         }
         viewModelScope.launch {
+            val server = repository.server()
             val stored = runCatching { repository.cached() }.getOrNull()
             if (stored != null && _state.value.routes.isEmpty()) {
                 _state.update {
                     it.copy(
+                        server = server,
                         loading = false,
                         refreshing = true,
                         routes = stored.routes,
@@ -130,6 +143,10 @@ class RoutesViewModel @Inject constructor(
     }
 
     fun refresh() = load(initial = false)
+
+    suspend fun reload(): Boolean = viewModelScope.async { fetch() }.await()
+
+    fun tellSaved(item: SavedItem) = _state.update { it.copy(message = UiText.of(R.string.routes_saved_named, item.name)) }
 
     fun onQueryChange(value: String) = _state.update { it.copy(query = value) }
 
@@ -157,7 +174,8 @@ class RoutesViewModel @Inject constructor(
     fun onStatusChange(value: StatusFilter) = _state.update { it.copy(status = value) }
 
     fun ping(route: Route) {
-        _state.update { it.copy(pingResults = it.pingResults + (route.id to PingState(running = true))) }
+        val server = _state.value.server ?: return
+        _state.update { it.copy(pingResults = it.pingResults + (route.key to PingState(running = true))) }
         viewModelScope.launch {
             val result = runCatching { repository.ping(route) }
             val next = result.fold(
@@ -184,23 +202,28 @@ class RoutesViewModel @Inject constructor(
                     PingState(running = false, ok = false, detail = UiText.failure(throwable, R.string.routes_ping_failed))
                 },
             )
-            _state.update { it.copy(pingResults = it.pingResults + (route.id to next)) }
+            _state.update {
+                if (it.server?.place != server.place) it else it.copy(pingResults = it.pingResults + (route.key to next))
+            }
         }
     }
 
     fun consumeMessage() = _state.update { it.copy(message = null) }
 
     fun toggle(route: Route) {
+        val server = _state.value.server ?: return
         if (_state.value.togglingId != null) return
         _state.update { it.copy(togglingId = route.id) }
         viewModelScope.launch {
-            runCatching { repository.toggle(route.id, !route.enabled) }.fold(
+            val result = runCatching { repository.toggle(route, server) }
+            if (_state.value.server?.place != server.place) return@launch
+            result.fold(
                 onSuccess = {
                     _state.update { current ->
                         current.copy(
                             togglingId = null,
                             routes = current.routes.map {
-                                if (it.id == route.id) it.copy(enabled = !route.enabled) else it
+                                if (it.key == route.key) it.copy(enabled = !route.enabled) else it
                             },
                             message = UiText.of(
                                 if (route.enabled) R.string.routes_disabled_named else R.string.routes_enabled_named,
@@ -220,34 +243,42 @@ class RoutesViewModel @Inject constructor(
     }
 
     fun delete(route: Route) {
+        val server = _state.value.server ?: return
+        if (_state.value.togglingId != null) return
         _state.update { it.copy(togglingId = route.id) }
         viewModelScope.launch {
-            val freed = runCatching { certsFreedBy(route) }.getOrNull().orEmpty()
-            runCatching { repository.delete(route) }.fold(
+            val freed = runCatching { certsFreedBy(route, server) }.getOrNull().orEmpty()
+            runCatching { repository.delete(route, server) }.fold(
                 onSuccess = {
                     _state.update {
                         it.copy(
-                            togglingId = null,
+                            togglingId = it.togglingId.takeIf { _ -> it.server?.place != server.place },
                             message = UiText.of(R.string.routes_deleted_named, route.name),
-                            certOffer = freed.takeIf { certs -> certs.isNotEmpty() }?.let { certs -> CertOffer(route.name, certs) },
+                            certOffer = freed
+                                .takeIf { certs -> certs.isNotEmpty() && it.server?.place == server.place }
+                                ?.let { certs -> CertOffer(server, route.name, certs) },
                         )
                     }
                     load(initial = false)
                 },
                 onFailure = { throwable ->
                     _state.update {
-                        it.copy(togglingId = null, message = UiText.failure(throwable, R.string.routes_error_delete))
+                        it.copy(
+                            togglingId = it.togglingId.takeIf { _ -> it.server?.place != server.place },
+                            message = UiText.failure(throwable, R.string.routes_error_delete),
+                        )
                     }
                 },
             )
         }
     }
 
-    private suspend fun certsFreedBy(route: Route): List<CertEntry> {
+    private suspend fun certsFreedBy(route: Route, on: ApiState.Ready): List<CertEntry> {
         val hosts = CertCleanup.hostsOf(route)
-        if (hosts.isEmpty() || !certificates.manage().available) return emptyList()
-        val usage = certificates.usage(listOf(route.id)) ?: return emptyList()
-        return CertCleanup.freedBy(hosts, certificates.load().certs, usage)
+        if (hosts.isEmpty() || _state.value.routes.twinsOf(route.key).isNotEmpty()) return emptyList()
+        if (!certificates.manage(on).available) return emptyList()
+        val usage = certificates.usage(listOf(route.id), on) ?: return emptyList()
+        return CertCleanup.freedBy(hosts, certificates.load(on).certs, usage)
     }
 
     fun dismissCertOffer() = _state.update { it.copy(certOffer = null) }
@@ -257,7 +288,7 @@ class RoutesViewModel @Inject constructor(
         _state.update { it.copy(certOffer = null) }
         viewModelScope.launch {
             val message = runCatching {
-                certificates.remove(offer.certs.map { CertRef(it.resolver, it.main) })
+                certificates.remove(offer.certs.map { CertRef(it.resolver, it.main) }, offer.server)
             }.fold(
                 onSuccess = { response -> CertCleanup.outcome(response, offer.certs.size) },
                 onFailure = { throwable -> UiText.failure(throwable, R.string.certs_error_remove) },
@@ -275,9 +306,10 @@ class RoutesViewModel @Inject constructor(
         }
     }
 
-    private fun loadServices() {
+    private fun loadServices(server: ApiState.Ready) {
         viewModelScope.launch {
-            val envelope = runCatching { servicesRepository.load() }.getOrNull() ?: return@launch
+            val envelope = runCatching { servicesRepository.load(server) }.getOrNull() ?: return@launch
+            if (!repository.isOn(server)) return@launch
             _state.update { state ->
                 state.copy(
                     services = ServiceRows.from(envelope).associateBy { BackendHealth.key(it.proto.name, it.shortName) },
@@ -286,42 +318,56 @@ class RoutesViewModel @Inject constructor(
         }
     }
 
-    private fun loadHealth() {
+    private fun loadHealth(server: ApiState.Ready) {
         viewModelScope.launch {
-            val snapshot = routeHealth.refresh() ?: return@launch
+            val snapshot = routeHealth.refresh(server) ?: return@launch
             _state.update {
                 it.copy(health = snapshot.routes, healthCheckedAt = snapshot.checkedAt)
             }
         }
     }
 
+    private fun RoutesUiState.on(next: ApiState.Ready): RoutesUiState {
+        val before = server ?: return this
+        if (before.place == next.place) return this
+        return copy(server = next, certOffer = null, togglingId = null, routes = emptyList(), health = emptyMap(), services = emptyMap(), configErrors = emptyList(), pingResults = emptyMap(), loading = true)
+    }
+
     private fun load(initial: Boolean) {
         _state.update { it.copy(loading = initial && it.routes.isEmpty(), refreshing = !initial, error = null) }
-        viewModelScope.launch {
-            runCatching { repository.load() }.fold(
-                onSuccess = { snapshot ->
-                    loadHealth()
-                    loadServices()
-                    _state.update {
-                        it.copy(
-                            loading = false,
-                            refreshing = false,
-                            routes = snapshot.routes,
-                            configErrors = snapshot.configErrors,
-                            error = null,
-                        )
-                    }
-                },
-                onFailure = { throwable ->
-                    _state.update {
-                        it.copy(
-                            loading = false,
-                            refreshing = false,
-                            error = describeLoadFailure(throwable),
-                        )
-                    }
-                },
-            )
-        }
+        viewModelScope.launch { fetch() }
+    }
+
+    private suspend fun fetch(): Boolean {
+        val server = repository.server()
+        _state.update { it.on(server) }
+        val result = runCatching { repository.loadOn(server) }
+        if (!repository.isOn(server)) return false
+        result.fold(
+            onSuccess = { snapshot ->
+                loadHealth(server)
+                loadServices(server)
+                _state.update {
+                    it.copy(
+                        server = server,
+                        loading = false,
+                        refreshing = false,
+                        routes = snapshot.routes,
+                        configErrors = snapshot.configErrors,
+                        error = null,
+                    )
+                }
+            },
+            onFailure = { throwable ->
+                _state.update {
+                    it.copy(
+                        loading = false,
+                        refreshing = false,
+                        error = describeLoadFailure(throwable),
+                    )
+                }
+            },
+        )
+        return result.isSuccess
     }
 }

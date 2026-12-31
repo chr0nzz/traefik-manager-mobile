@@ -100,7 +100,7 @@ struct CertificatesView: View {
             } description: {
                 Text(loadError)
             } actions: {
-                Button("Retry") { Task { await load() } }.buttonStyle(.borderedProminent)
+                Button("Retry") { Task { await load() } }.prominentButton()
             }
         } else if certs.isEmpty {
             ContentUnavailableView {
@@ -212,7 +212,7 @@ struct CertificatesView: View {
         do {
             let response = try await fetched
             certs = CertRows.from(response.certs)
-            app.reportCount(.certificates, response.certs.count)
+            app.reportCount(.certificates, response.certs.count, from: service)
             serverError = response.error.flatMap { $0.isBlank ? nil : $0 }
         } catch {
             loadError = error.localizedDescription
@@ -273,7 +273,7 @@ private struct CertCard: View {
                     }
                     .font(.caption2)
                     .buttonStyle(.plain)
-                    .foregroundStyle(Palette.blue)
+                    .foregroundStyle(Palette.accent)
                 }
             }
             Divider().overlay(Palette.border).padding(.top, Spacing.xs)

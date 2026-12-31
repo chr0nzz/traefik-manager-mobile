@@ -8,7 +8,9 @@ struct ServiceEditorView: View {
     var onSaved: (String) -> Void
 
     @State private var saving = false
+    @State private var bound: TMService?
     @State private var error: String?
+    @State private var refusals = 0
 
     private var serviceOptions: [String] {
         app.services.rows.map(\.shortName).filter { $0 != draft.originalName }
@@ -24,7 +26,7 @@ struct ServiceEditorView: View {
                 }
             }
             if let error {
-                Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.red).font(.footnote) }
+                Section { Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Palette.red).font(.footnote).id(FormRefusal.row) }
             }
 
             Section {
@@ -83,8 +85,10 @@ struct ServiceEditorView: View {
                 healthSection
             }
         }
+        .showsRefusal(error, refusals: refusals)
         .task {
-            if let service = app.service, await service.supports38() { draft.streamBodyShown = true }
+            bound = bound ?? app.service
+            if let service = bound, await service.supports38() { draft.streamBodyShown = true }
         }
         .disabled(saving)
         .navigationTitle(draft.adding ? String(localized: "New service") : String(localized: "Edit service"))
@@ -170,21 +174,24 @@ struct ServiceEditorView: View {
     private func save() {
         if let problem = draft.problem {
             error = problem
+            refusals += 1
             return
         }
-        guard let service = app.service else { return }
+        guard !saving, let service = bound else { return }
         saving = true
         error = nil
         Task {
-            defer { saving = false }
             do {
+                try app.stillOn(service)
                 let name = try await app.services.save(draft, service: service)
                 await app.refreshServices()
                 app.routes.noteExternalChange()
                 onSaved(name)
                 dismiss()
             } catch {
+                saving = false
                 self.error = error.localizedDescription
+                refusals += 1
             }
         }
     }

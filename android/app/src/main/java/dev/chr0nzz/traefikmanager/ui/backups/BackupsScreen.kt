@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.backups
 
+import androidx.compose.runtime.key
+import dev.chr0nzz.traefikmanager.ui.components.rememberOnServer
 import androidx.annotation.StringRes
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -95,10 +97,10 @@ fun BackupsScreen(
     val resources = LocalResources.current
     val refreshState = rememberPullToRefreshState()
 
-    var restoreTarget by remember { mutableStateOf<BackupEntry?>(null) }
-    var deleteTarget by remember { mutableStateOf<BackupEntry?>(null) }
-    var restoreCommitTarget by remember { mutableStateOf<GitCommit?>(null) }
-    var pushOpen by rememberSaveable { mutableStateOf(false) }
+    var restoreTarget by remember(state.server?.place) { mutableStateOf<BackupEntry?>(null) }
+    var deleteTarget by remember(state.server?.place) { mutableStateOf<BackupEntry?>(null) }
+    var restoreCommitTarget by remember(state.server?.place) { mutableStateOf<GitCommit?>(null) }
+    var pushOpen by rememberOnServer(state.server?.place, false)
 
     LaunchedEffect(state.message) {
         val message = state.message ?: return@LaunchedEffect
@@ -108,6 +110,7 @@ fun BackupsScreen(
 
     restoreTarget?.let { entry ->
         TypedConfirmDialog(
+            item = entry,
             title = stringResource(R.string.common_restore_named_question, entry.name),
             consequence = stringResource(
                 when (entry.kind) {
@@ -144,6 +147,7 @@ fun BackupsScreen(
 
     restoreCommitTarget?.let { commit ->
         TypedConfirmDialog(
+            item = commit,
             title = stringResource(R.string.common_restore_named_question, commit.shaShort),
             consequence = stringResource(R.string.backups_restore_commit),
             actionLabel = stringResource(R.string.common_restore),
@@ -156,13 +160,15 @@ fun BackupsScreen(
     }
 
     if (pushOpen) {
-        PushDialog(
-            onDismiss = { pushOpen = false },
-            onPush = { message ->
-                viewModel.push(message)
-                pushOpen = false
-            },
-        )
+        key(state.server?.place) {
+            PushDialog(
+                onDismiss = { pushOpen = false },
+                onPush = { message ->
+                    viewModel.push(message)
+                    pushOpen = false
+                },
+            )
+        }
     }
 
     state.diffFor?.let { commit ->

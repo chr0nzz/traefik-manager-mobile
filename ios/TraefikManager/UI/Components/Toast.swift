@@ -3,10 +3,12 @@ import SwiftUI
 /// Brief bottom message, the iOS stand-in for Android's snackbar.
 struct ToastModifier: ViewModifier {
     @Binding var message: String?
+    var hidden = false
+    @State private var onScreen = true
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottom) {
-            if let message {
+            if let message, onScreen, !hidden {
                 Text(message)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.white)
@@ -19,17 +21,19 @@ struct ToastModifier: ViewModifier {
                     .accessibilityAddTraits(.updatesFrequently)
                     .task(id: message) {
                         UIAccessibility.post(notification: .announcement, argument: message)
-                        try? await Task.sleep(for: .seconds(2.5))
+                        guard (try? await Task.sleep(for: .seconds(2.5))) != nil else { return }
                         withAnimation { self.message = nil }
                     }
             }
         }
         .animation(.spring(duration: 0.3), value: message)
+        .onAppear { onScreen = true }
+        .onDisappear { onScreen = false }
     }
 }
 
 extension View {
-    func toast(_ message: Binding<String?>) -> some View {
-        modifier(ToastModifier(message: message))
+    func toast(_ message: Binding<String?>, hidden: Bool = false) -> some View {
+        modifier(ToastModifier(message: message, hidden: hidden))
     }
 }

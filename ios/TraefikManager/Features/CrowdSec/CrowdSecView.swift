@@ -165,7 +165,7 @@ struct CrowdSecView: View {
                     model.toggleFacet(facet, value, app: app)
                 }
             }
-            Button("Clear all") { model.clearFilters(app: app) }.font(.caption2).buttonStyle(.plain).foregroundStyle(Palette.blue)
+            Button("Clear all") { model.clearFilters(app: app) }.font(.caption2).buttonStyle(.plain).foregroundStyle(Palette.accent)
         }
     }
 
@@ -176,10 +176,10 @@ struct CrowdSecView: View {
                 Text(value).font(.caption2.monospaced().weight(.bold)).lineLimit(1)
                 Image(systemName: "xmark").imageScale(.small)
             }
-            .foregroundStyle(Palette.blue)
+            .foregroundStyle(Palette.accent)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(Palette.blue.opacity(0.1), in: Capsule())
+            .background(Palette.accent.opacity(0.1), in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(String(localized: "Remove the \(label) filter", locale: NumberFormat.locale))
@@ -448,7 +448,7 @@ private struct CrowdSecDesk: View {
                     Button { onFacet(facet, row.key) } label: {
                         HStack(spacing: Spacing.xs) {
                             if let flag = rowFlag?(row) { Text(flag).font(.caption2) }
-                            Text(row.label).font(.caption2.monospaced()).foregroundStyle(active ? Palette.blue : Palette.text).lineLimit(1)
+                            Text(row.label).font(.caption2.monospaced()).foregroundStyle(active ? Palette.accent : Palette.text).lineLimit(1)
                             Spacer(minLength: Spacing.xs)
                             if row.open > 0 {
                                 Image(systemName: "lock.open").font(.system(size: 9)).foregroundStyle(Palette.yellow)
@@ -458,7 +458,7 @@ private struct CrowdSecDesk: View {
                         }
                         .padding(.vertical, 3)
                         .padding(.horizontal, 4)
-                        .background(active ? Palette.blue.opacity(0.1) : .clear, in: RoundedRectangle(cornerRadius: 4))
+                        .background(active ? Palette.accent.opacity(0.1) : .clear, in: RoundedRectangle(cornerRadius: 4))
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -560,7 +560,7 @@ private struct DecisionRow: View {
     let onDelete: () -> Void
 
     var body: some View {
-        Card(accent: decision.own ? Palette.blue : Palette.muted, spacing: 2) {
+        Card(accent: decision.own ? Palette.accent : Palette.muted, spacing: 2) {
             HStack(spacing: Spacing.sm) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(decision.value).font(.caption.monospaced().weight(.bold)).lineLimit(1)

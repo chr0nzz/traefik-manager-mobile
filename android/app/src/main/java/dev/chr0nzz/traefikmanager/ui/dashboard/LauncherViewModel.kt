@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.dashboard
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,6 +43,9 @@ class LauncherViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(LauncherUiState())
+    private val writes = Mutex()
+    private var waiting = 0
+    private var failed: UiText? = null
     val state: StateFlow<LauncherUiState> = _state.asStateFlow()
 
     init {
@@ -71,7 +76,10 @@ class LauncherViewModel @Inject constructor(
 
     fun openSettings(open: Boolean) = _state.update { it.copy(settingsOpen = open) }
 
-    fun consumeMessage() = _state.update { it.copy(message = null) }
+    fun consumeMessage() {
+        failed = null
+        _state.update { it.copy(message = null) }
+    }
 
     private fun load() {
         _state.update { it.copy(loading = it.snapshot.groups.isEmpty()) }
@@ -81,39 +89,43 @@ class LauncherViewModel @Inject constructor(
         }
     }
 
-    fun setDensity(density: LauncherDensity) = write(UiText.of(R.string.dashboard_saved_layout)) {
-        repository.setDensity(if (density == LauncherDensity.Icons) "icons" else "list")
+    fun setDensity(density: LauncherDensity) = write(UiText.of(R.string.dashboard_saved_layout)) { shown ->
+        repository.setDensity(if (density == LauncherDensity.Icons) "icons" else "list", shown.server)
     }
 
-    fun saveOverride(routeId: String, override: RouteOverride) = write(UiText.of(R.string.dashboard_saved_card)) {
-        repository.saveOverride(_state.value.snapshot.config, routeId, override)
+    fun saveOverride(routeId: String, override: RouteOverride) = write(UiText.of(R.string.dashboard_saved_card), closes = routeId) { shown ->
+        repository.saveOverride(shown, routeId, override)
     }
 
-    fun setHidden(routeId: String, hidden: Boolean) = write(UiText.of(if (hidden) R.string.dashboard_saved_hidden else R.string.dashboard_saved_shown)) {
-        repository.setHidden(_state.value.snapshot.config, routeId, hidden)
+    fun setHidden(routeId: String, hidden: Boolean) = write(UiText.of(if (hidden) R.string.dashboard_saved_hidden else R.string.dashboard_saved_shown), closes = routeId) { shown ->
+        repository.setHidden(shown, routeId, hidden)
     }
 
-    fun addGroup(name: String) = write(UiText.of(R.string.dashboard_saved_group_added)) {
-        repository.addGroup(_state.value.snapshot.config, name)
+    fun addGroup(name: String) = write(UiText.of(R.string.dashboard_saved_group_added)) { shown ->
+        repository.addGroup(shown, name)
     }
 
-    fun removeGroup(name: String) = write(UiText.of(R.string.dashboard_saved_group_removed)) {
-        repository.removeGroup(_state.value.snapshot.config, name)
+    fun removeGroup(name: String) = write(UiText.of(R.string.dashboard_saved_group_removed)) { shown ->
+        repository.removeGroup(shown, name)
     }
 
-    private fun write(success: UiText, block: suspend () -> Unit) {
-        if (_state.value.saving) return
+    private fun write(success: UiText, closes: String? = null, block: suspend (LauncherSnapshot) -> Unit) {
+        val shown = _state.value.snapshot
+        waiting++
         _state.update { it.copy(saving = true) }
         viewModelScope.launch {
-            val result = runCatching { block() }
+            val result = writes.withLock { runCatching { block(shown) } }
+            waiting--
+            val failure = result.exceptionOrNull()?.let { UiText.failure(it, R.string.error_could_not_save_the_dashboard) }
+            if (failure != null) failed = failure
             _state.update {
                 it.copy(
-                    saving = false,
-                    editing = null,
-                    message = result.exceptionOrNull()?.let { UiText.failure(it, R.string.error_could_not_save_the_dashboard) } ?: success,
+                    saving = waiting > 0,
+                    editing = it.editing?.takeIf { app -> app.id != closes },
+                    message = failed ?: success,
                 )
             }
-            load()
+            if (waiting == 0) load()
         }
     }
 }

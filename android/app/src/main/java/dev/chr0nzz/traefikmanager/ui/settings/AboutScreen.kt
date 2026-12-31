@@ -107,7 +107,7 @@ fun AboutScreen(
                     Text(
                         text = stringResource(R.string.about_licence_line),
                         style = MaterialTheme.typography.labelSmall,
-                        color = palette.blue,
+                        color = palette.accent,
                         modifier = Modifier
                             .padding(top = 2.dp)
                             .clickable { uriHandler.openUri("https://xyzlab.dev") },

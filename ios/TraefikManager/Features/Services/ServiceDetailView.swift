@@ -9,16 +9,49 @@ struct ServiceDetailView: View {
 
     @State private var editing: ServiceDraft?
     @State private var confirmDelete = false
+    @State private var leaving = false
+    @State private var said: String?
+    @State private var followed: String?
     @State private var blocked: (message: String, routers: [String], parents: [String])?
 
-    private var row: ServiceRow? { app.services.rows.first { $0.key == key || $0.shortName == key } }
+    private var row: ServiceRow? {
+        let shown = followed ?? key
+        return app.services.rows.first { $0.key == shown || $0.shortName == shown }
+    }
 
     var body: some View {
+        detail.onChange(of: app.generation) {
+            confirmDelete = false
+            editing = nil
+            blocked = nil
+        }
+        .toast($message, hidden: leaving || message != said)
+    }
+
+    @ViewBuilder
+    private var detail: some View {
         if let row {
             content(row)
         } else {
             ContentUnavailableView("Select a service", systemImage: "hand.tap", description: Text("Pick one from the list to see its backends."))
         }
+    }
+
+    private func saved(_ name: String, was: String) {
+        say(String(localized: "Service \(name) saved", locale: NumberFormat.locale))
+        guard name != was, app.services.error == nil else { return }
+        let found = app.services.rows.filter { $0.proto == .http && $0.provider == "file" && $0.shortName == name }
+        if found.count == 1 {
+            followed = found[0].key
+        } else {
+            leaving = true
+            dismiss()
+        }
+    }
+
+    private func say(_ text: String) {
+        said = text
+        message = text
     }
 
     private func content(_ row: ServiceRow) -> some View {
@@ -104,7 +137,7 @@ struct ServiceDetailView: View {
         .toolbar { actions(row) }
         .shellSheet(item: $editing) { draft in
             NavigationStack {
-                ServiceEditorView(draft: draft) { message = String(localized: "Service \($0) saved", locale: NumberFormat.locale) }
+                ServiceEditorView(draft: draft) { saved($0, was: draft.originalName) }
             }
         }
         .confirmationDialog(String(localized: "Delete \"\(row.shortName)\"?", locale: NumberFormat.locale), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -126,7 +159,7 @@ struct ServiceDetailView: View {
                 if !row.servers.isEmpty {
                     Button {
                         UIPasteboard.general.string = row.servers.map(\.target).joined(separator: "\n")
-                        message = String(localized: "Copied")
+                        say(String(localized: "Copied"))
                     } label: { Label("Copy backend URLs", systemImage: "doc.on.doc") }
                 }
                 if canAuthor && row.isComposite {
@@ -136,7 +169,8 @@ struct ServiceDetailView: View {
                 }
                 if canAuthor && (row.owned || !row.isComposite) {
                     Button {
-                        editing = ServiceDraft.from(name: row.name, service: app.services.raw[row.shortName])
+                        guard let definition = app.services.raw[row.shortName] else { return }
+                        editing = ServiceDraft.from(name: row.name, service: definition)
                     } label: { Label("Edit service", systemImage: "pencil") }
                     Button(role: .destructive) { confirmDelete = true } label: { Label("Delete service", systemImage: "trash") }
                 }
@@ -155,14 +189,16 @@ struct ServiceDetailView: View {
         Task {
             do {
                 try await app.services.delete(row.shortName, force: force, service: service)
-                message = String(localized: "Service \(row.shortName) deleted", locale: NumberFormat.locale)
+                leaving = true
+                say(String(localized: "Service \(row.shortName) deleted", locale: NumberFormat.locale))
                 dismiss()
                 await app.refreshServices()
                 app.routes.noteExternalChange()
             } catch let APIError.inUse(text, routers, parents, _) {
+                guard AppModel.same(service, app.service) else { return }
                 blocked = (text ?? String(localized: "Could not delete the service"), routers, parents)
             } catch {
-                message = error.localizedDescription
+                say(error.localizedDescription)
             }
         }
     }
@@ -172,12 +208,12 @@ struct ServiceDetailView: View {
         Task {
             do {
                 let owned = try await app.services.setOwnership(row.shortName, adopt: adopt, service: service)
-                message = owned
+                say(owned
                     ? String(localized: "Traefik Manager now manages \(row.shortName)", locale: NumberFormat.locale)
-                    : String(localized: "\(row.shortName) is no longer managed here", locale: NumberFormat.locale)
+                    : String(localized: "\(row.shortName) is no longer managed here", locale: NumberFormat.locale))
                 await app.refreshServices()
             } catch {
-                message = error.localizedDescription
+                say(error.localizedDescription)
             }
         }
     }

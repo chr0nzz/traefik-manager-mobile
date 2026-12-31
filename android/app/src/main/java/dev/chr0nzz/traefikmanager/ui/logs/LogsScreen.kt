@@ -518,20 +518,20 @@ private fun WindowKeyRow(
                         horizontalArrangement = Arrangement.spacedBy(3.dp),
                         modifier = Modifier
                             .clip(RoundedCornerShape(4.dp))
-                            .background(palette.blue.copy(alpha = if (dead) 0.05f else 0.14f))
+                            .background(palette.accent.copy(alpha = if (dead) 0.05f else 0.14f))
                             .clickable { onClearFacet(facet) }
                             .padding(horizontal = 5.dp, vertical = 2.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.FilterAlt,
                             contentDescription = null,
-                            tint = if (dead) palette.muted else palette.blue,
+                            tint = if (dead) palette.muted else palette.accent,
                             modifier = Modifier.size(11.dp),
                         )
                         Text(
                             text = facet.label.asString(),
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (dead) palette.muted else palette.blue,
+                            color = if (dead) palette.muted else palette.accent,
                         )
                         Text(
                             text = LogFacets.label(facet, value),
@@ -539,14 +539,14 @@ private fun WindowKeyRow(
                                 fontFamily = MonoFamily,
                                 fontWeight = FontWeight.Bold,
                             ),
-                            color = if (dead) palette.muted else palette.blue,
+                            color = if (dead) palette.muted else palette.accent,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Icon(
                             imageVector = Icons.Outlined.Close,
                             contentDescription = stringResource(R.string.logs_clear_filter, facet.label.asString()),
-                            tint = if (dead) palette.muted else palette.blue,
+                            tint = if (dead) palette.muted else palette.accent,
                             modifier = Modifier.size(11.dp),
                         )
                     }
@@ -554,7 +554,7 @@ private fun WindowKeyRow(
                 Text(
                     text = stringResource(R.string.logs_clear_all),
                     style = MaterialTheme.typography.labelSmall,
-                    color = palette.blue,
+                    color = palette.accent,
                     modifier = Modifier
                         .clip(RoundedCornerShape(4.dp))
                         .clickable { onClearFacets() }
@@ -686,7 +686,7 @@ private fun LogRow(line: LogLine, country: String?, selected: Boolean, onClick: 
             .clickable(onClick = onClick)
             .background(
                 when {
-                    selected -> palette.blue.copy(alpha = 0.10f)
+                    selected -> palette.accent.copy(alpha = 0.10f)
                     entry.status >= 400 -> statusColor.copy(alpha = 0.06f)
                     else -> Color.Transparent
                 },

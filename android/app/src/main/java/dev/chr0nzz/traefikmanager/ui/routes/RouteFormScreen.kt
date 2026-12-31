@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.routes
 
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
+import dev.chr0nzz.traefikmanager.data.model.RouteKey
 import dev.chr0nzz.traefikmanager.data.model.Route38Form
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -64,6 +66,7 @@ import dev.chr0nzz.traefikmanager.data.model.RouteForm
 import dev.chr0nzz.traefikmanager.data.model.RouteProtocol
 import dev.chr0nzz.traefikmanager.data.model.TcpTlsMode
 import dev.chr0nzz.traefikmanager.ui.components.ConfigFileSheet
+import dev.chr0nzz.traefikmanager.ui.components.FormRefusal
 import dev.chr0nzz.traefikmanager.ui.components.LoadingState
 import dev.chr0nzz.traefikmanager.ui.components.FilterChipRow
 import dev.chr0nzz.traefikmanager.ui.components.SectionLabel
@@ -80,19 +83,19 @@ import dev.chr0nzz.traefikmanager.ui.components.asString
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RouteFormScreen(
-    routeId: String?,
+    route: RouteKey?,
     onClose: () -> Unit,
-    onSaved: () -> Unit,
+    onSaved: (SavedItem?) -> Unit,
     viewModel: RouteFormViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
-    LaunchedEffect(routeId) {
-        if (routeId != null) viewModel.loadRoute(routeId)
+    LaunchedEffect(route) {
+        if (route != null) viewModel.loadRoute(route)
     }
 
-    LaunchedEffect(state.saved) {
-        if (state.saved) onSaved()
+    LaunchedEffect(state.saved, state.closed) {
+        if (state.saved) onSaved(state.savedAs) else if (state.closed) onClose()
     }
 
     Scaffold(
@@ -104,14 +107,14 @@ fun RouteFormScreen(
                     containerColor = MaterialTheme.colorScheme.background,
                     scrolledContainerColor = MaterialTheme.colorScheme.background,
                 ),
-                title = { TopBarTitle(stringResource(if (routeId == null) R.string.routes_add else R.string.routes_edit)) },
+                title = { TopBarTitle(stringResource(if (route == null) R.string.routes_add else R.string.routes_edit)) },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
                         Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = stringResource(R.string.common_close))
                     }
                 },
                 actions = {
-                    TextButton(onClick = viewModel::save, enabled = !state.saving) {
+                    TextButton(onClick = viewModel::save, enabled = !state.saving && !state.saved) {
                         Text(stringResource(if (state.form.isEdit) R.string.common_save else R.string.common_create))
                     }
                 },
@@ -369,10 +372,10 @@ fun RouteFormBody(
         )
 
         if (state.error != null) {
-            Text(
+            FormRefusal(
                 text = state.error?.asString().orEmpty(),
+                refusals = state.refusals,
                 style = MaterialTheme.typography.bodyMedium,
-                color = palette.red,
             )
         }
 

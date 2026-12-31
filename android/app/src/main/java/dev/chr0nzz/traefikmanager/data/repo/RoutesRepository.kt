@@ -1,11 +1,12 @@
 package dev.chr0nzz.traefikmanager.data.repo
 
-import dev.chr0nzz.traefikmanager.data.api.ApiState
+import dev.chr0nzz.traefikmanager.data.model.chosen
 import dev.chr0nzz.traefikmanager.data.model.failHttp
 import androidx.annotation.StringRes
 import dev.chr0nzz.traefikmanager.data.model.fail
 import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.store.SnapshotStore
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -17,11 +18,20 @@ import dev.chr0nzz.traefikmanager.data.model.DashboardConfig
 import dev.chr0nzz.traefikmanager.data.model.PingResult
 import dev.chr0nzz.traefikmanager.data.model.RawRoute
 import dev.chr0nzz.traefikmanager.data.model.RawRouteSave
+import dev.chr0nzz.traefikmanager.data.model.RawSaveQuestion
 import dev.chr0nzz.traefikmanager.data.model.ConfigError
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareDef
 import dev.chr0nzz.traefikmanager.data.model.Route
 import dev.chr0nzz.traefikmanager.data.model.TransportTlsGate
 import dev.chr0nzz.traefikmanager.data.model.RouteForm
+import dev.chr0nzz.traefikmanager.data.model.RouteKey
+import dev.chr0nzz.traefikmanager.data.model.RoutesResponse
+import dev.chr0nzz.traefikmanager.data.model.ServerRules
+import dev.chr0nzz.traefikmanager.data.model.copyOf
+import dev.chr0nzz.traefikmanager.data.model.exactly
+import dev.chr0nzz.traefikmanager.data.model.inFile
+import dev.chr0nzz.traefikmanager.data.model.key
+import dev.chr0nzz.traefikmanager.data.model.place
 import dev.chr0nzz.traefikmanager.data.model.RouteFormEncoder
 import dev.chr0nzz.traefikmanager.data.model.ServerSettings
 import dev.chr0nzz.traefikmanager.data.model.ServicesByProtocol
@@ -99,7 +109,7 @@ class RoutesRepository @Inject constructor(
 
     suspend fun load(): RoutesSnapshot = loadFor(apiProvider.ready().agentId, report = true)
 
-    private fun isFileRoute(route: Route): Boolean = route.provider.isEmpty() || route.provider == "file"
+    private fun isFileRoute(route: Route): Boolean = route.inFile
 
     suspend fun loadFor(agentId: String?, report: Boolean = false): RoutesSnapshot {
         val ready = apiProvider.ready()
@@ -108,10 +118,22 @@ class RoutesRepository @Inject constructor(
         } else {
             ready.api.routes()
         }
+        return keep(ready, agentId, response, report)
+    }
+
+    suspend fun loadOn(server: ApiState.Ready): RoutesSnapshot =
+        keep(server, server.agentId, fetch(server), report = true)
+
+    private suspend fun keep(
+        ready: ApiState.Ready,
+        agentId: String?,
+        response: RoutesResponse,
+        report: Boolean,
+    ): RoutesSnapshot {
         val apps = if (agentId != null) response.apps.filter(::isFileRoute) else response.apps
         if (report) {
-            navCounts.report(NavCountsStore.ROUTES, apps.count { isFileRoute(it) && it.enabled })
-            navCounts.report(NavCountsStore.MIDDLEWARES, response.middlewares.size)
+            navCounts.report(NavCountsStore.ROUTES, apps.count { isFileRoute(it) && it.enabled }, ready)
+            navCounts.report(NavCountsStore.MIDDLEWARES, response.middlewares.size, ready)
         }
         val snapshot = RoutesSnapshot(apps, response.middlewares, response.configErrors, response.services)
         if (!ready.demo) {
@@ -125,63 +147,158 @@ class RoutesRepository @Inject constructor(
         return snapshot
     }
 
-    suspend fun middlewaresOn(server: ApiState.Ready): List<MiddlewareDef> =
-        (server.agentId?.let { server.api.agentRoutes(it) } ?: server.api.routes()).middlewares
-
     private suspend fun <T> reporting(@StringRes what: Int, call: suspend () -> T): T = try {
         call()
     } catch (exception: HttpException) {
         failHttp(upstreamMessage(exception), what, exception.code())
     }
 
-    private fun upstreamMessage(exception: HttpException): String? {
-        val body = runCatching { exception.response()?.errorBody()?.string() }.getOrNull()
+    private fun upstreamMessage(exception: HttpException): String? =
+        messageIn(runCatching { exception.response()?.errorBody()?.string() }.getOrNull())
+
+    private fun messageIn(body: String?): String? {
         if (body.isNullOrBlank()) return null
         val parsed = runCatching { Json.parseToJsonElement(body) as? JsonObject }.getOrNull() ?: return null
         return listOf("message", "error")
             .firstNotNullOfOrNull { (parsed[it] as? JsonPrimitive)?.content?.takeIf { m -> m.isNotBlank() } }
     }
 
-    suspend fun toggle(routeId: String, enable: Boolean) {
-        val ready = apiProvider.ready()
+    suspend fun server(): ApiState.Ready = apiProvider.ready()
+
+    fun isOn(server: ApiState.Ready): Boolean = apiProvider.isOn(server)
+
+    suspend fun awaitLeft(server: ApiState.Ready) = apiProvider.awaitLeft(server)
+
+    private suspend fun fetch(server: ApiState.Ready): RoutesResponse {
+        val agentId = server.agentId ?: return server.api.routes()
+        val response = server.api.agentRoutes(agentId)
+        return response.copy(apps = response.apps.filter(::isFileRoute))
+    }
+
+    private suspend fun hostVersion(server: ApiState.Ready): String? {
+        val host = if (server.agentId == null) server.api else apiProvider.apiFor(null)
+        return runCatching { host.managerVersion().version }.getOrNull()
+    }
+
+    private suspend fun freshRoutes(server: ApiState.Ready, chosen: RouteKey, name: String): List<Route> {
+        val routes = fetch(server).apps
+        if (routes.exactly(chosen) == null) fail(null, R.string.error_item_gone, name)
+        routes.copyOf(chosen)?.let { refuse(name, it) }
+        return routes
+    }
+
+    private fun refuse(name: String, twin: Route): Nothing = fail(null, R.string.error_route_twin, name, twin.place)
+
+    private suspend fun description(server: ApiState.Ready): String? =
+        runCatching { server.api.description().string() }.getOrNull()
+
+    private suspend fun knowsType(server: ApiState.Ready): Boolean =
+        ServerRules.knowsRouteType(description(server), hostVersion(server))
+
+    private suspend fun hitBesides(chosen: RouteKey, routes: List<Route>, server: ApiState.Ready, keepsFile: Boolean): Route? {
+        if (ServerRules.editHits(chosen, routes, typed = false, keepsFile = keepsFile) == null) return null
+        val text = description(server)
+        val version = hostVersion(server)
+        val typed = ServerRules.knowsRouteType(text, version)
+        return ServerRules.editHits(chosen, routes, typed, ServerRules.knowsRouteFile(text, version), keepsFile)
+    }
+
+    suspend fun editHits(chosen: RouteKey, routes: List<Route>, server: ApiState.Ready): Route? =
+        hitBesides(chosen, routes, server, keepsFile = true)
+
+    private suspend fun requireChosen(chosen: RouteKey, name: String, server: ApiState.Ready) {
+        hitBesides(chosen, freshRoutes(server, chosen, name), server, keepsFile = false)?.let { refuse(name, it) }
+    }
+
+    private suspend fun requireEdit(chosen: RouteKey, form: RouteForm, server: ApiState.Ready) {
+        val routes = freshRoutes(server, chosen, form.originalName)
+        editHits(chosen, routes, server)?.let { refuse(form.originalName, it) }
+        ServerRules.moveHits(chosen, form, routes)?.let { taken ->
+            if (!ServerRules.knowsRouteFile(description(server), hostVersion(server))) refuse(taken.name, taken)
+        }
+    }
+
+    suspend fun toggle(route: Route, on: ApiState.Ready) {
+        val server = apiProvider.stillOn(on)
         val result = reporting(R.string.error_could_not_change_the_route) {
-            ready.api.toggleRoute(routeId, ToggleRequest(enable, ready.agentId.orEmpty()))
+            val routes = freshRoutes(server, route.key, route.name)
+            if (ServerRules.toggleHits(route, routes) != null) {
+                hitBesides(route.key, routes, server, keepsFile = false)?.let { refuse(route.name, it) }
+            }
+            apiProvider.stillOn(on).api
+                .toggleRoute(route.id, ToggleRequest(!route.enabled, server.agentId.orEmpty(), route.key.protocol, route.configFile))
         }
         if (!result.ok) fail(result.message ?: result.error, R.string.routes_error_toggle)
     }
 
-    suspend fun save(form: RouteForm) {
-        val ready = apiProvider.ready()
+    suspend fun save(form: RouteForm, edited: RouteKey?, on: ApiState.Ready) {
+        val server = apiProvider.stillOn(on)
         val body = FormBody.Builder().apply {
-            RouteFormEncoder.fields(form, ready.agentId).forEach { (name, value) ->
+            RouteFormEncoder.fields(form, server.agentId).forEach { (name, value) ->
                 add(name, value)
             }
+            if (edited != null) add("originalProtocol", edited.protocol)
+            if (edited != null && edited.configFile.isNotEmpty()) add("originalConfigFile", edited.configFile)
         }.build()
-        val result = reporting(R.string.routes_error_save) { ready.api.saveRoute(body) }
+        val result = reporting(R.string.routes_error_save) {
+            if (edited != null) requireEdit(edited, form, server)
+            apiProvider.stillOn(on).api.saveRoute(body)
+        }
         if (!result.ok) fail(result.message ?: result.error, R.string.routes_error_save)
         notifyChanged()
     }
 
-    suspend fun delete(route: Route) {
-        val ready = apiProvider.ready()
+    suspend fun delete(route: Route, on: ApiState.Ready) {
+        val server = apiProvider.stillOn(on)
         val body = FormBody.Builder()
-            .add("configFile", route.configFile)
-            .add("agent_id", ready.agentId.orEmpty())
+            .apply { if (route.configFile.isNotEmpty()) add("configFile", route.configFile) }
+            .add("protocol", route.key.protocol)
+            .add("enabled", route.enabled.toString())
+            .add("agent_id", server.agentId.orEmpty())
             .build()
-        val result = reporting(R.string.routes_error_delete) { ready.api.deleteRoute(route.id, body) }
+        val result = reporting(R.string.routes_error_delete) {
+            val routes = freshRoutes(server, route.key, route.name)
+            if (ServerRules.routeDeleteHits(null, route, routes) != null && !knowsType(server)) {
+                ServerRules.routeDeleteHits(hostVersion(server), route, routes)?.let { refuse(route.name, it) }
+            }
+            apiProvider.stillOn(on).api.deleteRoute(route.id, body)
+        }
         if (!result.ok) fail(result.message ?: result.error, R.string.routes_error_delete)
         notifyChanged()
     }
 
-    suspend fun rawYaml(routeId: String): RawRoute = apiProvider.api().routeRaw(routeId)
+    suspend fun named(key: RouteKey, on: ApiState.Ready): RouteKey =
+        if (key.onlyId) loadOn(on).routes.chosen(key)?.key ?: key else key
 
-    suspend fun saveRawYaml(routeId: String, content: String) {
-        val result = reporting(R.string.routes_raw_error_save) {
-            apiProvider.api().saveRouteRaw(routeId, RawRouteSave(content))
+    suspend fun rawYaml(route: RouteKey, name: String, on: ApiState.Ready): RawRoute =
+        reporting(R.string.routes_raw_error_load) {
+            val server = apiProvider.stillOn(on)
+            requireChosen(route, name, server)
+            server.api.routeRaw(route.id, route.protocol, route.configFile.ifEmpty { null }).also { raw ->
+                if (raw.proto.isNotBlank() && !raw.proto.equals(route.protocol, ignoreCase = true)) {
+                    fail(null, R.string.error_item_gone, name)
+                }
+            }
+        }
+
+    suspend fun saveRawYaml(route: RouteKey, name: String, save: RawRouteSave, on: ApiState.Ready): RawSaveQuestion? {
+        val server = apiProvider.stillOn(on)
+        reporting(R.string.routes_raw_error_save) { requireChosen(route, name, server) }
+        val result = try {
+            apiProvider.stillOn(on).api.saveRouteRaw(route.id, save.copy(protocol = route.protocol, configFile = route.configFile))
+        } catch (exception: HttpException) {
+            val body = runCatching { exception.response()?.errorBody()?.string() }.getOrNull().orEmpty()
+            if (exception.code() == 409) RawSaveQuestion.from(body)?.let { return it }
+            failHttp(messageIn(body), R.string.routes_raw_error_save, exception.code())
         }
         if (!result.ok) fail(result.error ?: result.message, R.string.routes_raw_error_save)
         notifyChanged()
+        return null
     }
+
+    suspend fun middlewaresOn(server: ApiState.Ready): List<MiddlewareDef> = fetch(server).middlewares
+
+    suspend fun versionOn(server: ApiState.Ready): String? = hostVersion(server)
 
     suspend fun ping(route: Route): PingResult {
         val host = route.hosts.firstOrNull()

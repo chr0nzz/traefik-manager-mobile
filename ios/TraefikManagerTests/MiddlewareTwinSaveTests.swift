@@ -32,7 +32,13 @@ final class MiddlewareTwinSaveTests: XCTestCase {
     }
 
     private func delete(_ key: MiddlewareKey) async -> String? {
-        do { _ = try await RoutesStore.delete(key, force: false, service: service); return nil } catch { return error.localizedDescription }
+        do {
+            let one = try JSONDecoder().decode(MiddlewareDef.self, from: Data(#"{"name":"\#(key.name)","type":"\#(key.type)","configFile":"\#(key.configFile)"}"#.utf8))
+            _ = try await RoutesStore().delete(one, force: false, service: service)
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
     }
 
     private func edit(_ key: MiddlewareKey, _ change: (inout MiddlewareForm) -> Void = { _ in }) async -> String? {
@@ -42,8 +48,9 @@ final class MiddlewareTwinSaveTests: XCTestCase {
         return await model.save(service: service) ? nil : model.error
     }
 
-    private func refused(_ said: String?, _ place: String) {
+    private func refused(_ said: String?, _ place: String, _ advice: String = "Rename one of them in its config file first.") {
         XCTAssertTrue(said?.hasPrefix("Another middleware named allow exists (\(place))") == true, said ?? "nothing was refused")
+        XCTAssertTrue(said?.hasSuffix(advice) == true, said ?? "nothing was refused")
         XCTAssertEqual(Fake.writes, [])
     }
 
@@ -61,11 +68,13 @@ final class MiddlewareTwinSaveTests: XCTestCase {
     func testAnOlderServerIsNotAskedToDeleteOneOfTwoTypes() async {
         for version in ["1.17.2", "1.9.0", "", "nonsense"] {
             Fake.version = version
-            refused(await delete(tcp), "HTTP · a.yml")
-            refused(await delete(http), "TCP · a.yml")
+            refused(await delete(tcp), "HTTP · a.yml", "Update Traefik Manager first.")
+            refused(await delete(http), "TCP · a.yml", "Update Traefik Manager first.")
         }
         Fake.middlewares = [Fake.http]
-        refused(await delete(tcp), "HTTP · a.yml")
+        let gone = await delete(tcp)
+        XCTAssertTrue(gone?.hasPrefix("allow has changed on the server or is gone") == true, gone ?? "nothing was refused")
+        XCTAssertEqual(Fake.writes, [])
     }
 
     func testAnEditReachesTheChosenType() async {

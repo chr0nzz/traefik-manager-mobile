@@ -21,10 +21,12 @@ import kotlinx.coroutines.launch
 
 @Singleton
 class ServerScope @Inject constructor(
-    apiProvider: ApiProvider,
+    private val apiProvider: ApiProvider,
     @param:ApplicationScope private val scope: CoroutineScope,
     snapshots: SnapshotStore,
 ) {
+
+    fun isOn(server: ApiState.Ready): Boolean = apiProvider.isOn(server)
 
     private val _generation = MutableStateFlow(0)
 

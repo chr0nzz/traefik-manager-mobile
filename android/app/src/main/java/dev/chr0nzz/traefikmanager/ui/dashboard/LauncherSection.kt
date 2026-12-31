@@ -173,7 +173,7 @@ private fun GroupCard(
                     pluralStringResource(R.plurals.dashboard_more, hidden, hidden)
                 },
                 style = MaterialTheme.typography.labelSmall,
-                color = palette.blue,
+                color = palette.accent,
                 modifier = Modifier
                     .padding(top = TmSpacing.xs)
                     .combinedClickable { expanded = !expanded },

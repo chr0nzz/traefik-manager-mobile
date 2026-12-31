@@ -90,6 +90,7 @@ fun StaticConfigScreen(
     viewModel: StaticConfigViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.closed) { if (state.closed) onClose() }
     val palette = LocalTmPalette.current
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current

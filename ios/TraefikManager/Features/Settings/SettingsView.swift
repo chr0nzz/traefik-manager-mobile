@@ -121,7 +121,7 @@ struct SettingsView: View {
                     Text(page.subtitle).font(.caption).foregroundStyle(Palette.muted)
                 }
             } icon: {
-                Image(systemName: page.systemImage).foregroundStyle(Palette.blue)
+                Image(systemName: page.systemImage).foregroundStyle(Palette.accent)
             }
         }
     }

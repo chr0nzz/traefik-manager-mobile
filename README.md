@@ -30,6 +30,7 @@ Native Android and iOS companion app for [Traefik Manager](https://github.com/ch
 | Google Play | [Install from Play Store](https://play.google.com/store/apps/details?id=dev.chr0nzz.traefikmanager) |
 | Obtainium | [Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/chr0nzz/traefik-manager-mobile), or add `https://github.com/chr0nzz/traefik-manager-mobile` by hand |
 | iPhone and iPad | [Download on the App Store](https://apps.apple.com/us/app/traefik-manager/id6826725061) |
+| Android beta | [Pre-releases on GitHub](https://github.com/chr0nzz/traefik-manager-mobile/releases) |
 | iOS beta | [Join the TestFlight beta](https://testflight.apple.com/join/zjT2P6JN) |
 
 Obtainium installs the APK from GitHub releases and updates it when a new release is published.

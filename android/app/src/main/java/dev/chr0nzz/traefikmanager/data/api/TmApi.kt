@@ -92,11 +92,13 @@ import dev.chr0nzz.traefikmanager.data.model.ConfigsResponse
 import dev.chr0nzz.traefikmanager.data.model.TlsOptionProfile
 import kotlinx.serialization.json.JsonObject
 import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.DELETE
 import retrofit2.http.HTTP
+import retrofit2.http.Headers
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Path
@@ -271,7 +273,15 @@ interface TmApi {
     suspend fun digestAuth(@Body body: DigestRequest): HtpasswdResponse
 
     @GET("api/routes/{routeId}/raw")
-    suspend fun routeRaw(@Path("routeId", encoded = false) routeId: String): RawRoute
+    suspend fun routeRaw(
+        @Path("routeId", encoded = false) routeId: String,
+        @Query("protocol") protocol: String,
+        @Query("configFile") configFile: String? = null,
+    ): RawRoute
+
+    @Headers("Cache-Control:no-cache")
+    @GET("openapi.yaml")
+    suspend fun description(): ResponseBody
 
     @POST("api/routes/{routeId}/raw")
     suspend fun saveRouteRaw(

@@ -22,8 +22,11 @@ final class MiddlewareFormModel {
     private(set) var generating = false
     private(set) var generatorError: String?
     private(set) var saving = false
-    var error: String?
+    private(set) var saved = false
     private var edited: MiddlewareKey?
+    var error: String?
+    private(set) var refusals = 0
+    private var loadProblem: String?
 
     var wizard: MiddlewareWizard? { MiddlewareTemplates.byId(templateId) }
     var isTCP: Bool { form.protocol == .tcp }
@@ -31,7 +34,6 @@ final class MiddlewareFormModel {
 
     func load(service: TMService, editing key: MiddlewareKey?, middlewares: [MiddlewareDef]?) async {
         loading = key != nil
-        edited = key
         async let configs = (try? service.configs()) ?? ConfigsResponse()
         async let supports38 = service.traefik38()
         async let templates = (try? service.middlewareTemplates().templates) ?? []
@@ -41,6 +43,7 @@ final class MiddlewareFormModel {
         customTemplates = await templates
         traefik38 = await supports38
 
+        edited = key
         if let key {
             let known: [MiddlewareDef]
             if let middlewares {
@@ -48,7 +51,7 @@ final class MiddlewareFormModel {
             } else {
                 known = (try? await RoutesStore.fetch(service: service))?.middlewares ?? []
             }
-            if let existing = known.chosen(key) {
+            if let existing = known.first(where: { $0.key == key }) {
                 let proto = existing.proto
                 yaml = existing.yaml.trimmingTrailingWhitespace
                 form = MiddlewareForm(
@@ -56,7 +59,8 @@ final class MiddlewareFormModel {
                     isEdit: true, originalName: existing.name, originalProtocol: proto
                 )
             } else {
-                error = String(localized: "Could not load \(key.name)", locale: NumberFormat.locale)
+                loadProblem = String(localized: "Could not load \(key.name)", locale: NumberFormat.locale)
+                error = loadProblem
             }
         } else if form.configFile.isEmpty, configFiles.count == 1 {
             form.configFile = configFiles[0].label
@@ -66,7 +70,7 @@ final class MiddlewareFormModel {
 
     func setProtocol(_ proto: MiddlewareProtocol) {
         form.protocol = proto
-        error = nil
+        error = loadProblem
         if proto == .tcp {
             mode = .yaml
             templateId = ""
@@ -81,7 +85,7 @@ final class MiddlewareFormModel {
 
     /// `""` clears; `custom:<id>` loads a saved template; anything else is a built-in wizard id.
     func selectTemplate(_ id: String) {
-        error = nil
+        error = loadProblem
         if id.isEmpty {
             templateId = ""
             templateLabel = nil
@@ -113,13 +117,13 @@ final class MiddlewareFormModel {
 
     func setWizardText(_ key: String, _ value: String) {
         wizardText[key] = value
-        error = nil
+        error = loadProblem
         regenerate()
     }
 
     func setWizardToggle(_ key: String, _ value: Bool) {
         wizardToggles[key] = value
-        error = nil
+        error = loadProblem
         regenerate()
     }
 
@@ -150,26 +154,40 @@ final class MiddlewareFormModel {
         yaml = wizard.build(WizardValues(text: wizardText, toggles: wizardToggles, fields: wizard.fields))
     }
 
-    func save(service: TMService) async -> Bool {
+    private func refuse(_ problem: String) {
+        error = problem
+        refusals += 1
+    }
+
+    func save(service: TMService, check: () throws -> Void = {}) async -> Bool {
+        guard !saving, !saved else { return false }
+        if edited != nil, !form.isEdit {
+            if let loadProblem { refuse(loadProblem) }
+            return false
+        }
         if mode == .wizard { regenerate() }
         form.yaml = yaml
         if let problem = validate() {
-            error = problem
+            refuse(problem)
             return false
         }
         saving = true
         error = nil
         defer { saving = false }
         do {
-            try MiddlewareTwins.requireFree(form, edited: form.isEdit ? edited : nil, in: await RoutesStore.fetch(service: service).middlewares)
+            try check()
+            let all = try await RoutesStore.fetch(service: service).middlewares
+            if let edited { try all.requireOne(edited) }
+            try MiddlewareTwins.requireFree(form, edited: edited, in: all)
             let result = try await service.saveMiddleware(form)
             guard result.worked else {
-                error = result.message ?? result.error ?? String(localized: "Could not save the middleware")
+                refuse(result.message ?? result.error ?? String(localized: "Could not save the middleware"))
                 return false
             }
+            saved = true
             return true
         } catch {
-            self.error = error.localizedDescription
+            refuse(error.localizedDescription)
             return false
         }
     }

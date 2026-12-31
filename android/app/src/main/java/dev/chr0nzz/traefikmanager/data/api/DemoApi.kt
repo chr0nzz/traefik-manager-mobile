@@ -48,6 +48,8 @@ import dev.chr0nzz.traefikmanager.data.model.ConfigFile
 import dev.chr0nzz.traefikmanager.data.model.ConfigsResponse
 import dev.chr0nzz.traefikmanager.data.model.TlsOptionProfile
 import okhttp3.RequestBody
+import okhttp3.ResponseBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import dev.chr0nzz.traefikmanager.data.model.Entrypoint
 import dev.chr0nzz.traefikmanager.data.model.EntrypointHttp
 import dev.chr0nzz.traefikmanager.data.model.EntrypointTls
@@ -724,10 +726,12 @@ class DemoApi : TmApi {
     override suspend fun digestAuth(body: DigestRequest) =
         HtpasswdResponse(ok = true, entry = "${body.username}:${body.realm}:demodigesthash")
 
-    override suspend fun routeRaw(routeId: String) = RawRoute(
-        raw = "http:\n  routers:\n    demo:\n      rule: Host(`demo.example.com`)\n      service: demo\n",
+    override suspend fun description(): ResponseBody = "".toResponseBody()
+
+    override suspend fun routeRaw(routeId: String, protocol: String, configFile: String?) = RawRoute(
+        raw = "$protocol:\n  routers:\n    demo:\n      rule: Host(`demo.example.com`)\n      service: demo\n",
         configFile = "routes.yml",
-        proto = "http",
+        proto = protocol,
     )
 
     override suspend fun saveRouteRaw(routeId: String, body: RawRouteSave) = OkResponse(ok = true)

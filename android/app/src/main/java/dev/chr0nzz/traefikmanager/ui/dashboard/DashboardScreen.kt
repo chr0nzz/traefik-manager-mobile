@@ -487,10 +487,10 @@ private fun PqDashCard(
                 Text(
                     text = step.fmt(),
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFamily, fontWeight = FontWeight.Bold),
-                    color = if (active) palette.blue else MaterialTheme.colorScheme.onSurface,
+                    color = if (active) palette.accent else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier
                         .clip(RoundedCornerShape(TmRadius.sm))
-                        .background(if (active) palette.blue.copy(alpha = 0.14f) else Color.Transparent)
+                        .background(if (active) palette.accent.copy(alpha = 0.14f) else Color.Transparent)
                         .clickable { onPick(step) }
                         .padding(horizontal = TmSpacing.sm, vertical = 3.dp),
                 )

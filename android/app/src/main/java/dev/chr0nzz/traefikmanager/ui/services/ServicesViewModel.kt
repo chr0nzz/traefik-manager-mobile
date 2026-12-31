@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.services
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.LocalizedException
 import androidx.annotation.StringRes
 import androidx.compose.foundation.text.input.TextFieldState
@@ -40,7 +41,10 @@ data class BlockedDelete(
     val row: ServiceRow,
 )
 
+data class ServiceMove(val from: String, val to: String?)
+
 data class ServicesUiState(
+    val server: ApiState.Ready? = null,
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val services: List<ServiceRow> = emptyList(),
@@ -53,11 +57,14 @@ data class ServicesUiState(
     val authorable: Boolean = false,
     val raw: Map<String, TraefikService> = emptyMap(),
     val editing: ServiceDraft? = null,
+    val editor: Int = 0,
     val editError: UiText? = null,
+    val editRefusals: Int = 0,
     val busy: Boolean = false,
     val pendingDelete: ServiceRow? = null,
     val blockedDelete: BlockedDelete? = null,
     val message: UiText? = null,
+    val moved: ServiceMove? = null,
 ) {
     val protocols: List<ServiceProtocol>
         get() = ServiceProtocol.entries.filter { proto -> services.any { it.proto == proto } }
@@ -101,6 +108,10 @@ class ServicesViewModel @Inject constructor(
 
     val queryState = TextFieldState()
 
+    private var editors = 0
+    private var editedKey = ""
+    private var visits = 0
+
     init {
         val cached = repository.cached()
         if (cached != null) {
@@ -117,20 +128,23 @@ class ServicesViewModel @Inject constructor(
     }
 
     private fun rawByName(envelope: ServiceEnvelope): Map<String, TraefikService> =
-        (envelope.http + envelope.tcp + envelope.udp)
-            .associateBy { it.name.substringBefore('@') }
+        envelope.http.associateBy { it.name.substringBefore('@') }
 
     fun refresh() = load(initial = false)
 
     fun startCreate() {
-        _state.update { it.copy(editing = ServiceDraft(), editError = null) }
+        val editor = ++editors
+        _state.update { it.copy(editing = ServiceDraft(), editor = editor, editError = null, editRefusals = 0) }
         showStreamBody()
     }
 
     fun startEdit(row: ServiceRow) {
         if (!_state.value.authorable) return
+        val definition = _state.value.raw[row.shortName] ?: return
+        val editor = ++editors
+        editedKey = row.key
         _state.update {
-            it.copy(editing = ServiceDraft.of(row.name, it.raw[row.shortName]), editError = null)
+            it.copy(editing = ServiceDraft.of(row.name, definition), editor = editor, editError = null, editRefusals = 0)
         }
         showStreamBody()
     }
@@ -150,40 +164,68 @@ class ServicesViewModel @Inject constructor(
 
     fun consumeMessage() = _state.update { it.copy(message = null) }
 
+    fun consumeMove() = _state.update { it.copy(moved = null) }
+
     fun save() {
+        val server = _state.value.server ?: return
+        if (_state.value.busy) return
         val draft = _state.value.editing ?: return
         val problem = draft.problem()
         if (problem != null) {
-            _state.update { it.copy(editError = problem) }
+            _state.update { it.copy(editError = problem, editRefusals = it.editRefusals + 1) }
             return
         }
+        val editor = _state.value.editor
+        val visit = visits
+        val from = editedKey
         _state.update { it.copy(busy = true, editError = null) }
         viewModelScope.launch {
-            runCatching { repository.save(draft.payload()) }.fold(
-                onSuccess = { name ->
-                    _state.update { it.copy(busy = false, editing = null, message = UiText.of(R.string.services_saved, name)) }
-                    load(initial = false)
-                },
-                onFailure = { throwable ->
-                    _state.update {
-                        it.copy(busy = false, editError = UiText.failure(throwable, R.string.services_error_save))
-                    }
-                },
-            )
+            val result = runCatching { repository.save(draft.payload(), server) }
+            _state.update {
+                val current = if (visit == visits) it.copy(busy = false) else it
+                val open = visit == visits && it.editing != null && it.editor == editor
+                result.fold(
+                    onSuccess = { name ->
+                        if (visit != visits) return@fold current
+                        current.copy(
+                            editing = it.editing.takeUnless { open },
+                            message = UiText.of(R.string.services_saved, name),
+                        )
+                    },
+                    onFailure = { throwable ->
+                        val problem = UiText.failure(throwable, R.string.services_error_save)
+                        if (open) {
+                            current.copy(editError = problem, editRefusals = it.editRefusals + 1)
+                        } else {
+                            current.copy(message = UiText.join(listOf(UiText.Raw(draft.name.trim()), problem), ": "))
+                        }
+                    },
+                )
+            }
+            if (result.isSuccess && repository.isOn(server)) {
+                val name = result.getOrThrow()
+                load(initial = false) { rows ->
+                    ServiceMove(from, rows.singleOrNull { it.proto == ServiceProtocol.Http && it.provider == "file" && it.shortName == name }?.key)
+                        .takeUnless { draft.adding || draft.originalName == name }
+                }
+            }
         }
     }
 
     fun delete(row: ServiceRow, force: Boolean = false) {
+        val server = _state.value.server ?: return
+        if (_state.value.busy) return
         _state.update { it.copy(pendingDelete = null, blockedDelete = null, busy = true) }
         viewModelScope.launch {
-            runCatching { repository.delete(row.shortName, force) }.fold(
+            runCatching { repository.delete(row.shortName, server, force) }.fold(
                 onSuccess = {
-                    _state.update { it.copy(busy = false, message = UiText.of(R.string.services_deleted, row.shortName)) }
+                    _state.update { it.copy(busy = false, message = UiText.of(R.string.services_deleted, row.shortName), moved = ServiceMove(row.key, null)) }
                     load(initial = false)
                 },
                 onFailure = { throwable ->
                     if (throwable is InUseException) {
                         _state.update {
+                            if (it.server?.place != server.place) return@update it
                             it.copy(
                                 busy = false,
                                 blockedDelete = BlockedDelete(
@@ -208,9 +250,11 @@ class ServicesViewModel @Inject constructor(
     fun dismissBlockedDelete() = _state.update { it.copy(blockedDelete = null) }
 
     fun setOwnership(row: ServiceRow, adopt: Boolean) {
+        val server = _state.value.server ?: return
+        if (_state.value.busy) return
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
-            runCatching { repository.setOwnership(row.shortName, adopt) }.fold(
+            runCatching { repository.setOwnership(row.shortName, adopt, server) }.fold(
                 onSuccess = { owned ->
                     _state.update {
                         it.copy(
@@ -261,16 +305,22 @@ class ServicesViewModel @Inject constructor(
         }
     }
 
-    private fun load(initial: Boolean) {
+    private fun load(initial: Boolean, move: (List<ServiceRow>) -> ServiceMove? = { null }) {
         _state.update { it.copy(loading = initial, refreshing = !initial, error = null) }
         viewModelScope.launch {
-            runCatching { repository.load() }.fold(
+            val server = repository.server()
+            val result = runCatching { repository.load(server) }
+            if (!repository.isOn(server)) return@launch
+            result.fold(
                 onSuccess = { envelope ->
+                    val rows = ServiceRows.from(envelope)
                     _state.update {
                         it.copy(
+                            moved = move(rows) ?: it.moved,
+                            server = server,
                             loading = false,
                             refreshing = false,
-                            services = ServiceRows.from(envelope),
+                            services = rows,
                             raw = rawByName(envelope),
                             authorable = true,
                             reachable = envelope.reachable,
@@ -303,6 +353,7 @@ class ServicesViewModel @Inject constructor(
     private fun watchServerChanges() {
         viewModelScope.launch {
             serverScope.generation.drop(1).collect {
+                visits++
                 _state.value = ServicesUiState()
                 load(initial = true)
             }

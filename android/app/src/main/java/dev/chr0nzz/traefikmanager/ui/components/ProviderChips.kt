@@ -68,7 +68,7 @@ fun ProviderRow(
             val tint = when {
                 provider.worst == TmStatus.Error -> palette.red
                 provider.worst == TmStatus.Warn -> palette.yellow
-                active -> palette.blue
+                active -> palette.accent
                 else -> palette.muted
             }
             Row(
@@ -76,7 +76,7 @@ fun ProviderRow(
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier
                     .clip(RoundedCornerShape(TmRadius.sm))
-                    .background(if (active) palette.blue.copy(alpha = 0.14f) else Color.Transparent)
+                    .background(if (active) palette.accent.copy(alpha = 0.14f) else Color.Transparent)
                     .clickable { onProviderClick(provider.name) }
                     .padding(horizontal = TmSpacing.sm, vertical = 3.dp),
             ) {
@@ -89,7 +89,7 @@ fun ProviderRow(
                 Text(
                     text = provider.name,
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFamily),
-                    color = if (active) palette.blue else palette.muted,
+                    color = if (active) palette.accent else palette.muted,
                 )
                 Text(
                     text = provider.count.fmt(),
@@ -97,7 +97,7 @@ fun ProviderRow(
                         fontFamily = MonoFamily,
                         fontWeight = FontWeight.Bold,
                     ),
-                    color = if (active) palette.blue else MaterialTheme.colorScheme.onSurface,
+                    color = if (active) palette.accent else MaterialTheme.colorScheme.onSurface,
                 )
             }
         }

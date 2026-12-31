@@ -68,7 +68,7 @@ struct NotificationHistoryView: View {
             ContentUnavailableView {
                 Label("Could not load notifications", systemImage: "exclamationmark.triangle")
             } description: { Text(error) } actions: {
-                Button("Retry") { Task { await refresh() } }.buttonStyle(.borderedProminent)
+                Button("Retry") { Task { await refresh() } }.prominentButton()
             }
         } else {
             ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -91,7 +91,7 @@ struct NotificationHistoryView: View {
                 Text(meta.joined(separator: "  ")).font(.caption).foregroundStyle(Palette.muted)
             }
             Spacer(minLength: 0)
-            if unread { Circle().fill(Palette.blue).frame(width: 7, height: 7).padding(.top, 6) }
+            if unread { Circle().fill(Palette.accent).frame(width: 7, height: 7).padding(.top, 6) }
         }
         .accessibilityElement(children: .combine)
     }

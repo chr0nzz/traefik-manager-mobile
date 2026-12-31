@@ -66,7 +66,7 @@ struct AppLockGate<Content: View>: View {
                 .foregroundStyle(Palette.muted)
                 .multilineTextAlignment(.center)
             if locked {
-                Button("Unlock", action: prompt).buttonStyle(.borderedProminent).padding(.top, Spacing.md)
+                Button("Unlock", action: prompt).prominentButton().padding(.top, Spacing.md)
             }
         }
         .padding(Spacing.xl)

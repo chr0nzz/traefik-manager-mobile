@@ -89,7 +89,7 @@ final class RoutesStore {
         live = false
     }
 
-    func load(service: TMService, cacheKey: String?) async {
+    func load(service: TMService, cacheKey: String?, health wanted: Bool = true) async {
         let started = generation
         restore(cacheKey: cacheKey)
         loading = snapshot == nil
@@ -109,7 +109,7 @@ final class RoutesStore {
             }
         }
         loading = false
-        if let fetched = try? await service.routeHealth(), generation == started {
+        if wanted, let fetched = try? await service.routeHealth(), generation == started {
             health = fetched.routes
         }
     }
@@ -133,21 +133,65 @@ final class RoutesStore {
 
     // MARK: - Writes
 
-    static func delete(_ key: MiddlewareKey, force: Bool, service: TMService) async throws -> OkResponse {
-        let named = try await fetch(service: service).middlewares.filter { $0.name == key.name }
-        if named.contains(where: { $0.key != key }) || named.count > 1 {
-            let version = try? await service.scoped(to: nil).managerVersion().version
-            try MiddlewareTwins.requireOne(key, deletedBy: version, in: named)
+    private static func fresh(_ key: RouteKey, service: TMService) async throws -> [Route] {
+        let routes = try await fetch(service: service).routes
+        guard routes.exactly(key) != nil else { throw ServerRules.gone(key.name) }
+        if let copy = routes.copy(of: key) { throw ServerRules.refusal(key.name, copy) }
+        return routes
+    }
+
+    private static func knowsType(_ service: TMService) async -> Bool {
+        ServerRules.knowsRouteType(try? await service.apiDescription(), hostVersion: await hostVersion(service))
+    }
+
+    private static func hitBesides(_ key: RouteKey, in routes: [Route], service: TMService, keepsFile: Bool) async -> Route? {
+        guard ServerRules.editHits(key, in: routes, typed: false, keepsFile: keepsFile) != nil else { return nil }
+        let text = try? await service.apiDescription()
+        let version = await hostVersion(service)
+        return ServerRules.editHits(
+            key, in: routes,
+            typed: ServerRules.knowsRouteType(text, hostVersion: version),
+            filed: ServerRules.knowsRouteFile(text, hostVersion: version),
+            keepsFile: keepsFile
+        )
+    }
+
+    static func editHits(_ key: RouteKey, in routes: [Route], service: TMService) async -> Route? {
+        await hitBesides(key, in: routes, service: service, keepsFile: true)
+    }
+
+    static func requireChosen(_ key: RouteKey, service: TMService) async throws {
+        let routes = try await fresh(key, service: service)
+        if let twin = await hitBesides(key, in: routes, service: service, keepsFile: false) { throw ServerRules.refusal(key.name, twin) }
+    }
+
+    static func requireEdit(_ key: RouteKey, form: RouteForm, service: TMService) async throws {
+        let routes = try await fresh(key, service: service)
+        if let twin = await editHits(key, in: routes, service: service) { throw ServerRules.refusal(key.name, twin) }
+        guard let taken = ServerRules.moveHits(key, form: form, in: routes) else { return }
+        let version = await hostVersion(service)
+        guard ServerRules.knowsRouteFile(try? await service.apiDescription(), hostVersion: version) else {
+            throw ServerRules.refusal(taken.name, taken)
         }
-        return try await service.deleteMiddleware(key, force: force)
+    }
+
+    static func hostVersion(_ service: TMService) async -> String? {
+        try? await service.scoped(to: nil).managerVersion().version
     }
 
     func toggle(_ route: Route, service: TMService) async throws {
-        let result = try await service.toggleRoute(route.id, enable: !route.enabled)
+        let started = generation
+        let now = try await Self.fresh(route.key, service: service)
+        if ServerRules.toggleHits(route, in: now) != nil,
+           let twin = await Self.hitBesides(route.key, in: now, service: service, keepsFile: false) {
+            throw ServerRules.refusal(route.name, twin)
+        }
+        let result = try await service.toggleRoute(route.key)
         guard result.worked else {
             throw APIError.server(result.message ?? result.error ?? String(localized: "Could not toggle the route"))
         }
-        if var current = snapshot, let index = current.routes.firstIndex(where: { $0.id == route.id }) {
+        guard generation == started else { return }
+        if var current = snapshot, let index = current.routes.firstIndex(where: { $0.key == route.key }) {
             current.routes[index].enabled.toggle()
             snapshot = current
         }
@@ -156,22 +200,64 @@ final class RoutesStore {
 
     @discardableResult
     func delete(_ route: Route, service: TMService) async throws -> [CertEntry] {
-        let freed = await CertCleanup.offer(for: route, service: service)
+        let started = generation
+        let now = try await Self.fresh(route.key, service: service)
+        if ServerRules.routeDeleteHits(nil, route, in: now) != nil, await !Self.knowsType(service),
+           let twin = ServerRules.routeDeleteHits(await Self.hostVersion(service), route, in: now) {
+            throw ServerRules.refusal(route.name, twin)
+        }
+        let freed = now.twins(of: route.key).isEmpty ? await CertCleanup.offer(for: route, service: service) : []
         let result = try await service.deleteRoute(route)
         guard result.worked else {
             throw APIError.server(result.message ?? result.error ?? String(localized: "Could not delete the route"))
         }
-        snapshot?.routes.removeAll { $0.id == route.id }
+        guard generation == started else { return freed }
+        snapshot?.routes.removeAll { $0.key == route.key }
         changes += 1
         return freed
     }
 
-    func saveRaw(routeId: String, content: String, service: TMService) async throws {
-        let result = try await service.saveRouteRaw(routeId, content: content)
+    func raw(_ key: RouteKey, service: TMService) async throws -> RawRoute {
+        try await Self.requireChosen(key, service: service)
+        let raw = try await service.routeRaw(key)
+        guard raw.proto.isBlank || raw.proto.lowercased() == key.proto else { throw ServerRules.gone(key.name) }
+        return raw
+    }
+
+    func saveRaw(_ key: RouteKey, save: RawRouteSave, service: TMService) async throws {
+        try await Self.requireChosen(key, service: service)
+        var typed = save
+        typed.protocol = key.proto
+        typed.configFile = key.configFile.isEmpty ? nil : key.configFile
+        let result = try await service.saveRouteRaw(key.routeId, save: typed)
         guard result.worked else {
             throw APIError.server(result.error ?? result.message ?? String(localized: "Could not save the YAML"))
         }
         changes += 1
+    }
+
+    func delete(_ middleware: MiddlewareDef, force: Bool, service: TMService) async throws -> OkResponse {
+        let all = try await Self.fetch(service: service).middlewares
+        try all.requireOne(middleware.key)
+        if ServerRules.middlewareDeleteHits(nil, middleware, in: all) != nil,
+           let twin = ServerRules.middlewareDeleteHits(await Self.hostVersion(service), middleware, in: all) {
+            throw ServerRules.refusal(middleware.name, twin)
+        }
+        return try await service.deleteMiddleware(middleware, force: force)
+    }
+
+    func health(of route: Route) -> RouteHealth? {
+        routes.twins(of: route.key).isEmpty ? health[route.id] : nil
+    }
+
+    func offer(_ certs: [CertEntry], routeName: String, from service: TMService, now: TMService?) {
+        guard !certs.isEmpty, AppModel.same(service, now) else { return }
+        certOffer = CertOffer(service: service, routeName: routeName, certs: certs)
+    }
+
+    func removeOffered(_ offer: CertOffer, now: TMService?) async throws -> CertDeleteResponse {
+        guard AppModel.same(offer.service, now) else { throw ServerRules.serverChanged }
+        return try await offer.service.deleteCerts(offer.certs.map { CertRef(resolver: $0.resolver, main: $0.main) })
     }
 
     func noteExternalChange() { changes += 1 }

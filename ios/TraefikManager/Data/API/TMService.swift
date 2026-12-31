@@ -5,6 +5,7 @@ import Foundation
 protocol TMService: Sendable {
     var isDemo: Bool { get }
     var agentId: String? { get }
+    var address: String? { get }
 
     /// A copy of this service whose agent-scoped calls go to `agentId` (nil = host).
     func scoped(to agentId: String?) -> TMService
@@ -26,10 +27,11 @@ protocol TMService: Sendable {
     // Routes (hub endpoints; agent routes are fetched explicitly)
     func routes() async throws -> RoutesResponse
     func agentRoutes(_ agentId: String) async throws -> RoutesResponse
-    func toggleRoute(_ routeId: String, enable: Bool) async throws -> OkResponse
+    func toggleRoute(_ key: RouteKey) async throws -> OkResponse
     func deleteRoute(_ route: Route) async throws -> OkResponse
-    func routeRaw(_ routeId: String) async throws -> RawRoute
-    func saveRouteRaw(_ routeId: String, content: String) async throws -> OkResponse
+    func routeRaw(_ key: RouteKey) async throws -> RawRoute
+    func apiDescription() async throws -> String
+    func saveRouteRaw(_ routeId: String, save: RawRouteSave) async throws -> OkResponse
     func routeHealth() async throws -> RouteHealthSnapshot
     func ping(url: String, fallback: String?, servers: [String]) async throws -> PingResult
     func saveRoute(_ form: RouteForm) async throws -> OkResponse
@@ -49,7 +51,7 @@ protocol TMService: Sendable {
 
     // Middlewares
     func saveMiddleware(_ form: MiddlewareForm) async throws -> OkResponse
-    func deleteMiddleware(_ key: MiddlewareKey, force: Bool) async throws -> OkResponse
+    func deleteMiddleware(_ middleware: MiddlewareDef, force: Bool) async throws -> OkResponse
     func middlewareTemplates() async throws -> MiddlewareTemplatesResponse
     func createMiddlewareTemplate(name: String, yaml: String) async throws -> OkResponse
     func updateMiddlewareTemplate(id: String, name: String, yaml: String) async throws -> OkResponse
@@ -151,6 +153,7 @@ struct LiveService: TMService {
 
     var isDemo: Bool { false }
     var agentId: String? { client.agentId }
+    var address: String? { client.baseURL.absoluteString }
 
     func scoped(to agentId: String?) -> TMService {
         LiveService(client: client.scoped(to: agentId))
@@ -178,26 +181,33 @@ struct LiveService: TMService {
         try await client.get("api/agents/\(APIClient.segment(agentId))/routes")
     }
 
-    func toggleRoute(_ routeId: String, enable: Bool) async throws -> OkResponse {
+    func toggleRoute(_ key: RouteKey) async throws -> OkResponse {
         try await client.post(
-            "api/routes/\(APIClient.segment(routeId))/toggle",
-            body: ToggleRequest(enable: enable, agentId: agentId ?? "")
+            "api/routes/\(APIClient.segment(key.routeId))/toggle",
+            body: ToggleRequest(enable: !key.enabled, agentId: agentId ?? "", protocol: key.proto, configFile: key.configFile.isEmpty ? nil : key.configFile)
         )
     }
 
     func deleteRoute(_ route: Route) async throws -> OkResponse {
         try await client.postForm(
             "delete/\(APIClient.segment(route.id))",
-            fields: [("configFile", route.configFile), ("agent_id", agentId ?? "")]
+            fields: (route.configFile.isEmpty ? [] : [("configFile", route.configFile)])
+                + [("protocol", route.key.proto), ("enabled", String(route.enabled)), ("agent_id", agentId ?? "")]
         )
     }
 
-    func routeRaw(_ routeId: String) async throws -> RawRoute {
-        try await client.get("api/routes/\(APIClient.segment(routeId))/raw")
+    func routeRaw(_ key: RouteKey) async throws -> RawRoute {
+        let file = key.configFile.isEmpty ? [] : [URLQueryItem(name: "configFile", value: key.configFile)]
+        return try await client.get(
+            "api/routes/\(APIClient.segment(key.routeId))/raw",
+            query: [URLQueryItem(name: "protocol", value: key.proto)] + file
+        )
     }
 
-    func saveRouteRaw(_ routeId: String, content: String) async throws -> OkResponse {
-        try await client.post("api/routes/\(APIClient.segment(routeId))/raw", body: RawRouteSave(content: content))
+    func apiDescription() async throws -> String { try await client.text("openapi.yaml") }
+
+    func saveRouteRaw(_ routeId: String, save: RawRouteSave) async throws -> OkResponse {
+        try await client.post("api/routes/\(APIClient.segment(routeId))/raw", body: save)
     }
 
     func routeHealth() async throws -> RouteHealthSnapshot {
@@ -235,6 +245,7 @@ struct LiveService: TMService {
     func saveDashboardConfig(_ config: DashboardConfig) async throws -> OkResponse {
         var body = config
         body.server = agentId ?? ""
+        body.groupOrder = nil
         return try await client.post("api/dashboard/config", query: serverQuery, body: body)
     }
 
@@ -252,10 +263,11 @@ struct LiveService: TMService {
         try await client.postForm("save-middleware", fields: form.fields(agentId: agentId))
     }
 
-    func deleteMiddleware(_ key: MiddlewareKey, force: Bool) async throws -> OkResponse {
-        var fields = [("configFile", key.configFile), ("mwProtocol", key.type), ("agent_id", agentId ?? "")]
+    func deleteMiddleware(_ middleware: MiddlewareDef, force: Bool) async throws -> OkResponse {
+        var fields = [("configFile", middleware.configFile), ("mwProtocol", middleware.key.type),
+                      ("agent_id", agentId ?? "")]
         if force { fields.append(("force", "true")) }
-        return try await client.postForm("delete-middleware/\(APIClient.segment(key.name))", fields: fields)
+        return try await client.postForm("delete-middleware/\(APIClient.segment(middleware.name))", fields: fields)
     }
 
     func middlewareTemplates() async throws -> MiddlewareTemplatesResponse { try await client.get("api/mw/templates") }

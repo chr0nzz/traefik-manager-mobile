@@ -1,5 +1,12 @@
 package dev.chr0nzz.traefikmanager.ui.routes
 
+import dev.chr0nzz.traefikmanager.data.model.RouteKey
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
+import dev.chr0nzz.traefikmanager.data.model.chosen
+import dev.chr0nzz.traefikmanager.data.model.exactly
+import dev.chr0nzz.traefikmanager.data.model.key
+import dev.chr0nzz.traefikmanager.data.model.place
+import dev.chr0nzz.traefikmanager.data.repo.RoutesSnapshot
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -51,7 +58,10 @@ data class RouteFormUiState(
     val transportTlsGate: TransportTlsGate = TransportTlsGate(),
     val saving: Boolean = false,
     val saved: Boolean = false,
+    val savedAs: SavedItem? = null,
     val error: UiText? = null,
+    val refusals: Int = 0,
+    val closed: Boolean = false,
 ) {
     val protocolMiddlewares: List<MiddlewareDef>
         get() = middlewareOptions.filter { it.type.ifEmpty { "http" } == form.protocol.wire }
@@ -66,35 +76,53 @@ class RouteFormViewModel @Inject constructor(
     private val _state = MutableStateFlow(RouteFormUiState())
     val state: StateFlow<RouteFormUiState> = _state.asStateFlow()
 
-    private var editRouteId: String? = null
+    private var asked: RouteKey? = null
+    private var editKey: RouteKey? = null
+    private val server = viewModelScope.async { routesRepository.server() }
     private var optionsLoaded = false
     private var pendingRoute: Route? = null
+    private var loadProblem: UiText? = null
     private var providerServices = ServicesByProtocol()
 
     init {
         viewModelScope.launch { loadOptions() }
+        viewModelScope.launch {
+            routesRepository.awaitLeft(server.await())
+            _state.update { if (it.saved) it else it.copy(closed = true) }
+        }
     }
 
-    fun loadRoute(routeId: String) {
-        if (editRouteId == routeId) return
-        editRouteId = routeId
+    fun loadRoute(key: RouteKey) {
+        if (asked == key) return
+        asked = key
+        editKey = key
         if (!optionsLoaded) return
         viewModelScope.launch {
-            val route = runCatching { routesRepository.load() }
-                .getOrNull()
-                ?.routes
-                ?.firstOrNull { it.id == routeId }
-                ?: return@launch
-            pendingRoute = route
-            _state.update { applyRoute(it, route) }
+            find(key, runCatching { routesRepository.loadOn(server.await()) }.getOrNull())
+            applyPendingRoute()
         }
+    }
+
+    private suspend fun find(wanted: RouteKey, snapshot: RoutesSnapshot?) {
+        val key = if (wanted.onlyId) snapshot?.routes?.chosen(wanted)?.key ?: wanted else wanted
+        editKey = key
+        pendingRoute = snapshot?.routes?.exactly(key)
+        val twin = snapshot?.let { routesRepository.editHits(key, it.routes, server.await()) }
+        val name = key.id.substringAfter("::")
+        val problem = when {
+            pendingRoute == null -> UiText.of(R.string.error_item_gone, name)
+            twin != null -> UiText.of(R.string.error_route_twin, name, twin.place)
+            else -> null
+        }
+        loadProblem = problem
+        if (pendingRoute == null && problem != null) refuse(problem) else _state.update { it.copy(error = problem) }
     }
 
     private suspend fun loadOptions() = coroutineScope {
         val settingsAsync = async { routesRepository.serverSettings() }
         val configsAsync = async { routesRepository.configs() }
         val profilesAsync = async { routesRepository.tlsOptions() }
-        val snapshotAsync = async { runCatching { routesRepository.load() }.getOrNull() }
+        val snapshotAsync = async { runCatching { routesRepository.loadOn(server.await()) }.getOrNull() }
         val resolversAsync = async { routesRepository.certResolvers() }
         val entryPointsAsync = async { routesRepository.entryPointNames() }
         val supports38Async = async { routesRepository.supports38() }
@@ -112,7 +140,7 @@ class RouteFormViewModel @Inject constructor(
         providerServices = providerAsync.await() ?: providerServices
 
         if (pendingRoute == null) {
-            pendingRoute = editRouteId?.let { id -> snapshot?.routes?.firstOrNull { it.id == id } }
+            editKey?.let { find(it, snapshot) }
         }
         optionsLoaded = true
         _state.update { current ->
@@ -272,7 +300,7 @@ class RouteFormViewModel @Inject constructor(
     }
 
     private suspend fun refreshServiceOptions(protocol: RouteProtocol) {
-        val snapshot = runCatching { routesRepository.load() }.getOrNull() ?: return
+        val snapshot = runCatching { routesRepository.loadOn(server.await()) }.getOrNull() ?: return
         _state.update { it.copy(serviceOptions = serviceOptionsFor(snapshot.services, protocol.wire)) }
     }
 
@@ -319,7 +347,7 @@ class RouteFormViewModel @Inject constructor(
     }
 
     fun update(transform: (RouteForm) -> RouteForm) {
-        _state.update { it.copy(form = transform(it.form), error = null) }
+        _state.update { it.copy(form = transform(it.form), error = loadProblem.takeIf { pendingRoute == null }) }
     }
 
     fun updatePreset(transform: (HeadersPresetForm) -> HeadersPresetForm) = update { form ->
@@ -389,22 +417,31 @@ class RouteFormViewModel @Inject constructor(
     fun updateHealthCheck(transform: (HealthCheckConfig) -> HealthCheckConfig) =
         update { it.copy(healthCheck = transform(it.healthCheck)) }
 
+    private fun refuse(problem: UiText) {
+        _state.update { it.copy(saving = false, error = problem, refusals = it.refusals + 1) }
+    }
+
     fun save() {
+        if (_state.value.saving || _state.value.saved) return
         val form = _state.value.form
+        val key = editKey
+        if (key != null && !form.isEdit) {
+            loadProblem?.let(::refuse)
+            return
+        }
         val problem = form.validationError
         if (problem != null) {
-            _state.update { it.copy(error = problem) }
+            refuse(problem)
             return
         }
         _state.update { it.copy(saving = true, error = null) }
         viewModelScope.launch {
-            runCatching { routesRepository.save(form) }.fold(
-                onSuccess = { _state.update { it.copy(saving = false, saved = true) } },
-                onFailure = { throwable ->
-                    _state.update {
-                        it.copy(saving = false, error = UiText.failure(throwable, R.string.routes_error_save))
-                    }
+            runCatching { routesRepository.save(form, key, server.await()) }.fold(
+                onSuccess = {
+                    val item = SavedItem(form.name.trim(), form.protocol.wire, form.configFile)
+                    _state.update { it.copy(saving = false, saved = !it.closed, savedAs = item) }
                 },
+                onFailure = { refuse(UiText.failure(it, R.string.routes_error_save)) },
             )
         }
     }

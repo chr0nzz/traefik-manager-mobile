@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.routemap
 
+import dev.chr0nzz.traefikmanager.data.model.RouteKey
+import dev.chr0nzz.traefikmanager.data.model.key
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -53,7 +55,7 @@ fun NodeSheet(
     node: MapNode,
     graph: RouteMapGraph,
     onDismiss: () -> Unit,
-    onEdit: (String) -> Unit,
+    onEdit: (RouteKey) -> Unit,
     live: RouteMapUiState? = null,
     onUnban: (Long) -> Unit = {},
 ) {
@@ -185,7 +187,7 @@ fun NodeSheet(
 
             if (node.kind == MapNodeKind.Route && node.route != null) {
                 OutlinedButton(
-                    onClick = { onEdit(node.route.id) },
+                    onClick = { onEdit(node.route.key) },
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(R.string.routemap_edit_route)) }
             }

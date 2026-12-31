@@ -13,6 +13,7 @@ final class AppModel {
     /// Bumped whenever the target server changes so screens reload.
     private(set) var generation = 0 {
         didSet {
+            closeSheet()
             dashboard.reset()
             routes.reset()
             launcher.reset()
@@ -62,6 +63,18 @@ final class AppModel {
 
     private func claimSnapshots() {
         SnapshotStore.claim(connection.flatMap { $0.demo ? nil : $0.baseURL })
+        AccentTheme.shared.restore(key: accentKey)
+    }
+
+    private var accentKey: String? {
+        guard let connection, !connection.demo else { return nil }
+        return SnapshotStore.key(baseURL: connection.baseURL, agentId: nil)
+    }
+
+    func refreshAccent() async {
+        guard let hostService else { return }
+        let key = accentKey
+        await AccentTheme.shared.refresh(service: hostService, key: key) { accentKey == key }
     }
 
     // MARK: - Service
@@ -71,6 +84,20 @@ final class AppModel {
         guard let connection else { return nil }
         if connection.demo { return DemoService() }
         return LiveService(client: APIClient(baseURL: connection.baseURL, apiKey: connection.apiKey, agentId: nil))
+    }
+
+    private func closeSheet() {
+        guard let open = sheet else { return }
+        sheet = nil
+        open.onDismiss()
+    }
+
+    func stillOn(_ bound: TMService) throws {
+        guard Self.same(bound, service) else { throw ServerRules.serverChanged }
+    }
+
+    static func same(_ bound: TMService, _ now: TMService?) -> Bool {
+        now.map { $0.isDemo == bound.isDemo && $0.agentId == bound.agentId && $0.address == bound.address } ?? false
     }
 
     /// Service scoped to the active server.
@@ -84,9 +111,9 @@ final class AppModel {
         return SnapshotStore.key(baseURL: connection.baseURL, agentId: activeAgentId)
     }
 
-    func refreshRoutes() async {
+    func refreshRoutes(health: Bool = true) async {
         guard let service else { return }
-        await routes.load(service: service, cacheKey: cacheKey)
+        await routes.load(service: service, cacheKey: cacheKey, health: health)
     }
 
     func refreshServices() async {
@@ -174,6 +201,7 @@ final class AppModel {
     func refresh() async {
         guard let hostService else { return }
         prefetchLauncher()
+        Task { await refreshAccent() }
         async let fetchedSettings = try? hostService.settings()
         async let fetchedServers = ServersRepository.servers(using: hostService)
         let (newSettings, newServers) = await (fetchedSettings, fetchedServers)
@@ -183,7 +211,8 @@ final class AppModel {
         await refreshListCounts()
     }
 
-    func reportCount(_ destination: Destination, _ count: Int) {
+    func reportCount(_ destination: Destination, _ count: Int, from bound: TMService) {
+        guard Self.same(bound, service) else { return }
         if listCounts[destination] != count { listCounts[destination] = count }
     }
 
@@ -191,8 +220,8 @@ final class AppModel {
         guard let service else { return }
         async let certs = try? service.certs()
         async let plugins = try? service.plugins()
-        if let certs = await certs { reportCount(.certificates, certs.certs.count) }
-        if let plugins = await plugins { reportCount(.plugins, plugins.plugins.count) }
+        if let certs = await certs { reportCount(.certificates, certs.certs.count, from: service) }
+        if let plugins = await plugins { reportCount(.plugins, plugins.plugins.count, from: service) }
     }
 
     func switchServer(to agentId: String?) async {
@@ -244,6 +273,7 @@ final class AppModel {
         WidgetPublisher.clear()
         activeAgentId = nil
         connection = nil
+        AccentTheme.shared.restore(key: nil)
         servers = []
         settings = nil
         generation += 1

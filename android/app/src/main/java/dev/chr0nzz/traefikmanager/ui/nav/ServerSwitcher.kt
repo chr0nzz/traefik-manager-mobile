@@ -137,7 +137,7 @@ fun ServerSwitcherHeader(
                         Icon(
                             imageVector = if (server.isHost) Icons.Outlined.Home else Icons.Outlined.Dns,
                             contentDescription = null,
-                            tint = if (selected) palette.blue else palette.muted,
+                            tint = if (selected) palette.accent else palette.muted,
                             modifier = Modifier.size(18.dp),
                         )
                         Column(modifier = Modifier.weight(1f)) {
@@ -161,7 +161,7 @@ fun ServerSwitcherHeader(
                             Icon(
                                 imageVector = Icons.Outlined.Check,
                                 contentDescription = stringResource(R.string.server_active),
-                                tint = palette.blue,
+                                tint = palette.accent,
                                 modifier = Modifier.size(16.dp),
                             )
                         }

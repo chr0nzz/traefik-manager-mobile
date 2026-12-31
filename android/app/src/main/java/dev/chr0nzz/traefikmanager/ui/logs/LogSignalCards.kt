@@ -513,7 +513,7 @@ fun LogSignalCards(
                                 onFacet(LogFacet.Status, failure.status.toString())
                                 onFacet(LogFacet.Path, "~${failure.path}")
                             }
-                            .background(if (active) palette.blue.copy(alpha = 0.10f) else Color.Transparent)
+                            .background(if (active) palette.accent.copy(alpha = 0.10f) else Color.Transparent)
                             .padding(vertical = TmSpacing.xs, horizontal = 2.dp),
                     ) {
                         Text(
@@ -613,7 +613,7 @@ private fun PqCard(
                     window.pqClassicRouters.take(4).joinToString(", ") { LogParser.shortName(it) },
                 ),
                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFamily),
-                color = if (active) palette.blue else palette.muted,
+                color = if (active) palette.accent else palette.muted,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
@@ -768,19 +768,19 @@ private fun Counter(
         modifier = Modifier
             .clip(RoundedCornerShape(4.dp))
             .then(if (onClick != null && count > 0) Modifier.clickable { onClick() } else Modifier)
-            .background(if (active) palette.blue.copy(alpha = 0.14f) else Color.Transparent)
+            .background(if (active) palette.accent.copy(alpha = 0.14f) else Color.Transparent)
             .padding(horizontal = 3.dp, vertical = 1.dp),
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = if (active) palette.blue else color,
+            tint = if (active) palette.accent else color,
             modifier = Modifier.size(11.dp),
         )
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            color = if (active) palette.blue else palette.muted,
+            color = if (active) palette.accent else palette.muted,
         )
         Text(
             text = LogParser.formatCount(count),
@@ -788,7 +788,7 @@ private fun Counter(
                 fontFamily = MonoFamily,
                 fontWeight = FontWeight.Bold,
             ),
-            color = if (active) palette.blue else color,
+            color = if (active) palette.accent else color,
         )
     }
 }
@@ -861,13 +861,13 @@ private fun RankedRows(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(4.dp))
                     .clickable { onFacet(facet, value) }
-                    .background(if (active) palette.blue.copy(alpha = 0.10f) else Color.Transparent)
+                    .background(if (active) palette.accent.copy(alpha = 0.10f) else Color.Transparent)
                     .padding(horizontal = 3.dp, vertical = 3.dp),
             ) {
                 Text(
                     text = label(group),
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFamily),
-                    color = if (active) palette.blue else MaterialTheme.colorScheme.onSurface,
+                    color = if (active) palette.accent else MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),

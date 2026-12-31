@@ -8,7 +8,7 @@ struct RouteMapView: View {
     @Kept("routemap.entrypoint") private var entryPoint: String? = nil
     @Kept("routemap.query") private var query = ""
     @State private var focus: MapNode?
-    @State private var editing: String?
+    @State private var editing: RouteKey?
     @State private var message: String?
     @State private var live = LiveMapModel()
 
@@ -44,19 +44,19 @@ struct RouteMapView: View {
             .sheet(item: $focus) { node in
                 NodeSheet(node: node, graph: graph, live: live, onUnban: { id in
                     Task { await live.unban(id, service: app.service) }
-                }) { routeId in
+                }) { key in
                     focus = nil
                     Task {
                         // The editor is presented from the shell, which can't present while this sheet is still leaving.
                         try? await Task.sleep(for: .milliseconds(400))
-                        editing = routeId
+                        editing = key
                     }
                 }
                 .presentationDetents([.medium, .large])
             }
             .shellSheet(item: $editing) { id in
                 NavigationStack {
-                    RouteFormView(routeId: id) { message = String(localized: "\($0) saved", locale: NumberFormat.locale) }
+                    RouteFormView(routeKey: id) { message = String(localized: "\($0.name) saved", locale: NumberFormat.locale) }
                 }
             }
             .task(id: app.generation) { await app.refreshRoutes() }
@@ -73,7 +73,7 @@ struct RouteMapView: View {
             } description: {
                 Text(error)
             } actions: {
-                Button("Retry") { Task { await app.refreshRoutes() } }.buttonStyle(.borderedProminent)
+                Button("Retry") { Task { await app.refreshRoutes() } }.prominentButton()
             }
         } else if graph.nodes.isEmpty {
             ContentUnavailableView {
@@ -429,7 +429,7 @@ private struct NodeSheet: View {
     let graph: RouteMapGraph
     let live: LiveMapModel
     let onUnban: (Int64) -> Void
-    let onEdit: (String) -> Void
+    let onEdit: (RouteKey) -> Void
     @State private var confirm: (ip: String, id: Int64)?
 
     var body: some View {
@@ -494,10 +494,10 @@ private struct NodeSheet: View {
                     }
                     if node.kind != .group { liveSection }
                     if node.kind == .route, let route = node.route, route.isFileRoute {
-                        Button { onEdit(route.id) } label: {
+                        Button { onEdit(route.key) } label: {
                             Text("Edit route").frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.borderedProminent)
+                        .prominentButton()
                     }
                 }
                 .padding(Spacing.lg)

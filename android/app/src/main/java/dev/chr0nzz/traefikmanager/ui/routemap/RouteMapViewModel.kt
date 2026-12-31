@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.ui.routemap
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.LocalizedException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -34,6 +35,7 @@ import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.model.UiText
 
 data class RouteMapUiState(
+    val server: ApiState.Ready? = null,
     val loading: Boolean = true,
     val refreshing: Boolean = false,
     val error: UiText? = null,
@@ -109,6 +111,7 @@ class RouteMapViewModel @Inject constructor(
         viewModelScope.launch {
             serverScope.generation.drop(1).collect {
                 resetLive()
+                _state.update { it.copy(server = null, focus = null) }
                 load(initial = true)
             }
         }
@@ -129,9 +132,10 @@ class RouteMapViewModel @Inject constructor(
 
     fun unban(id: Long) {
         if (RouteMapLive.decisionId(id) == null) return
+        val on = _state.value.server ?: return
         _state.update { it.copy(unbanning = id, unbanError = null) }
         viewModelScope.launch {
-            runCatching { crowdSecRepository.deleteDecision(id) }.fold(
+            runCatching { crowdSecRepository.deleteDecision(id, on) }.fold(
                 onSuccess = { _state.update { it.copy(unbanning = null, verdicts = emptyMap()) } },
                 onFailure = { throwable ->
                     _state.update {
@@ -294,7 +298,9 @@ class RouteMapViewModel @Inject constructor(
     private fun load(initial: Boolean) {
         _state.update { it.copy(loading = initial && it.routes.isEmpty(), refreshing = !initial, error = null) }
         viewModelScope.launch {
-            runCatching { routesRepository.load().routes }.fold(
+            val server = routesRepository.server()
+            _state.update { it.copy(server = server) }
+            runCatching { routesRepository.loadOn(server).routes }.fold(
                 onSuccess = { routes ->
                     _state.update { current ->
                         val next = current.copy(loading = false, refreshing = false, routes = routes)

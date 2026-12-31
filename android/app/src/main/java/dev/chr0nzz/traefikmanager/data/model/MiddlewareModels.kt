@@ -92,7 +92,7 @@ object MiddlewareUsage {
         val referenced = mutableMapOf<String, Int>()
         routes.forEach { route ->
             val names = (route.middlewareNames + route.entrypointMiddlewares)
-                .map { "${route.protocol.lowercase()}:${it.substringBefore('@')}" }
+                .map { "${route.key.protocol}:${it.substringBefore('@')}" }
                 .toSet()
             names.forEach { name -> referenced[name] = (referenced[name] ?: 0) + 1 }
         }
@@ -123,8 +123,7 @@ object MiddlewareUsage {
     ): Map<String, List<String>> {
         val known = routes.map { it.id }.toSet()
         return middlewares.mapNotNull { middleware ->
-            val key = "${middleware.type.ifEmpty { "http" }.lowercase()}:${middleware.name.substringBefore('@')}"
-            val users = live[key].orEmpty().filter { it !in known }.sorted()
+            val users = live[middleware.key.used.substringBefore('@')].orEmpty().filter { it !in known }.sorted()
             if (users.isEmpty()) null else middleware.key.used to users
         }.toMap()
     }

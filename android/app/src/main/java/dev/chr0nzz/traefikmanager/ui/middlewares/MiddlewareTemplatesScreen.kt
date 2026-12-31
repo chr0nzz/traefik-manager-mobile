@@ -194,7 +194,7 @@ private fun TemplateList(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
-                    .background(palette.blue.copy(alpha = 0.07f))
+                    .background(palette.accent.copy(alpha = 0.07f))
                     .padding(TmSpacing.md),
             ) {
                 Text(
@@ -224,7 +224,7 @@ private fun TemplateList(
                         Icon(
                             imageVector = Icons.Outlined.Style,
                             contentDescription = null,
-                            tint = palette.blue,
+                            tint = palette.accent,
                             modifier = Modifier.size(16.dp),
                         )
                         Text(

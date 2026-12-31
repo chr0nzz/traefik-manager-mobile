@@ -1314,6 +1314,33 @@
     <string name="routes_raw_error_load">Could not load the YAML</string>
     <string name="routes_raw_error_empty">The YAML is empty</string>
     <string name="routes_raw_error_save">Could not save the YAML</string>
+    <string name="routes_raw_shared_title">Save changes to shared definitions?</string>
+    <string name="routes_raw_shared_body">Other routes use these too, so saving changes them for every route that uses them. Cancel to go back to the editor, nothing is saved.</string>
+    <string name="routes_raw_shared_confirm">Save everywhere</string>
+    <!-- The name of a middleware or service and the config file it is in -->
+    <string name="routes_raw_shared_unused">%1$s, defined in %2$s</string>
+    <!-- The last placeholder is a list of route names -->
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s, defined in %2$s, used by %3$d route: %4$s</item>
+        <item quantity="other">%1$s, defined in %2$s, used by %3$d routes: %4$s</item>
+    </plurals>
+    <!-- The last placeholder is a list with only some of the route names -->
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s, defined in %2$s, used by %3$d route including %4$s</item>
+        <item quantity="other">%1$s, defined in %2$s, used by %3$d routes including %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">Rename it everywhere, or copy it for this route?</string>
+    <string name="routes_raw_copy_body">This looks like a rename, but the definition it came from lives in another file and saving here does not rename it there. To rename it everywhere, cancel and use the Middlewares tab.</string>
+    <string name="routes_raw_copy_confirm">Create the copy</string>
+    <!-- The old name of a middleware and the config file it is in -->
+    <string name="routes_raw_copy_from">%1$s stays as it is in %2$s</string>
+    <!-- The new name of a middleware -->
+    <string name="routes_raw_copy_to">%1$s is created in this route\'s own file</string>
+    <!-- The last placeholder is a list of route names -->
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d other route still uses %2$s: %3$s</item>
+        <item quantity="other">%1$d other routes still use %2$s: %3$s</item>
+    </plurals>
     <!-- Asked after a route is deleted -->
     <plurals name="routes_cert_offer_title">
         <item quantity="one">Remove its certificate too?</item>
@@ -1348,6 +1375,7 @@
     <string name="routes_error_toggle">Could not toggle the route</string>
     <!-- %1$s is the name of the route or middleware that was deleted -->
     <string name="routes_deleted_named">%1$s deleted</string>
+    <string name="routes_saved_named">%1$s saved</string>
     <string name="routes_error_delete">Could not delete the route</string>
     <!-- Lowercase -->
     <string name="common_error_unknown">unknown error</string>
@@ -2626,6 +2654,14 @@
     <string name="error_could_not_save_the_channel">Could not save the channel</string>
     <string name="error_could_not_remove_the_channel">Could not remove the channel</string>
     <string name="error_could_not_change_the_route">Could not change the route</string>
+    <!-- The second placeholder is a protocol and a config file, such as TCP · routes.yml -->
+    <string name="error_route_twin">Another route named %1$s exists (%2$s). The server cannot tell them apart, so nothing was done. Rename one of them in its config file first.</string>
+    <!-- The second placeholder is a protocol and a config file, such as TCP · routes.yml -->
+    <string name="error_middleware_twin">Another middleware named %1$s exists (%2$s). This server version cannot tell them apart, so nothing was deleted. Update Traefik Manager first.</string>
+    <!-- The name of a route or middleware -->
+    <string name="error_item_gone">%1$s has changed on the server or is gone, so nothing was done. Refresh and try again.</string>
+    <string name="error_server_changed">The active server has changed, so nothing was done. Open it again on the right server.</string>
+    <string name="dashboard_not_loaded">The dashboard settings could not be read from the server, so nothing was saved. Refresh and try again.</string>
     <string name="error_could_not_add_the_server">Could not add the server</string>
     <string name="error_could_not_save_the_server">Could not save the server</string>
     <string name="error_could_not_remove_the_server">Could not remove the server</string>

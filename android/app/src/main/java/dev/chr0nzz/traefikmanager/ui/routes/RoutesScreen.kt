@@ -1,5 +1,10 @@
 package dev.chr0nzz.traefikmanager.ui.routes
 
+import dev.chr0nzz.traefikmanager.data.model.RouteKey
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
+import dev.chr0nzz.traefikmanager.data.model.key
+import dev.chr0nzz.traefikmanager.data.model.chosen
+import dev.chr0nzz.traefikmanager.data.model.place
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,11 +78,13 @@ import androidx.compose.ui.platform.LocalResources
 fun RoutesScreen(
     onOpenDrawer: () -> Unit = {},
     onCreateRoute: () -> Unit = {},
-    onEditRoute: (String) -> Unit,
-    onEditYaml: (String) -> Unit = {},
+    onEditRoute: (RouteKey) -> Unit,
+    onEditYaml: (RouteKey) -> Unit = {},
     initialStatus: String? = null,
     initialProto: String? = null,
     initialRouteId: String? = null,
+    saved: SavedItem? = null,
+    onSavedShown: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: RoutesViewModel = hiltViewModel(),
 ) {
@@ -90,15 +97,31 @@ fun RoutesScreen(
     val navigator = rememberListDetailPaneScaffoldNavigator<String>(scaffoldDirective = paneDirective)
     val twoPanes = paneDirective.maxHorizontalPartitions > 1
     val scope = rememberCoroutineScope()
-    var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
-    var pendingDelete by remember { mutableStateOf<Route?>(null) }
+    var selectedText by rememberSaveable { mutableStateOf<String?>(null) }
+    val selectedKey = remember(selectedText) { RouteKey.saved(selectedText) }
+    val selected = state.routes.chosen(selectedKey)
+    var pendingDelete by remember(state.server?.place) { mutableStateOf<Route?>(null) }
 
     LaunchedEffect(initialRouteId, state.routes.size) {
         val wanted = initialRouteId ?: return@LaunchedEffect
-        if (selectedId == wanted) return@LaunchedEffect
+        if (selectedKey?.id == wanted) return@LaunchedEffect
         val route = state.routes.firstOrNull { it.id == wanted } ?: return@LaunchedEffect
-        selectedId = route.id
-        navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, route.id)
+        selectedText = route.key.encode()
+        navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, route.key.encode())
+    }
+    LaunchedEffect(saved) {
+        val item = saved ?: return@LaunchedEffect
+        val before = selectedText
+        if (before != null && viewModel.reload()) {
+            val found = item.route(viewModel.state.value.routes, selectedKey)
+            val stayed = selectedText == before
+            if (stayed) selectedText = found?.key?.encode()
+            if (found == null) {
+                viewModel.tellSaved(item)
+                if (stayed && navigator.canNavigateBack()) navigator.navigateBack()
+            }
+        }
+        onSavedShown()
     }
     val searchBarState = rememberSearchBarState()
     val searchScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
@@ -117,14 +140,15 @@ fun RoutesScreen(
     }
 
     val select: (Route) -> Unit = { route ->
-        selectedId = route.id
-        scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, route.id) }
+        selectedText = route.key.encode()
+        scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, route.key.encode()) }
     }
 
     val detailOnly = navigator.canNavigateBack()
 
     state.certOffer?.let { offer ->
         dev.chr0nzz.traefikmanager.ui.components.TypedConfirmDialog(
+            item = offer,
             title = pluralStringResource(R.plurals.routes_cert_offer_title, offer.certs.size, offer.certs.size),
             consequence = stringResource(
                 R.string.routes_cert_offer_body,
@@ -140,11 +164,13 @@ fun RoutesScreen(
 
     pendingDelete?.let { route ->
         ConfirmDeleteDialog(
+            item = route,
             routeName = route.name,
+            place = route.place,
             onDismiss = { pendingDelete = null },
             onConfirm = {
                 pendingDelete = null
-                selectedId = null
+                selectedText = null
                 scope.launch { navigator.navigateBack() }
                 viewModel.delete(route)
             },
@@ -188,7 +214,7 @@ fun RoutesScreen(
                     Box(modifier = Modifier.fillMaxSize()) {
                         RoutesListPane(
                             state = state,
-                            selectedId = selectedId,
+                            selectedKey = selected?.key,
                             contentPadding = insets,
                             onSelect = select,
                             onToggle = viewModel::toggle,
@@ -215,19 +241,19 @@ fun RoutesScreen(
             },
             detailPane = {
                 AnimatedPane {
-                    RouteDetailPane(
-                        route = state.routes.firstOrNull { it.id == selectedId },
+                    if (saved != null && selected == null) LoadingState() else RouteDetailPane(
+                        route = selected,
                         showBack = navigator.canNavigateBack(),
                         contentPadding = insets,
                         onBack = { scope.launch { navigator.navigateBack() } },
                         onToggle = viewModel::toggle,
-                        onEdit = { route -> onEditRoute(route.id) },
+                        onEdit = { route -> onEditRoute(route.key) },
                         onDelete = { route -> pendingDelete = route },
-                        onEditYaml = { route -> onEditYaml(route.id) },
+                        onEditYaml = { route -> onEditYaml(route.key) },
                         onPing = viewModel::ping,
-                        ping = state.pingResults[selectedId],
-                        health = selectedId?.let { state.health[it] },
-                        service = state.routes.firstOrNull { it.id == selectedId }?.let { route ->
+                        ping = selected?.let { state.pingResults[it.key] },
+                        health = selected?.let(state::healthOf),
+                        service = selected?.let { route ->
                             state.services[
                                 dev.chr0nzz.traefikmanager.data.model.BackendHealth.key(route.protocol, route.serviceName)
                             ]
@@ -243,7 +269,7 @@ fun RoutesScreen(
 @Composable
 private fun RoutesListPane(
     state: RoutesUiState,
-    selectedId: String?,
+    selectedKey: RouteKey?,
     contentPadding: PaddingValues,
     onSelect: (Route) -> Unit,
     onToggle: (Route) -> Unit,
@@ -309,10 +335,10 @@ private fun RoutesListPane(
                                 )
                             }
                         } else {
-                            cardRows(state.visible, columns, key = { "${it.protocol}:${it.id}" }) { route, cardModifier ->
+                            cardRows(state.visible, columns, key = { it.key.encode() }) { route, cardModifier ->
                                 RouteCard(
                                     route = route,
-                                    selected = route.id == selectedId,
+                                    selected = route.key == selectedKey,
                                     onClick = { onSelect(route) },
                                     iconUrls = if (state.icons.enabled) {
                                         dev.chr0nzz.traefikmanager.data.model.RouteIcons.urlsFor(
@@ -323,7 +349,7 @@ private fun RoutesListPane(
                                     } else {
                                         emptyList()
                                     },
-                                    health = state.health[route.id],
+                                    health = state.healthOf(route),
                                     modifier = cardModifier,
                                 )
                             }

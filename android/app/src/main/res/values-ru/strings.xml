@@ -1597,6 +1597,7 @@
     <string name="routes_enabled_named">Маршрут %1$s включён</string>
     <string name="routes_error_toggle">Не удалось переключить маршрут</string>
     <string name="routes_deleted_named">Удалено: %1$s</string>
+    <string name="routes_saved_named">%1$s сохранено</string>
     <string name="routes_error_delete">Не удалось удалить маршрут</string>
     <string name="common_error_unknown">неизвестная ошибка</string>
     <string name="routes_error_unreadable">Сервер прислал маршрут, который приложение не может прочитать: %1$s</string>
@@ -2495,4 +2496,36 @@
     <string name="routemap_pq">постквантовое</string>
     <string name="logs_facet_pq">обмен ключами</string>
     <string name="pq_log_lines">Строки журнала</string>
+    <string name="routes_raw_shared_title">Сохранить изменения в общих определениях?</string>
+    <string name="routes_raw_shared_body">Это используют и другие маршруты, поэтому сохранение изменит это для всех маршрутов, где оно используется. Нажмите «Отмена», чтобы вернуться в редактор, ничего не сохранится.</string>
+    <string name="routes_raw_shared_confirm">Сохранить везде</string>
+    <string name="routes_raw_shared_unused">%1$s, определение в %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s, определение в %2$s, используется в %3$d маршруте: %4$s</item>
+        <item quantity="few">%1$s, определение в %2$s, используется в %3$d маршрутах: %4$s</item>
+        <item quantity="many">%1$s, определение в %2$s, используется в %3$d маршрутах: %4$s</item>
+        <item quantity="other">%1$s, определение в %2$s, используется в %3$d маршрутах: %4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s, определён в %2$s, используется в %3$d маршруте, включая %4$s</item>
+        <item quantity="few">%1$s, определён в %2$s, используется в %3$d маршрутах, включая %4$s</item>
+        <item quantity="many">%1$s, определён в %2$s, используется в %3$d маршрутах, включая %4$s</item>
+        <item quantity="other">%1$s, определён в %2$s, используется в %3$d маршрутах, включая %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">Переименовать везде или скопировать для этого маршрута?</string>
+    <string name="routes_raw_copy_body">Похоже на переименование, но исходное определение находится в другом файле, и сохранение здесь не переименует его там. Чтобы переименовать его везде, отмените и используйте вкладку Middleware.</string>
+    <string name="routes_raw_copy_confirm">Создать копию</string>
+    <string name="routes_raw_copy_from">%1$s остаётся как есть в %2$s</string>
+    <string name="routes_raw_copy_to">%1$s создаётся в собственном файле этого маршрута</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d другой маршрут всё ещё использует %2$s: %3$s</item>
+        <item quantity="few">%1$d других маршрута всё ещё используют %2$s: %3$s</item>
+        <item quantity="many">%1$d других маршрутов всё ещё используют %2$s: %3$s</item>
+        <item quantity="other">%1$d других маршрутов всё ещё используют %2$s: %3$s</item>
+    </plurals>
+    <string name="error_route_twin">Есть ещё один маршрут с именем %1$s (%2$s). Сервер не может их различить, поэтому ничего не сделано. Сначала переименуйте один из них в его файле конфигурации.</string>
+    <string name="error_middleware_twin">Есть ещё один middleware с именем %1$s (%2$s). Эта версия сервера не может их различить, поэтому ничего не удалено. Сначала обновите Traefik Manager.</string>
+    <string name="error_item_gone">%1$s: на сервере есть изменения, или этого объекта больше нет, поэтому ничего не сделано. Обновите список и повторите попытку.</string>
+    <string name="error_server_changed">Активный сервер сменился, поэтому ничего не сделано. Откройте снова на нужном сервере.</string>
+    <string name="dashboard_not_loaded">Не удалось прочитать настройки панели с сервера, поэтому ничего не сохранено. Обновите и повторите попытку.</string>
 </resources>

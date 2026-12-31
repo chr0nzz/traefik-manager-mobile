@@ -1,5 +1,7 @@
 package dev.chr0nzz.traefikmanager.ui.crowdsec
 
+import androidx.compose.runtime.key
+import dev.chr0nzz.traefikmanager.ui.components.rememberOnServer
 import androidx.annotation.PluralsRes
 import dev.chr0nzz.traefikmanager.ui.components.contentAdaptiveInfo
 import androidx.compose.foundation.background
@@ -83,7 +85,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -148,9 +149,9 @@ fun CrowdSecScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
-    var addSheetFor by remember { mutableStateOf<String?>(null) }
-    var addSheetOpen by rememberSaveable { mutableStateOf(false) }
-    var pendingDelete by remember { mutableStateOf<CsDecision?>(null) }
+    var addSheetFor by rememberOnServer(state.server?.place, "")
+    var addSheetOpen by rememberOnServer(state.server?.place, false)
+    var pendingDelete by remember(state.server?.place) { mutableStateOf<CsDecision?>(null) }
 
     LaunchedEffect(viewModel.queryState) {
         snapshotFlow { viewModel.queryState.text.toString() }.collect(viewModel::onQueryChange)
@@ -162,21 +163,23 @@ fun CrowdSecScreen(
     }
 
     if (addSheetOpen) {
-        AddDecisionSheet(
-            initialValue = addSheetFor.orEmpty(),
-            decisions = state.snapshot.ownRows,
-            saving = state.saving,
-            onAdd = { value, type, duration, reason ->
-                viewModel.addDecision(value, type, duration, reason)
-                addSheetOpen = false
-                addSheetFor = null
-            },
-            onDelete = { pendingDelete = it },
-            onDismiss = {
-                addSheetOpen = false
-                addSheetFor = null
-            },
-        )
+        key(state.server?.place) {
+            AddDecisionSheet(
+                initialValue = addSheetFor,
+                decisions = state.snapshot.ownRows,
+                saving = state.saving,
+                onAdd = { value, type, duration, reason ->
+                    viewModel.addDecision(value, type, duration, reason)
+                    addSheetOpen = false
+                    addSheetFor = ""
+                },
+                onDelete = { pendingDelete = it },
+                onDismiss = {
+                    addSheetOpen = false
+                    addSheetFor = ""
+                },
+            )
+        }
     }
 
     pendingDelete?.let { decision ->
@@ -1076,7 +1079,7 @@ private fun EvidenceValue(
 private fun DecisionRow(decision: CsDecision, onDelete: () -> Unit) {
     val palette = LocalTmPalette.current
 
-    TmCard(accentColor = if (decision.own) palette.blue else palette.muted) {
+    TmCard(accentColor = if (decision.own) palette.accent else palette.muted) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(TmSpacing.sm),
@@ -1380,7 +1383,7 @@ private fun FilterBar(
             Text(
                 text = stringResource(R.string.crowdsec_clear_all),
                 style = MaterialTheme.typography.labelSmall,
-                color = palette.blue,
+                color = palette.accent,
                 modifier = Modifier
                     .clip(RoundedCornerShape(4.dp))
                     .clickable { onClear() }

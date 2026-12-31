@@ -193,19 +193,8 @@ data class RoutesResponse(
 data class ToggleRequest(
     val enable: Boolean,
     @SerialName("agent_id") val agentId: String = "",
-)
-
-@Serializable
-data class RawRoute(
-    val raw: String = "",
+    val protocol: String = "",
     val configFile: String = "",
-    val proto: String = "",
-    val error: String? = null,
-)
-
-@Serializable
-data class RawRouteSave(
-    val content: String,
 )
 
 @Serializable

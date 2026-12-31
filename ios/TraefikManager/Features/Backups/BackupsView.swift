@@ -144,7 +144,7 @@ struct BackupsView: View {
             } description: {
                 Text(error)
             } actions: {
-                Button("Retry") { Task { await refresh() } }.buttonStyle(.borderedProminent)
+                Button("Retry") { Task { await refresh() } }.prominentButton()
             }
         } else {
             List {
@@ -162,7 +162,7 @@ struct BackupsView: View {
                             Spacer()
                             if !isCerts && (!isStatic || onHost) {
                                 Button { create(static: isStatic) } label: { Label("Back up", systemImage: "plus") }
-                                    .buttonStyle(.borderedProminent)
+                                    .prominentButton()
                                     .disabled(busy)
                             }
                         }
@@ -236,7 +236,7 @@ struct BackupsView: View {
             } description: {
                 Text(gitError)
             } actions: {
-                Button("Retry") { Task { await refresh() } }.buttonStyle(.borderedProminent)
+                Button("Retry") { Task { await refresh() } }.prominentButton()
             }
         } else if let status = gitStatus, status.configured {
             List {
@@ -252,7 +252,7 @@ struct BackupsView: View {
                                 pushMessage = ""
                                 pushOpen = true
                             } label: { Label("Push", systemImage: "arrow.up.circle") }
-                                .buttonStyle(.borderedProminent)
+                                .prominentButton()
                                 .disabled(busy)
                         }
                         if !status.enabled {

@@ -121,7 +121,7 @@ fun CertificatesScreen(
     val scope = rememberCoroutineScope()
     val palette = LocalTmPalette.current
 
-    var pendingRemoval by remember { mutableStateOf<List<CertRow>?>(null) }
+    var pendingRemoval by remember(state.server?.place) { mutableStateOf<List<CertRow>?>(null) }
     var filterMenuOpen by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(viewModel.queryState) {
@@ -137,6 +137,7 @@ fun CertificatesScreen(
     pendingRemoval?.let { rows ->
         val inUse = rows.count { state.verdict(it)?.unused != true }
         TypedConfirmDialog(
+            item = rows,
             title = if (rows.size == 1) {
                 stringResource(R.string.certs_remove_title_one, rows.first().main)
             } else {
@@ -189,7 +190,7 @@ fun CertificatesScreen(
                                     .padding(top = 10.dp, end = 10.dp)
                                     .size(7.dp)
                                     .clip(CircleShape)
-                                    .background(palette.blue),
+                                    .background(palette.accent),
                             )
                         }
                         CertFilterMenu(
@@ -321,7 +322,7 @@ private fun CertFilterMenu(
                     onDismiss()
                 },
                 trailingIcon = if (option == filter) {
-                    { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.blue) }
+                    { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.accent) }
                 } else {
                     null
                 },
@@ -442,7 +443,7 @@ private fun CertificateCard(
 
         val shown = if (expanded) cert.extraDomains else cert.extraDomains.take(2)
         shown.forEach { domain ->
-            ValueRow(icon = Icons.Outlined.Language, value = domain, color = palette.blue)
+            ValueRow(icon = Icons.Outlined.Language, value = domain, color = palette.accent)
         }
         if (cert.extraDomains.size > 2) {
             Text(
@@ -452,7 +453,7 @@ private fun CertificateCard(
                     stringResource(R.string.certs_more_domains, cert.extraDomains.size - 2)
                 },
                 style = MaterialTheme.typography.labelSmall,
-                color = palette.blue,
+                color = palette.accent,
                 modifier = Modifier
                     .padding(top = TmSpacing.xs)
                     .clickable { expanded = !expanded },

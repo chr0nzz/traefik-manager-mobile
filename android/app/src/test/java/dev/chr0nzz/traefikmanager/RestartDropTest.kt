@@ -131,7 +131,7 @@ class RestartDropTest {
     fun `the manager's own 502 is shown`() = runBlocking {
         reply(502, """{"error":"Cannot reach agent (connection refused)"}""")
         try {
-            repository().restart()
+            repository().run { restart(server()) }
             fail("expected the agent error")
         } catch (error: LocalizedException) {
             assertEquals(UiText.Raw("Cannot reach agent (connection refused)"), error.text)
@@ -142,7 +142,7 @@ class RestartDropTest {
     fun `the manager's own 504 is shown`() = runBlocking {
         reply(504, """{"error":"Agent timed out"}""")
         try {
-            repository().restart()
+            repository().run { restart(server()) }
             fail("expected the timeout error")
         } catch (error: LocalizedException) {
             assertEquals(UiText.Raw("Agent timed out"), error.text)
@@ -152,14 +152,14 @@ class RestartDropTest {
     @Test
     fun `a proxy 502 without a manager error is the expected restart`() = runBlocking {
         reply(502, "Bad Gateway", type = "text/plain")
-        repository().restart()
+        repository().run { restart(server()) }
     }
 
     @Test
     fun `a connection dropped after the request is the expected restart`() = runBlocking {
         server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
         server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
-        repository().restart()
+        repository().run { restart(server()) }
     }
 
     @Test
@@ -167,7 +167,7 @@ class RestartDropTest {
         val url = server.url("/").toString()
         server.shutdown()
         try {
-            repository(url).restart()
+            repository(url).run { restart(server()) }
             fail("expected a connection error")
         } catch (error: IOException) {
             assertFalse(RestartDrop.dropped(error))

@@ -13,7 +13,7 @@ struct RouteDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
-    let routeId: String
+    let routeKey: RouteKey
     @Binding var message: String?
     @State private var showRaw = false
     @State private var editing = false
@@ -23,10 +23,24 @@ struct RouteDetailView: View {
     @State private var ping: PingState?
     @State private var confirmDelete = false
     @State private var working = false
+    @State private var leaving = false
+    @State private var said: String?
+    @State private var followed: RouteKey?
 
-    private var route: Route? { fixedRoute ?? app.routes.routes.first { $0.id == routeId } }
+    private var shownKey: RouteKey { followed ?? routeKey }
+    private var route: Route? { fixedRoute ?? app.routes.routes.chosen(shownKey) }
 
     var body: some View {
+        detail.onChange(of: app.generation) {
+            confirmDelete = false
+            showRaw = false
+            editing = false
+        }
+        .toast($message, hidden: leaving || message != said)
+    }
+
+    @ViewBuilder
+    private var detail: some View {
         if let route {
             content(route)
         } else {
@@ -38,6 +52,26 @@ struct RouteDetailView: View {
         }
     }
 
+    private func saved(_ item: SavedItem) {
+        say(String(localized: "\(item.name) saved", locale: NumberFormat.locale))
+        guard app.routes.error == nil else { return }
+        if let found = item.route(in: app.routes.routes, before: shownKey) {
+            followed = found.key
+        } else {
+            leave()
+        }
+    }
+
+    private func leave() {
+        leaving = true
+        dismiss()
+    }
+
+    private func say(_ text: String) {
+        said = text
+        message = text
+    }
+
     private func content(_ route: Route) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.md) {
@@ -46,7 +80,7 @@ struct RouteDetailView: View {
                 if route.protocol == "http" && !route.hosts.isEmpty {
                     reachability(route)
                 }
-                if let health = app.routes.health[route.id], health.known || health.note != nil {
+                if let health = app.routes.health(of: route), health.known || health.note != nil {
                     healthSection(health)
                 }
                 detailsSection(route)
@@ -65,18 +99,19 @@ struct RouteDetailView: View {
         .task { if !app.services.loaded { await app.refreshServices() } }
         .shellSheet(isPresented: $showRaw) {
             NavigationStack {
-                RouteRawView(routeId: route.id) { saved in
-                    showRaw = false
+                RouteRawView(routeKey: route.key) { saved in
                     if saved {
-                        message = String(localized: "Saved")
+                        say(String(localized: "Saved"))
+                        if self.route == nil, app.routes.error == nil { leave() }
                         Task { await app.refreshRoutes() }
                     }
+                    showRaw = false
                 }
             }
         }
         .shellSheet(isPresented: $editing) {
             NavigationStack {
-                RouteFormView(routeId: route.id) { name in message = String(localized: "\(name) saved", locale: NumberFormat.locale) }
+                RouteFormView(routeKey: route.key) { saved($0) }
             }
         }
         .confirmationDialog(
@@ -86,7 +121,7 @@ struct RouteDetailView: View {
         ) {
             Button("Delete", role: .destructive) { delete(route) }
         } message: {
-            Text("This removes the router and its service from the config file.")
+            Text(verbatim: route.place + "\n\n" + String(localized: "This removes the router and its service from the config file."))
         }
     }
 
@@ -304,7 +339,7 @@ struct RouteDetailView: View {
                 }
                 Button {
                     UIPasteboard.general.string = route.target.isEmpty ? route.name : route.target
-                    message = String(localized: "Copied")
+                    say(String(localized: "Copied"))
                 } label: {
                     Label("Copy target", systemImage: "doc.on.doc")
                 }
@@ -330,12 +365,12 @@ struct RouteDetailView: View {
             defer { working = false }
             do {
                 try await app.routes.toggle(route, service: service)
-                message = route.enabled
+                say(route.enabled
                     ? String(localized: "\(route.name) disabled", locale: NumberFormat.locale)
-                    : String(localized: "\(route.name) enabled", locale: NumberFormat.locale)
+                    : String(localized: "\(route.name) enabled", locale: NumberFormat.locale))
                 await app.refreshRoutes()
             } catch {
-                message = error.localizedDescription
+                say(error.localizedDescription)
             }
         }
     }
@@ -345,12 +380,13 @@ struct RouteDetailView: View {
         Task {
             do {
                 let freed = try await app.routes.delete(route, service: service)
-                message = String(localized: "\(route.name) deleted", locale: NumberFormat.locale)
+                leaving = true
+                say(String(localized: "\(route.name) deleted", locale: NumberFormat.locale))
                 dismiss()
                 await app.refreshRoutes()
-                if !freed.isEmpty { app.routes.certOffer = CertOffer(routeName: route.name, certs: freed) }
+                app.routes.offer(freed, routeName: route.name, from: service, now: app.service)
             } catch {
-                message = error.localizedDescription
+                say(error.localizedDescription)
             }
         }
     }
@@ -469,7 +505,7 @@ private struct FlowBox: View {
         VStack(spacing: 2) {
             Text(label.uppercased())
                 .font(.caption2.monospaced())
-                .foregroundStyle(highlighted ? Palette.blue : Palette.muted)
+                .foregroundStyle(highlighted ? Palette.accent : Palette.muted)
                 .lineLimit(1)
             Text(title)
                 .font(.subheadline)
@@ -494,8 +530,8 @@ private struct FlowBox: View {
         .padding(.vertical, Spacing.sm)
         .padding(.horizontal, Spacing.xs)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(highlighted ? Palette.blue.opacity(0.08) : Palette.card, in: shape)
-        .overlay(shape.strokeBorder(highlighted ? Palette.blue : Palette.border, lineWidth: 1))
+        .background(highlighted ? Palette.accent.opacity(0.08) : Palette.card, in: shape)
+        .overlay(shape.strokeBorder(highlighted ? Palette.accent : Palette.border, lineWidth: 1))
     }
 }
 

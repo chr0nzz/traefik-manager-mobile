@@ -69,7 +69,7 @@ struct WorldMap: View {
                 }
                 context.fill(shape.path, with: .color(colour))
                 if shape.code == selected {
-                    context.stroke(shape.path, with: .color(Palette.blue), lineWidth: 1.4 / scale)
+                    context.stroke(shape.path, with: .color(Palette.accent), lineWidth: 1.4 / scale)
                 }
             }
         }
@@ -102,7 +102,7 @@ struct GeographyCard: View {
                 Button { onSelect(country.code) } label: {
                     HStack(spacing: Spacing.sm) {
                         Text(country.flag).accessibilityHidden(true)
-                        Text(country.name).font(.caption2).foregroundStyle(selected == country.code ? Palette.blue : Palette.text).lineLimit(1)
+                        Text(country.name).font(.caption2).foregroundStyle(selected == country.code ? Palette.accent : Palette.text).lineLimit(1)
                         Spacer()
                         Text(country.count.fmt).font(.caption2.monospaced().weight(.bold)).foregroundStyle(Palette.muted)
                         Text(verbatim: "\((country.count * 100 / total).fmt)%").font(.caption2).foregroundStyle(Palette.muted)

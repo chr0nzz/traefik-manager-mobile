@@ -202,6 +202,9 @@ class MiddlewareTwinTest {
     private fun twin(place: String) = "Another middleware named allow exists ($place). The server cannot tell them apart, " +
         "so nothing was done. Rename one of them in its config file first."
 
+    private fun older(place: String) = "Another middleware named allow exists ($place). This server version cannot tell them apart, " +
+        "so nothing was deleted. Update Traefik Manager first."
+
     @Test
     fun `each card opens its own page with its own numbers`() {
         for ((item, count) in listOf(tcp to 2, http to 2)) {
@@ -257,8 +260,8 @@ class MiddlewareTwinTest {
     fun `an older server is not asked to delete one of two types`() = runBlocking {
         for (old in listOf("1.17.2", "1.9.0", "", "nonsense")) {
             version = old
-            assertEquals(twin("HTTP · a.yml"), delete(tcp, force = true))
-            assertEquals(twin("TCP · a.yml"), delete(http))
+            assertEquals(older("HTTP · a.yml"), delete(tcp, force = true))
+            assertEquals(older("TCP · a.yml"), delete(http))
         }
         assertEquals(0, writes.size)
     }

@@ -1,5 +1,6 @@
 package dev.chr0nzz.traefikmanager.data.repo
 
+import dev.chr0nzz.traefikmanager.data.api.ApiState
 import dev.chr0nzz.traefikmanager.data.model.failHttp
 import dev.chr0nzz.traefikmanager.data.model.fail
 import dev.chr0nzz.traefikmanager.data.api.ApiProvider
@@ -32,10 +33,12 @@ class CertificatesRepository @Inject constructor(
         )
     }
 
-    suspend fun load(): CertsResponse {
-        val ready = apiProvider.ready()
+    suspend fun server(): ApiState.Ready = apiProvider.ready()
+
+    suspend fun load(on: ApiState.Ready? = null): CertsResponse {
+        val ready = on ?: server()
         val response = ready.api.certs()
-        navCounts.report(NavCountsStore.CERTIFICATES, response.certs.size)
+        navCounts.report(NavCountsStore.CERTIFICATES, response.certs.size, ready)
         if (!ready.demo) {
             snapshots.write(
                 SNAPSHOT,
@@ -47,22 +50,22 @@ class CertificatesRepository @Inject constructor(
         return response
     }
 
-    suspend fun manage(): CertManageState {
-        val ready = apiProvider.ready()
+    suspend fun manage(on: ApiState.Ready? = null): CertManageState {
+        val ready = on ?: server()
         val response = ready.api.certManage(ready.agentId)
         return response.body()?.takeIf { response.isSuccessful }
             ?: CertManageState(reason = CertManageState.TOO_OLD)
     }
 
-    suspend fun usage(exclude: List<String> = emptyList()): CertUsage? {
-        val ready = apiProvider.ready()
+    suspend fun usage(exclude: List<String> = emptyList(), on: ApiState.Ready? = null): CertUsage? {
+        val ready = on ?: server()
         val response = runCatching { ready.api.certUsage(ready.agentId, exclude.ifEmpty { null }) }.getOrNull()
             ?: return null
         return response.body()?.takeIf { response.isSuccessful }
     }
 
-    suspend fun remove(certs: List<CertRef>): CertDeleteResponse {
-        val ready = apiProvider.ready()
+    suspend fun remove(certs: List<CertRef>, on: ApiState.Ready): CertDeleteResponse {
+        val ready = apiProvider.stillOn(on)
         val response = try {
             ready.api.deleteCerts(CertDeleteRequest(server = ready.agentId.orEmpty(), certs = certs))
         } catch (exception: IOException) {

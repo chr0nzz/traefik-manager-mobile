@@ -86,7 +86,7 @@ private struct GroupCard: View {
                         .font(.caption)
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(Palette.blue)
+                .foregroundStyle(Palette.accent)
                 .padding(.top, Spacing.xs)
             }
         }

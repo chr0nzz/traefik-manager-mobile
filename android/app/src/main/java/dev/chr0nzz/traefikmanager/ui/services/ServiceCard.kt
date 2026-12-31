@@ -63,7 +63,7 @@ fun ServiceCard(
     TmCard(
         modifier = modifier,
         accent = if (status != TmStatus.Ok) status else null,
-        accentColor = if (selected && status == TmStatus.Ok) palette.blue else null,
+        accentColor = if (selected && status == TmStatus.Ok) palette.accent else null,
         onClick = onClick,
     ) {
         Row(

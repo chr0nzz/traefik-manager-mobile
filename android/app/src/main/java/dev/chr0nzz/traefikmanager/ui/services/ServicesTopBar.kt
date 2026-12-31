@@ -105,7 +105,7 @@ fun ServicesTopBar(
                             .padding(top = 10.dp, end = 10.dp)
                             .size(7.dp)
                             .clip(CircleShape)
-                            .background(palette.blue),
+                            .background(palette.accent),
                     )
                 }
                 ServiceFilterMenu(
@@ -210,7 +210,7 @@ private fun ServiceFilterMenu(
                     onDismiss()
                 },
                 trailingIcon = if (option == state.status) {
-                    { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.blue) }
+                    { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.accent) }
                 } else {
                     null
                 },
@@ -228,7 +228,7 @@ private fun ServiceFilterMenu(
                     onDismiss()
                 },
                 trailingIcon = if (state.protocol == null) {
-                    { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.blue) }
+                    { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.accent) }
                 } else {
                     null
                 },
@@ -242,7 +242,7 @@ private fun ServiceFilterMenu(
                         onDismiss()
                     },
                     trailingIcon = if (option == state.protocol) {
-                        { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.blue) }
+                        { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.accent) }
                     } else {
                         null
                     },

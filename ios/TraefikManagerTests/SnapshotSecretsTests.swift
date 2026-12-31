@@ -155,7 +155,7 @@ final class SnapshotSecretsTests: XCTestCase {
 
     func testMiddlewareFormLoadsLiveYamlWhenOnlyTheCacheIsKnown() async {
         let model = MiddlewareFormModel()
-        await model.load(service: service(), editing: MiddlewareKey(type: "http", name: "auth", configFile: ""), middlewares: nil)
+        await model.load(service: service(), editing: MiddlewareKey(type: "http", name: "auth", configFile: "mw.yml"), middlewares: nil)
         XCTAssertTrue(model.yaml.contains("HASHSECRET"))
         XCTAssertNil(model.error)
     }

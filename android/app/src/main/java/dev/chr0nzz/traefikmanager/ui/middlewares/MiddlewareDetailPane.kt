@@ -69,6 +69,8 @@ fun MiddlewareDetailPane(
             icon = Icons.Outlined.TouchApp,
             headline = stringResource(R.string.middlewares_select),
             body = stringResource(R.string.middlewares_select_body),
+            actionLabel = stringResource(R.string.middlewares_back).takeIf { showBack },
+            onAction = onBack,
             modifier = modifier
                 .fillMaxSize()
                 .padding(contentPadding)

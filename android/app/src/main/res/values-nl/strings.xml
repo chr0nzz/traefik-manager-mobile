@@ -1461,6 +1461,7 @@
     <string name="routes_enabled_named">%1$s ingeschakeld</string>
     <string name="routes_error_toggle">Route in-/uitschakelen mislukt</string>
     <string name="routes_deleted_named">%1$s verwijderd</string>
+    <string name="routes_saved_named">%1$s opgeslagen</string>
     <string name="routes_error_delete">Route verwijderen mislukt</string>
     <string name="common_error_unknown">onbekende fout</string>
     <string name="routes_error_unreadable">De server stuurde een route die de app niet kon lezen: %1$s</string>
@@ -2327,4 +2328,30 @@
     <string name="routemap_pq">post-kwantum</string>
     <string name="logs_facet_pq">sleuteluitwisseling</string>
     <string name="pq_log_lines">Logregels</string>
+    <string name="routes_raw_shared_title">Wijzigingen in gedeelde definities opslaan?</string>
+    <string name="routes_raw_shared_body">Andere routes gebruiken deze ook, dus opslaan wijzigt ze voor elke route die ze gebruikt. Annuleer om terug te gaan naar de editor, er wordt niets opgeslagen.</string>
+    <string name="routes_raw_shared_confirm">Overal opslaan</string>
+    <string name="routes_raw_shared_unused">%1$s, gedefinieerd in %2$s</string>
+    <plurals name="routes_raw_shared_used">
+        <item quantity="one">%1$s, gedefinieerd in %2$s, gebruikt door %3$d route: %4$s</item>
+        <item quantity="other">%1$s, gedefinieerd in %2$s, gebruikt door %3$d routes: %4$s</item>
+    </plurals>
+    <plurals name="routes_raw_shared_used_some">
+        <item quantity="one">%1$s, gedefinieerd in %2$s, gebruikt door %3$d route waaronder %4$s</item>
+        <item quantity="other">%1$s, gedefinieerd in %2$s, gebruikt door %3$d routes waaronder %4$s</item>
+    </plurals>
+    <string name="routes_raw_copy_title">Overal hernoemen, of kopiëren voor deze route?</string>
+    <string name="routes_raw_copy_body">Dit lijkt op een hernoeming, maar de definitie waar het vandaan komt staat in een ander bestand en opslaan hier hernoemt het daar niet. Om het overal te hernoemen: annuleer en gebruik het tabblad Middlewares.</string>
+    <string name="routes_raw_copy_confirm">Kopie maken</string>
+    <string name="routes_raw_copy_from">%1$s blijft ongewijzigd in %2$s</string>
+    <string name="routes_raw_copy_to">%1$s wordt aangemaakt in het eigen bestand van deze route</string>
+    <plurals name="routes_raw_copy_used">
+        <item quantity="one">%1$d andere route gebruikt nog %2$s: %3$s</item>
+        <item quantity="other">%1$d andere routes gebruiken nog %2$s: %3$s</item>
+    </plurals>
+    <string name="error_route_twin">Er is nog een route met de naam %1$s (%2$s). De server kan ze niet uit elkaar houden, dus er is niets gedaan. Hernoem er eerst één in het configuratiebestand.</string>
+    <string name="error_middleware_twin">Er is nog een middleware met de naam %1$s (%2$s). Deze serverversie kan ze niet uit elkaar houden, dus er is niets verwijderd. Werk eerst Traefik Manager bij.</string>
+    <string name="error_item_gone">%1$s is op de server gewijzigd of bestaat niet meer, dus er is niets gedaan. Vernieuw en probeer het opnieuw.</string>
+    <string name="error_server_changed">De actieve server is gewijzigd, dus er is niets gedaan. Open het opnieuw op de juiste server.</string>
+    <string name="dashboard_not_loaded">De dashboardinstellingen konden niet van de server worden gelezen, dus er is niets opgeslagen. Vernieuw en probeer het opnieuw.</string>
 </resources>

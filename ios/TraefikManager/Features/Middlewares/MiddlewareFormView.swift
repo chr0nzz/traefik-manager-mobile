@@ -7,8 +7,9 @@ struct MiddlewareFormView: View {
 
     /// nil creates a new middleware.
     let key: MiddlewareKey?
-    var onSaved: (String) -> Void = { _ in }
+    var onSaved: (SavedItem) -> Void = { _ in }
 
+    @State private var bound: TMService?
     @State private var model = MiddlewareFormModel()
     @State private var showConfigPicker = false
     @State private var showTemplatePicker = false
@@ -27,6 +28,7 @@ struct MiddlewareFormView: View {
                         Label(error, systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(Palette.red)
                             .font(.footnote)
+                            .id(FormRefusal.row)
                     }
                 }
                 basics
@@ -40,13 +42,14 @@ struct MiddlewareFormView: View {
                 yamlSection
             }
         }
+        .showsRefusal(model.error, refusals: model.refusals)
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(key == nil ? String(localized: "Add middleware") : String(localized: "Edit middleware"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             ToolbarItem(placement: .confirmationAction) {
-                if model.saving {
+                if model.saving || model.saved {
                     ProgressView()
                 } else {
                     Button(key == nil ? "Create" : "Save", action: save).disabled(model.loading)
@@ -63,7 +66,8 @@ struct MiddlewareFormView: View {
             TemplatePicker(customTemplates: model.customTemplates, traefik38: model.traefik38, selected: model.templateId) { model.selectTemplate($0) }
         }
         .task {
-            guard let service = app.service else { return }
+            guard bound == nil, let service = app.service else { return }
+            bound = service
             await model.load(service: service, editing: key, middlewares: app.routes.liveMiddlewares)
             if key == nil, let template = DebugLaunch.template { model.selectTemplate(template) }
         }
@@ -247,12 +251,13 @@ struct MiddlewareFormView: View {
     }
 
     private func save() {
-        guard let service = app.service else { return }
+        guard let service = bound else { return }
         Task {
-            if await model.save(service: service) {
+            if await model.save(service: service, check: { try app.stillOn(service) }) {
                 app.routes.noteExternalChange()
                 await app.refreshRoutes()
-                onSaved(model.form.name)
+                let type = MiddlewareTwins.blockType(model.form.yaml) ?? model.form.protocol.rawValue
+                onSaved(SavedItem(name: model.form.name.trimmed, type: type, configFile: model.form.configFile))
                 dismiss()
             }
         }
@@ -317,7 +322,7 @@ private struct TemplatePicker: View {
                     if let subtitle { Text(subtitle).font(.caption).foregroundStyle(Palette.muted) }
                 }
                 Spacer()
-                if id == selected { Image(systemName: "checkmark").foregroundStyle(Palette.blue) }
+                if id == selected { Image(systemName: "checkmark").foregroundStyle(Palette.accent) }
             }
         }
     }

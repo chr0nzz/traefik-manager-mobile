@@ -56,7 +56,7 @@ struct AgentConfigView: View {
                 ContentUnavailableView {
                     Label("Could not read the agent", systemImage: "exclamationmark.triangle")
                 } description: { Text(error) } actions: {
-                    Button("Retry") { Task { await load() } }.buttonStyle(.borderedProminent)
+                    Button("Retry") { Task { await load() } }.prominentButton()
                 }
             } else {
                 formView

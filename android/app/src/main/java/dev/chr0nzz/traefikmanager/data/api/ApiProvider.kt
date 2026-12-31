@@ -1,8 +1,10 @@
 package dev.chr0nzz.traefikmanager.data.api
 
+import dev.chr0nzz.traefikmanager.R
 import dev.chr0nzz.traefikmanager.data.model.Traefik38
 import dev.chr0nzz.traefikmanager.data.model.TransportTls
 import dev.chr0nzz.traefikmanager.data.model.TransportTlsGate
+import dev.chr0nzz.traefikmanager.data.model.fail
 import dev.chr0nzz.traefikmanager.data.store.ConnectionStore
 import dev.chr0nzz.traefikmanager.data.store.LegacyCredentialsMigration
 import dev.chr0nzz.traefikmanager.data.store.PreferencesStore
@@ -29,7 +31,9 @@ sealed interface ApiState {
         val demo: Boolean,
         val agentId: String?,
         val apiKey: String? = null,
-    ) : ApiState
+    ) : ApiState {
+        val place: String get() = "$demo|$baseUrl|$agentId"
+    }
 }
 
 @Singleton
@@ -67,6 +71,18 @@ class ApiProvider @Inject constructor(
         state.first { it is ApiState.Ready } as ApiState.Ready
 
     suspend fun api(): TmApi = ready().api
+
+    private fun sameServer(server: ApiState.Ready, now: ApiState): Boolean =
+        now is ApiState.Ready && now.place == server.place
+
+    fun isOn(server: ApiState.Ready): Boolean = sameServer(server, state.value)
+
+    fun stillOn(server: ApiState.Ready): ApiState.Ready =
+        if (isOn(server)) server else fail(null, R.string.error_server_changed)
+
+    suspend fun awaitLeft(server: ApiState.Ready) {
+        state.first { it !is ApiState.Loading && !sameServer(server, it) }
+    }
 
     suspend fun traefik38(): Boolean = runCatching { Traefik38.traefik(api().traefikVersion().version) }.getOrDefault(false)
 

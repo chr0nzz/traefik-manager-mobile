@@ -1,5 +1,9 @@
 package dev.chr0nzz.traefikmanager.ui.middlewares
 
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareChoice
+import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
+import dev.chr0nzz.traefikmanager.data.model.key
+import dev.chr0nzz.traefikmanager.data.model.place
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -71,10 +75,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.chr0nzz.traefikmanager.data.model.MiddlewareChoice
 import dev.chr0nzz.traefikmanager.data.model.MiddlewareDef
-import dev.chr0nzz.traefikmanager.data.model.MiddlewareKey
-import dev.chr0nzz.traefikmanager.data.model.key
+import dev.chr0nzz.traefikmanager.data.model.SavedItem
 import dev.chr0nzz.traefikmanager.ui.components.CardColumns
 import dev.chr0nzz.traefikmanager.ui.components.cardRows
 import dev.chr0nzz.traefikmanager.ui.components.DrawerButton
@@ -105,6 +107,8 @@ fun MiddlewaresScreen(
     onCreate: () -> Unit = {},
     onEdit: (String) -> Unit = {},
     onOpenTemplates: () -> Unit = {},
+    saved: SavedItem? = null,
+    onSavedShown: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: MiddlewaresViewModel = hiltViewModel(),
 ) {
@@ -115,7 +119,22 @@ fun MiddlewaresScreen(
     val scope = rememberCoroutineScope()
     var selectedText by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = remember(selectedText, state.middlewares) { selectedText?.let(MiddlewareChoice::decode)?.find(state.middlewares) }
-    var pendingDelete by remember { mutableStateOf<MiddlewareDef?>(null) }
+    var pendingDelete by remember(state.server?.place) { mutableStateOf<MiddlewareDef?>(null) }
+    LaunchedEffect(saved) {
+        val item = saved ?: return@LaunchedEffect
+        val before = selectedText
+        if (before != null && viewModel.reload()) {
+            val all = viewModel.state.value.middlewares
+            val found = item.middleware(all)
+            val stayed = selectedText == before
+            if (stayed) selectedText = found?.let { MiddlewareChoice.of(it, all).encode() }
+            if (found == null) {
+                viewModel.tellSaved(item)
+                if (stayed && navigator.canNavigateBack()) navigator.navigateBack()
+            }
+        }
+        onSavedShown()
+    }
     val searchBarState = rememberSearchBarState()
     val queryState = remember { TextFieldState() }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -135,7 +154,9 @@ fun MiddlewaresScreen(
 
     pendingDelete?.let { middleware ->
         ConfirmDeleteDialog(
+            item = middleware,
             routeName = middleware.name,
+            place = middleware.place,
             consequence = stringResource(R.string.middlewares_delete_consequence),
             onDismiss = { pendingDelete = null },
             onConfirm = {
@@ -251,10 +272,10 @@ fun MiddlewaresScreen(
             },
             detailPane = {
                 AnimatedPane {
-                    MiddlewareDetailPane(
+                    if (saved != null && selected == null) LoadingState() else MiddlewareDetailPane(
                         middleware = selected,
-                        usageCount = selected?.let(state::usageFor) ?: 0,
-                        externalUsers = selected?.let(state::externalFor).orEmpty(),
+                        usageCount = selected?.let { state.usageFor(it) } ?: 0,
+                        externalUsers = selected?.let { state.externalFor(it) }.orEmpty(),
                         showBack = navigator.canNavigateBack(),
                         contentPadding = insets,
                         onBack = { scope.launch { navigator.navigateBack() } },
@@ -385,7 +406,7 @@ private fun MiddlewaresTopBar(
                             .padding(top = 10.dp, end = 10.dp)
                             .size(7.dp)
                             .clip(CircleShape)
-                            .background(palette.blue),
+                            .background(palette.accent),
                     )
                 }
                 DropdownMenu(
@@ -412,7 +433,7 @@ private fun MiddlewaresTopBar(
                                 filterMenuOpen = false
                             },
                             trailingIcon = if (option == filter) {
-                                { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.blue) }
+                                { Icon(Icons.Outlined.Check, contentDescription = stringResource(R.string.common_selected), tint = palette.accent) }
                             } else {
                                 null
                             },

@@ -12,19 +12,33 @@ struct MiddlewareDetailView: View {
     @State private var alone: Bool?
     @State private var editing = false
     @State private var confirmDelete = false
+    @State private var leaving = false
+    @State private var said: String?
+    @State private var followed: MiddlewareKey?
     @State private var blocked: (message: String, routers: [String], external: [String])?
 
+    private var shownKey: MiddlewareKey { followed ?? key }
     private var middleware: MiddlewareDef? { shown(app.routes.snapshot?.middlewares) }
     private var liveMiddleware: MiddlewareDef? { shown(app.routes.liveMiddlewares) }
 
     private func shown(_ all: [MiddlewareDef]?) -> MiddlewareDef? {
         guard let all else { return nil }
-        if let chosen = all.chosen(key) { return chosen }
-        let named = all.filter { $0.name == key.name }
+        if let chosen = all.chosen(shownKey) { return chosen }
+        let named = all.filter { $0.name == shownKey.name }
         return alone == true && named.count == 1 ? named[0] : nil
     }
 
     var body: some View {
+        detail.onChange(of: app.generation) {
+            confirmDelete = false
+            editing = false
+            blocked = nil
+        }
+        .toast($message, hidden: leaving || message != said)
+    }
+
+    @ViewBuilder
+    private var detail: some View {
         if let middleware {
             content(liveMiddleware ?? middleware)
                 .onAppear { if alone == nil { alone = app.routes.snapshot?.middlewares.filter { $0.name == key.name }.count == 1 } }
@@ -35,6 +49,24 @@ struct MiddlewareDetailView: View {
                 description: Text("Pick one from the list to see its configuration.")
             )
         }
+    }
+
+    private func saved(_ item: SavedItem) {
+        say(String(localized: "\(item.name) saved", locale: NumberFormat.locale))
+        guard app.routes.error == nil else { return }
+        let all = app.routes.snapshot?.middlewares ?? []
+        if let found = item.middleware(in: all) {
+            followed = found.key
+            alone = all.count { $0.name == found.name } == 1
+        } else {
+            leaving = true
+            dismiss()
+        }
+    }
+
+    private func say(_ text: String) {
+        said = text
+        message = text
     }
 
     private func content(_ middleware: MiddlewareDef) -> some View {
@@ -101,7 +133,7 @@ struct MiddlewareDetailView: View {
                         .disabled(liveMiddleware == nil)
                     Button {
                         UIPasteboard.general.string = middleware.yaml
-                        message = String(localized: "Copied")
+                        say(String(localized: "Copied"))
                     } label: {
                         Label("Copy YAML", systemImage: "doc.on.doc")
                     }
@@ -116,13 +148,13 @@ struct MiddlewareDetailView: View {
         }
         .shellSheet(isPresented: $editing) {
             NavigationStack {
-                MiddlewareFormView(key: middleware.key) { message = String(localized: "\($0) saved", locale: NumberFormat.locale) }
+                MiddlewareFormView(key: middleware.key) { saved($0) }
             }
         }
         .confirmationDialog(String(localized: "Delete \(middleware.name)?", locale: NumberFormat.locale), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Delete", role: .destructive) { delete(middleware, force: false) }
         } message: {
-            Text("Any route still referencing it will stop working.")
+            Text(verbatim: middleware.place + "\n\n" + String(localized: "Any route still referencing it will stop working."))
         }
         .alert("Still in use", isPresented: Binding(get: { blocked != nil }, set: { if !$0 { blocked = nil } })) {
             Button("Delete anyway", role: .destructive) { delete(middleware, force: true) }
@@ -138,19 +170,21 @@ struct MiddlewareDetailView: View {
         guard let service = app.service else { return }
         Task {
             do {
-                let result = try await RoutesStore.delete(middleware.key, force: force, service: service)
+                let result = try await app.routes.delete(middleware, force: force, service: service)
                 guard result.worked else {
-                    message = result.message ?? result.error ?? String(localized: "Could not delete the middleware")
+                    say(result.message ?? result.error ?? String(localized: "Could not delete the middleware"))
                     return
                 }
-                message = String(localized: "\(middleware.name) deleted", locale: NumberFormat.locale)
+                leaving = true
+                say(String(localized: "\(middleware.name) deleted", locale: NumberFormat.locale))
                 dismiss()
                 app.routes.noteExternalChange()
                 await app.refreshRoutes()
             } catch let APIError.inUse(text, routers, _, external) {
+                guard AppModel.same(service, app.service) else { return }
                 blocked = (text ?? String(localized: "Could not delete the middleware"), routers, external.filter { routers.contains($0) })
             } catch {
-                message = error.localizedDescription
+                say(error.localizedDescription)
             }
         }
     }

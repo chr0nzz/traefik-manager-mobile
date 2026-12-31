@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
 import dev.chr0nzz.traefikmanager.ui.theme.TmTheme
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
@@ -84,6 +85,28 @@ class ScreenHost(saved: Map<String, List<Any?>> = emptyMap(), content: @Composab
     fun editable(): Boolean = nodes().any { it.config.getOrNull(SemanticsProperties.IsEditable) == true }
 
     fun texts(): List<String> = nodes().flatMap { it.config.getOrNull(SemanticsProperties.Text).orEmpty() }.map { it.text }
+
+    private fun SemanticsNode.layout(): TextLayoutResult {
+        val found = mutableListOf<TextLayoutResult>()
+        config[SemanticsActions.GetTextLayoutResult].action?.invoke(found)
+        return found.single()
+    }
+
+    private fun number(text: String): SemanticsNode? = nodes().firstOrNull { it.says(text) }
+
+    fun baselineOf(text: String): Float? = number(text)?.let { it.positionInRoot.y + it.layout().firstBaseline }
+
+    fun linesOf(text: String): Int = number(text)?.layout()?.lineCount ?: 0
+
+    fun fits(text: String): Boolean = number(text)?.let { it.positionInRoot.x >= 0 && it.size.width >= it.layout().size.width } ?: false
+
+    fun baselineInField(line: Int): Float {
+        val field = nodes().first { it.config.getOrNull(SemanticsProperties.EditableText) != null }
+        val scrolled = field.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.value?.invoke() ?: 0f
+        val laid = field.layout()
+        val start = laid.layoutInput.text.text.split('\n').take(line).sumOf { it.length + 1 }
+        return field.positionInRoot.y + laid.getLineBaseline(laid.getLineForOffset(start)) - scrolled
+    }
 
     private fun turn() {
         Snapshot.sendApplyNotifications()

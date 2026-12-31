@@ -368,7 +368,7 @@ private fun PluginCard(
 
     TmCard(
         modifier = modifier,
-        accentColor = if (selected) palette.blue else null,
+        accentColor = if (selected) palette.accent else null,
         onClick = onClick,
     ) {
         Row(
@@ -397,7 +397,7 @@ private fun PluginCard(
                 Text(
                     text = plugin.displayVersion,
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = MonoFamily),
-                    color = palette.blue,
+                    color = palette.accent,
                 )
                 if (latest != null) {
                     Text(
